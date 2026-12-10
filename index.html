@@ -205,6 +205,7 @@
   .bubble.emo { font-size: 30px; padding: 2px 10px; border-radius: 20px; }
   @media (max-width: 760px) { #teamPanel { display: none !important; } #chatPanel { width: calc(100vw - 28px); bottom: 96px; } #chatList { height: 120px; } #help { display: none !important; } }
   #modes { z-index: 6; }
+.pw{-webkit-text-security:disc;text-security:disc}
 </style>
 </head>
 <body>
@@ -253,7 +254,7 @@
     <div id="fName"><label>이름</label><input id="inName" placeholder="이름" maxlength="10" autocomplete="username"></div>
     <div id="fCode"><label>팀 코드</label><input id="inCode" placeholder="팀에서 받은 코드"></div>
     <div id="fAuth" style="display:none">
-      <label>비밀번호</label><input id="inPw" type="password" placeholder="처음엔 이름과 같아요" autocomplete="current-password">
+      <label>비밀번호</label><input id="inPw" type="text" class="pw" placeholder="처음엔 이름과 같아요" autocomplete="off" spellcheck="false">
     </div>
     <div class="err" id="loginErr"></div>
     <button class="btn" id="btnLogin">승인 요청하기</button>
@@ -277,8 +278,8 @@
     <h1>비밀번호 다시 설정</h1>
     <p class="sub">이름과 새 비밀번호를 입력하면 바로 바뀌어요.</p>
     <label>이름</label><input id="rsName" maxlength="10" autocomplete="username">
-    <label>새 비밀번호</label><input id="rsPw" type="password" placeholder="4자 이상" autocomplete="new-password">
-    <label>새 비밀번호 확인</label><input id="rsPw2" type="password" autocomplete="new-password">
+    <label>새 비밀번호</label><input id="rsPw" type="text" class="pw" placeholder="2자 이상" autocomplete="off" spellcheck="false">
+    <label>새 비밀번호 확인</label><input id="rsPw2" type="text" class="pw" autocomplete="off" spellcheck="false">
     <div class="err" id="rsErr"></div>
     <button class="btn" id="btnReset">비밀번호 바꾸기</button>
     <div class="hint"><a href="#" id="rsBack">로그인으로 돌아가기</a></div>
@@ -290,8 +291,8 @@
   <div class="card">
     <h1>비밀번호 변경</h1>
     <p class="sub">새 비밀번호는 나만 알아요. 팀장님도 볼 수 없어요.</p>
-    <label>새 비밀번호</label><input id="pwNew" type="password" placeholder="4자 이상" autocomplete="new-password">
-    <label>새 비밀번호 확인</label><input id="pwNew2" type="password" autocomplete="new-password">
+    <label>새 비밀번호</label><input id="pwNew" type="text" class="pw" placeholder="2자 이상" autocomplete="off" spellcheck="false">
+    <label>새 비밀번호 확인</label><input id="pwNew2" type="text" class="pw" autocomplete="off" spellcheck="false">
     <div class="err" id="pwErr"></div>
     <button class="btn" id="btnPwSave">바꾸기</button>
     <div class="hint"><a href="#" id="pwClose">닫기</a></div>
@@ -1086,7 +1087,31 @@ let sb = null, myId = null, meRow = null;
 const loginMsg = (t, ok = false) => { $('loginErr').textContent = t; $('loginErr').classList.toggle('ok', ok); };
 const nameToEmail = n => 'u' + [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('') + '@' + CONFIG.authDomain;
 const pwWrap = p => 'ax2office:' + p;   // Supabase 최소 길이(6자)를 맞추기 위해 앞에 붙임
-const PW_MIN = 4;
+const PW_MIN = 2;
+/* 한/영 키가 영어로 된 채 친 비밀번호(예: thdgustjr)를 한글(송현석)로 바꿔보기 */
+const KEYS = 'rRseEfaqQtTdwWczxvgkoiOjpuPhynbml', JAMO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅐㅑㅒㅓㅔㅕㅖㅗㅛㅜㅠㅡㅣ';
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const V2 = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
+const C2 = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+function engToKor(s) {
+  const a = [...s].map(ch => { let k = KEYS.indexOf(ch); if (k < 0) k = KEYS.indexOf(ch.toLowerCase()); return k < 0 ? ch : JAMO[k]; });
+  const isC = x => !!x && CHO.includes(x), isV = x => !!x && JAMO.slice(19).includes(x);
+  let out = '', i = 0;
+  while (i < a.length) {
+    if (isC(a[i]) && isV(a[i + 1])) {
+      const c = a[i]; let v = a[i + 1]; i += 2;
+      if (V2[v + a[i]]) v = V2[v + a[i++]];
+      let f = '';
+      if (isC(a[i]) && !isV(a[i + 1])) {
+        if (C2[a[i] + a[i + 1]] && !isV(a[i + 2])) { f = C2[a[i] + a[i + 1]]; i += 2; }
+        else if (JONG.includes(a[i])) { f = a[i]; i++; }
+      }
+      out += String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + (f ? JONG.indexOf(f) : 0));
+    } else out += a[i++];
+  }
+  return out;
+}
+const pwCands = pw => [...new Set([pw.normalize('NFC'), engToKor(pw).normalize('NFC')])];
 function koErr(e) {
   const m = e?.message || String(e);
   if (/Invalid login credentials/i.test(m)) return '비밀번호가 맞지 않아요.';
@@ -1124,7 +1149,7 @@ async function route() {
 }
 
 $('btnLogin').onclick = async () => {
-  const name = $('inName').value.trim();
+  const name = $('inName').value.trim().normalize('NFC');
   if (!SB_ON) {   // 데모 모드
     const code = $('inCode').value.trim();
     if (!name) return loginMsg('이름을 입력해주세요.');
@@ -1132,7 +1157,7 @@ $('btnLogin').onclick = async () => {
     store.set('account', { name, approved: false });
     return goPending(name);
   }
-  const pw = $('inPw').value;
+  let pw = $('inPw').value;
   if (!name || !pw) return loginMsg('이름과 비밀번호를 입력해주세요.');
   $('btnLogin').disabled = true; loginMsg('');
   try {
@@ -1140,12 +1165,17 @@ $('btnLogin').onclick = async () => {
     if (e1) throw e1;
     if (state === 'unknown') return loginMsg('등록되지 않은 이름이에요. 팀장님께 문의해주세요.');
     if (state === 'new') {   // 처음 들어오는 사람: 비밀번호가 이름과 같아야 함 → 계정 만들기
-      if (pw !== name) return loginMsg('처음엔 비밀번호가 이름과 같아요.');
+      if (!pwCands(pw).includes(name)) return loginMsg('처음엔 비밀번호가 이름과 같아요.');
+      pw = name;
       const { data, error } = await sb.auth.signUp({ email: nameToEmail(name), password: pwWrap(pw), options: { data: { name } } });
       if (error) throw error;
       if (!data.session) return loginMsg('Supabase에서 "Confirm email"을 꺼주세요.');
     } else {
-      const { error } = await sb.auth.signInWithPassword({ email: nameToEmail(name), password: pwWrap(pw) });
+      let error;
+      for (const c of pwCands(pw)) {   // 친 그대로 → 안 되면 한글로 바꿔서 한 번 더
+        ({ error } = await sb.auth.signInWithPassword({ email: nameToEmail(name), password: pwWrap(c) }));
+        if (!error) { pw = c; break; }
+      }
       if (error) throw error;
     }
     sessionStorage.setItem('ax.pwIsName', pw === name ? '1' : '');
@@ -1158,7 +1188,7 @@ $('btnLogin').onclick = async () => {
 /* ---------- 비밀번호 찾기: 이름 + 새 비밀번호 → 바로 변경 ---------- */
 $('rsBack').onclick = e => { e.preventDefault(); show('scrLogin'); };
 $('btnReset').onclick = async () => {
-  const name = $('rsName').value.trim(), pw = $('rsPw').value, pw2 = $('rsPw2').value;
+  const name = $('rsName').value.trim().normalize('NFC'), pw = $('rsPw').value.normalize('NFC'), pw2 = $('rsPw2').value.normalize('NFC');
   const err = (t, ok) => { $('rsErr').textContent = t; $('rsErr').classList.toggle('ok', !!ok); };
   if (!name) return err('이름을 입력해주세요.');
   if (pw.length < PW_MIN) return err(`비밀번호는 ${PW_MIN}자 이상으로 해주세요.`);
@@ -1178,7 +1208,7 @@ $('btnReset').onclick = async () => {
 $('btnPw').onclick = () => { $('pwErr').textContent = ''; $('scrPw').classList.add('on'); };
 $('pwClose').onclick = e => { e.preventDefault(); $('scrPw').classList.remove('on'); };
 $('btnPwSave').onclick = async () => {
-  const pw = $('pwNew').value, pw2 = $('pwNew2').value;
+  const pw = $('pwNew').value.normalize('NFC'), pw2 = $('pwNew2').value.normalize('NFC');
   const err = t => $('pwErr').textContent = t;
   if (pw.length < PW_MIN) return err(`비밀번호는 ${PW_MIN}자 이상으로 해주세요.`);
   if (pw !== pw2) return err('두 비밀번호가 달라요.');
