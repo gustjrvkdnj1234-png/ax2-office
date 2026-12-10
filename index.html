@@ -372,15 +372,16 @@ const store = {
    렌더러 & 장면 2개 (전경 / 사무실)
    ========================================================= */
 // 3D 그래픽(WebGL)이 꺼진 브라우저(예: 그래픽 가속 꺼진 Chrome)는 2D 간단 모드로 동작
-const LITE = new URLSearchParams(location.search).has('lite') || !(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+let LITE = new URLSearchParams(location.search).has('lite') || !(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const app = document.getElementById('app');
 let renderer;
+if (!LITE) { try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { LITE = true; } }   // 만들다 실패해도 2D로
 if (LITE) {
   const cv = document.createElement('canvas');
   renderer = { domElement: cv, shadowMap: {}, setPixelRatio() {}, getPixelRatio: () => 1, render() {},
     setSize(w, h) { const r = Math.min(devicePixelRatio, 2); cv.width = w * r; cv.height = h * r; cv.style.width = w + 'px'; cv.style.height = h + 'px'; } };
   document.body.classList.add('lite');
-} else renderer = new THREE.WebGLRenderer({ antialias: true });
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
