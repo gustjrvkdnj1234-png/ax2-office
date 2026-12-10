@@ -231,6 +231,27 @@ body.lite.in-office #liteTip { display: flex !important; left: 50%; top: 74px; t
 #liteTip span { line-height: 1.4; } #liteTip code { background: #fff; padding: 1px 6px; border-radius: 6px; }
 #liteTip .pill { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
 body.lite.in-office #liteTip.hide { display: none !important; }
+/* 할 일 패널 */
+#todoPanel { left: 14px; top: 96px; width: 270px; flex-direction: column; max-height: calc(100vh - 430px); min-height: 0; }
+#todoList { overflow-y: auto; padding: 0 8px; display: flex; flex-direction: column; gap: 2px; min-height: 40px; }
+#todoList .empty { color: var(--brown2); font-size: 13px; text-align: center; padding: 10px 4px; line-height: 1.5; }
+.todo { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 12px; font-size: 14px; }
+.todo:hover { background: var(--cream2); }
+.todo span { flex: 1; word-break: break-all; line-height: 1.3; }
+.todo .ck { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2.5px solid var(--line); background: #fff; cursor: pointer; padding: 0; position: relative; }
+.todo.done .ck { background: var(--mint); border-color: var(--mint); }
+.todo.done .ck::after { content: '✓'; color: #fff; font-size: 12px; position: absolute; inset: 0; display: grid; place-items: center; }
+.todo.done span { color: #b9a88a; text-decoration: line-through; }
+.todo .rm { border: 0; background: none; color: #c4ad86; cursor: pointer; font-size: 12px; opacity: 0; }
+.todo:hover .rm { opacity: 1; }
+#todoBar { display: flex; gap: 6px; padding: 6px 8px 8px; }
+#todoIn { flex: 1; min-width: 0; border: 2.5px solid var(--line); border-radius: 14px; padding: 7px 10px; font-family: inherit; font-size: 14px; color: var(--brown); outline: none; background: #fff; }
+#todoIn:focus { border-color: var(--orange); }
+#todoAdd { border: 0; background: var(--mint); color: #fff; border-radius: 14px; padding: 0 12px; font-family: inherit; font-size: 14px; cursor: pointer; box-shadow: 0 3px 0 var(--mint-d); }
+#todoCount { color: var(--brown2); font-size: 12px; }
+#todoPanel.min #todoList, #todoPanel.min #todoBar { display: none; }
+#feed { top: 74px !important; left: 50% !important; transform: translateX(-50%); align-items: center; bottom: auto !important; }
+@media (max-width: 760px) { #todoPanel { display: none !important; } #feed { top: 110px !important; } }
 </style>
 </head>
 <body>
@@ -260,6 +281,11 @@ body.lite.in-office #liteTip.hide { display: none !important; }
   <div id="chatList"><div class="empty">아직 대화가 없어요. 먼저 인사해볼까요? 👋</div></div>
   <div id="reacts"></div>
   <div id="chatBar"><input id="chatIn" maxlength="300" placeholder="Enter 눌러 메시지 쓰기" autocomplete="off"><button id="chatSend">보내기</button></div>
+</div>
+<div id="todoPanel" class="hud panel">
+  <div class="ph" id="todoHead">📋 내 할 일 <span id="todoCount"></span><i>▾</i></div>
+  <div id="todoList"></div>
+  <div id="todoBar"><input id="todoIn" maxlength="100" placeholder="할 일 쓰고 Enter" autocomplete="off"><button id="todoAdd">추가</button></div>
 </div>
 <div id="feed" class="hud"></div>
 <div id="modes" class="hud">
@@ -414,8 +440,6 @@ const CONFIG = {
   hairstyles: [['short', '기본'], ['bald', '대머리'], ['long', '긴머리'], ['spiky', '삐죽머리'], ['bun', '똥머리']],
   faces: [['round', '동글'], ['oval', '갸름'], ['wide', '넙적'], ['square', '네모']],
   offHour: 18,   // 퇴근 시간 (18시)
-  // 노션 데일리 스크럼 → 전광판 (이 사람이 들어오면 띄움). 노션 이름이 다르면 alias에 적기
-  scrum: { leader: '송현석', names: ['송현석', '문주원', '강태욱', '정지은', '노승진'], alias: { '노승진': ['Seung Jin Rhoe'] } },
 };
 
 /* ---------- 저장 (브라우저 localStorage, 실패해도 동작) ---------- */
@@ -984,14 +1008,18 @@ function keyMove(a, dt) {
   let f = 0, r = 0;
   if (keys['w'] || keys['arrowup']) f += 1; if (keys['s'] || keys['arrowdown']) f -= 1;
   if (keys['d'] || keys['arrowright']) r += 1; if (keys['a'] || keys['arrowleft']) r -= 1;
-  if (!f && !r) return false;
-  if (a.sitting) standUp();
-  a.path = [];
-  const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-  const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
-  const v = fwd.multiplyScalar(f).add(right.multiplyScalar(r)).normalize().multiplyScalar(a.speed * dt);
-  a.mesh.position.add(v);
-  a.mesh.rotation.y = lerpAngle(a.mesh.rotation.y, Math.atan2(v.x, v.z), 0.25);
+  const v = a.vel || (a.vel = new THREE.Vector3()), want = new THREE.Vector3();
+  if (f || r) {
+    if (a.sitting) standUp();
+    a.path = [];
+    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+    want.copy(fwd.multiplyScalar(f).add(right.multiplyScalar(r)).normalize()).multiplyScalar(a.speed * (keys['shift'] ? 1.7 : 1));
+  }
+  v.lerp(want, 1 - Math.exp(-dt * (f || r ? 9 : 14)));      // 부드럽게 출발·멈춤
+  if (v.lengthSq() < 0.02) { v.set(0, 0, 0); return false; }
+  a.mesh.position.addScaledVector(v, dt);
+  a.mesh.rotation.y = lerpAngle(a.mesh.rotation.y, Math.atan2(v.x, v.z), 1 - Math.exp(-dt * 16));
   return true;
 }
 
@@ -1095,7 +1123,7 @@ function drawBoard() {
   x.fillStyle = '#fff'; x.font = '120px Jua, sans-serif'; x.fillText(String(agents.length), 40, 250);
   x.fillStyle = '#9aa4b2'; x.font = '30px sans-serif'; x.fillText(`/ ${team.length || CONFIG.teamSize}명 출근`, 40 + x.measureText(String(agents.length)).width * 4.2 + 10, 250);
   x.font = '26px sans-serif';
-  if (!(scrum?.persons?.length && drawScrum(x))) teamRows().slice(0, 8).forEach((m, i) => {   // 팀원 전체 상태 (연차·재택 포함)
+  if (!drawTodoBoard(x)) teamRows().slice(0, 8).forEach((m, i) => {   // 팀원 전체 상태 (연차·재택 포함)
     const col = i < 4 ? 0 : 1, row = i % 4, px = 470 + col * 280, py = 170 + row * 70;
     x.fillStyle = m.on ? '#2ecc71' : '#5b6470'; x.beginPath(); x.arc(px, py - 9, 12, 0, Math.PI * 2); x.fill();
     x.fillStyle = m.on ? '#fff' : '#9aa4b2'; x.fillText(m.label, px + 22, py);
@@ -1128,21 +1156,37 @@ function setMode(m) {
   if (LITE) { mode = 'office'; return; }
   mode = m;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  controls.enabled = true;
+  // 생활 게임처럼: 사무실·따라가기는 각도 고정(안 돌아감), 휠로 확대만
+  controls.enabled = m !== 'follow' && m !== 'leave';
+  controls.enableRotate = m === 'campus' || m === 'board';
   controls.autoRotate = m === 'campus'; controls.autoRotateSpeed = 0.6;
+  setFov(m === 'follow' ? 30 : m === 'office' ? 34 : m === 'leave' ? 38 : 45);
+  if (me) { followLook.copy(me.mesh.position).setY(1); lastFollowP.copy(me.mesh.position); }
+  if (m === 'follow' && me) followYaw = me.mesh.position.z > D / 2 - 1.5 ? Math.PI : me.mesh.rotation.y;   // 등 뒤에서 시작 (입구면 사무실 안쪽을 보게)
   if (m === 'campus') { flyTo([70, 60, 80], [0, 15, -6]); controls.maxDistance = 220; controls.minDistance = 30; }
   if (m === 'office') {   // 화면 비율에 맞춰 층 전체(테라스 포함)가 보이도록
     const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-    const dist = THREE.MathUtils.clamp(16 / Math.tan(hf / 2), 22, 34);
-    const dir = new THREE.Vector3(0, 1, 0.85).normalize().multiplyScalar(dist);
+    const dist = THREE.MathUtils.clamp(17 / Math.tan(hf / 2), 26, 48);
+    const dir = new THREE.Vector3(0, 1, 0.78).normalize().multiplyScalar(dist);
     flyTo([1 + dir.x, dir.y, 1 + dir.z], [1, 0, 1]); controls.maxDistance = 80; controls.minDistance = 6;
   }
   if (m === 'board')  { flyTo([-2, 3.2, -2.5], [-2, 3, -10.8]); controls.maxDistance = 20; controls.minDistance = 2; }
-  if (m === 'follow' && me) {   // 화면이 돌지 않고 위에서 비스듬히 따라감
-    const p = me.mesh.position; flyTo([p.x, 13, p.z + 11], [p.x, 1, p.z]);
-    controls.maxDistance = 35; controls.minDistance = 5;
-  }
+  if (m === 'follow') camGoal.active = false;   // 따라가기는 tick()에서 직접 부드럽게
 }
+function setFov(f) { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } }
+const followLook = new THREE.Vector3(), lastFollowP = new THREE.Vector3(), camWant = new THREE.Vector3(), lookWant = new THREE.Vector3(), followVel = new THREE.Vector3();
+let followZoom = 1, followYaw = Math.PI, yawDrag = null, lastYawDrag = 0;   // followYaw = 카메라가 바라보는 방향
+// 따라가기: 화면 드래그로 시야 돌리기 (짧게 누르면 기존처럼 바닥 클릭 이동)
+renderer.domElement.addEventListener('pointerdown', e => { if (mode === 'follow') yawDrag = e.clientX; });
+addEventListener('pointermove', e => {
+  if (yawDrag == null || mode !== 'follow') return;
+  followYaw -= (e.clientX - yawDrag) * 0.006; yawDrag = e.clientX; lastYawDrag = performance.now();
+});
+addEventListener('pointerup', () => { yawDrag = null; });
+renderer.domElement.addEventListener('wheel', e => {
+  if (mode !== 'follow') return;
+  e.preventDefault(); followZoom = THREE.MathUtils.clamp(followZoom * (e.deltaY > 0 ? 1.1 : 0.9), 0.55, 1.9);
+}, { passive: false });
 function flyTo(p, t) { camGoal.pos.set(...p); camGoal.target.set(...t); camGoal.active = true; }
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
@@ -1419,14 +1463,13 @@ function enterOffice(profile) {
   updateCount(); drawBoard();
   feed(`<b>${esc(profile.nick)}</b>님 ${ARRIVE[Math.floor(Math.random() * ARRIVE.length)]}`);
   setInterval(drawBoard, 1000);
-  setMode('office'); renderTeam(); setupTeamUI();
+  setMode('follow'); renderTeam(); setupTeamUI(); setupTodoUI();
   if (LITE) setTimeout(() => feed('이 브라우저는 3D가 꺼져 있어서 <b>간단 모드(2D)</b>로 보여요. 그래픽 가속을 켜면 3D로 볼 수 있어요'), 1500);
   if (SB_ON) {
     $('modeBadge').textContent = LITE ? '간단 모드(2D) · 실시간' : '실시간 · 접속한 팀원이 보여요';
     joinRoom(); loadTeam(); loadChat();
     $('btnPw').style.display = '';
     if (meRow?.is_admin) startAdmin();
-    if (meRow?.name === CONFIG.scrum.leader) setTimeout(startScrum, 1500);
     if (sessionStorage.getItem('ax.pwIsName')) setTimeout(() => feed('비밀번호가 아직 이름과 같아요. 오른쪽 위 <b>☰ 메뉴 → 비밀번호 변경</b>에서 바꿀 수 있어요'), 4000);
   }
 }
@@ -1455,7 +1498,7 @@ function sitDown(st) {
   me.mesh.position.set(st.x, 0, st.z); me.mesh.rotation.y = st.ry;
   if (mode !== 'seat') modeBeforeSit = mode;
   mode = 'seat'; document.querySelectorAll('#modes button').forEach(b => b.classList.remove('on'));
-  controls.autoRotate = false; controls.enabled = true; controls.minDistance = 1.5; controls.maxDistance = 14;
+  controls.autoRotate = false; controls.enabled = true; controls.enableRotate = true; setFov(40); controls.minDistance = 1.5; controls.maxDistance = 14;
   const f = new THREE.Vector3(Math.sin(st.ry), 0, Math.cos(st.ry));      // 바라보는 방향
   // 옆쪽 앞에서 비스듬히: 앉은 내 모습 + 책상(찻상)이 함께 보이게
   const sd = new THREE.Vector3(f.z, 0, -f.x);                          // 옆 방향
@@ -1639,6 +1682,7 @@ function joinRoom() {
   // 채팅(DB에 저장) + 팀원 상태 변경 실시간 반영
   room.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, ({ new: m }) => onChat(m, true));
   room.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'members' }, () => { clearTimeout(teamT); teamT = setTimeout(loadTeam, 400); });
+  room.on('postgres_changes', { event: '*', schema: 'public', table: 'todos' }, () => reloadTodos());
   room.on('broadcast', { event: 'hit' }, ({ payload: pl }) => onHit(pl));
   room.on('broadcast', { event: 'jump' }, ({ payload: pl }) => { const a = others.get(pl.id); if (a) a.jumpT = performance.now(); });
   room.on('broadcast', { event: 'elev' }, ({ payload: pl }) => { ELEV.goal = pl.open ? 1 : 0; });
@@ -1698,11 +1742,10 @@ async function goHome() {
   me.status = '🏃 퇴근'; ensureStatus($('myStatus'), me.status); me.shown = '';
   if (SB_ON) { sb.from('members').update({ status: me.status }).eq('id', myId).then(() => {}); room?.track(myState()); }
   feed('🛗 엘리베이터 타러 가요~');
-  mode = 'leave'; document.querySelectorAll('#modes button').forEach(b => b.classList.remove('on'));
-  if (!LITE) flyTo([5, 7, 5], [0, 1, 12.5]);
+  if (!LITE) { followLook.copy(controls.target); setMode('leave'); } else mode = 'leave';
   const p = me.mesh.position;
   await walkTo([...pathTo([p.x, p.z], [0, 12.4]), [0, 13.5]]);
-  if (!LITE) flyTo([3.4, 3.3, 9.4], [0, 1.4, 14.6]);
+  me.mesh.rotation.y = 0; lastPos = '';   // 엘리베이터 문을 바라보고 기다리기
   ELEV.goal = 1; room?.send({ type: 'broadcast', event: 'elev', payload: { open: true } });
   await wait(1100);
   me.noClip = true; await walkTo([[0, 15.6]]);
@@ -1750,7 +1793,7 @@ function condTick(dt) {
 /* =========================================================
    장난 격투 — F 펀치, G 발차기 (가까운 팀원에게)
    ========================================================= */
-const ATK = { punch: { dmg: 8, cd: 500, fx: '👊 퍽!' }, kick: { dmg: 15, cd: 1100, fx: '🦶 빡!' } };
+const ATK = { punch: { dmg: 8, cd: 550, fx: '👊 퍽!', dur: 460, hitAt: 150 }, kick: { dmg: 15, cd: 1100, fx: '🦶 빡!', dur: 620, hitAt: 250 } };
 let atkReady = 0;
 function nearestOther(r = 2.3) {
   if (!me) return null; let best = null, bd = r;
@@ -1761,27 +1804,40 @@ function attack(kind) {
   if (!me || leaving || me.ko || me.sitting || !document.body.classList.contains('in-office')) return;
   const now = performance.now(); if (now < atkReady) return; atkReady = now + ATK[kind].cd;
   me.atk = { kind, t0: now };
-  room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: null, kind } });   // 헛손질도 모션은 보이게
-  const tg = nearestOther(); if (!tg) return;
-  const [id, a] = tg, p = me.mesh.position, q = a.mesh.position;
-  me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); lastPos = '';
-  hurtFx(a, kind); setHP(a, a.hp - ATK[kind].dmg);
-  room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: id, kind } });
+  const tg = nearestOther();
+  if (tg) { const q = tg[1].mesh.position, p = me.mesh.position; me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); lastPos = ''; }
+  room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: null, kind } });   // 상대 화면에서도 같은 동작
+  if (!tg) return;
+  const [id, a] = tg;
+  setTimeout(() => {   // 주먹·발이 닿는 순간에 맞게
+    if (!others.has(id)) return;
+    hurtFx(a, kind, me); setHP(a, a.hp - ATK[kind].dmg); shake(0.08, 0.15);
+    room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: id, kind } });
+  }, ATK[kind].hitAt);
 }
-function hurtFx(a, kind) { a.hurt = performance.now(); bubble(a, ATK[kind].fx, 900, true); }
+function hurtFx(a, kind, by) {
+  a.hurt = performance.now(); a.hurtKind = kind; bubble(a, ATK[kind].fx, 900, true);
+  if (by) { const p = a.mesh.position, q = by.mesh.position; a.hurtFrom = Math.atan2(q.x - p.x, q.z - p.z); }
+  if (!LITE && a.mesh.visible) {   // 맞은 자리 번쩍
+    const sp = new THREE.Mesh(meteorGeo, new THREE.MeshBasicMaterial({ color: 0xfff3a0, transparent: true, opacity: 0.9, depthWrite: false }));
+    sp.position.copy(a.mesh.position).setY(kind === 'kick' ? 0.8 : 1.3); office.add(sp);
+    BLASTS.push({ b: sp, scene: office, t: 0, size: 0.45 });
+  }
+}
 function onHit({ from, to, kind }) {
   const atk = others.get(from);
   if (!to) { if (atk) atk.atk = { kind, t0: performance.now() }; return; }
   if (to === myId) {
     if (!me || me.ko || leaving) return;
-    hurtFx(me, kind);
-    if (atk && !me.sitting) {   // 뒤로 살짝 밀려남
-      const p = me.mesh.position, q = atk.mesh.position, d = Math.hypot(p.x - q.x, p.z - q.z) || 1;
-      p.x += (p.x - q.x) / d * 0.7; p.z += (p.z - q.z) / d * 0.7; collide(p);
+    hurtFx(me, kind, atk);
+    if (atk && !me.sitting) {   // 뒤로 밀려남 (0.2초 동안 스르륵)
+      const p = me.mesh.position, q = atk.mesh.position, d = Math.hypot(p.x - q.x, p.z - q.z) || 1, f = kind === 'kick' ? 1.1 : 0.6;
+      me.kb = { x: (p.x - q.x) / d * f, z: (p.z - q.z) / d * f, t: 0 };
+      me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);   // 때린 쪽을 돌아봄
     }
     setHP(me, me.hp - ATK[kind].dmg); saveCond(); lastPos = '';
     if (me.hp <= 0) knockOut(atk?.nick);
-  } else { const v = others.get(to); if (v) hurtFx(v, kind); }
+  } else { const v = others.get(to); if (v) hurtFx(v, kind, atk); }
 }
 function knockOut(by) {
   me.ko = true; me.path = []; if (me.sitting) standUp();
@@ -1794,22 +1850,47 @@ function jump() {
   me.jumpT = performance.now();
   room?.send({ type: 'broadcast', event: 'jump', payload: { id: myId } });
 }
+// 0→1 구간을 나눠 부드럽게: 준비(뒤로) → 타격(빠르게) → 돌아오기
+const phase = (e, a, b) => THREE.MathUtils.clamp((e - a) / (b - a), 0, 1);
+const easeOut = k => 1 - Math.pow(1 - k, 3), easeIn = k => k * k;
 function fightPose(a) {
   const u = a.mesh.userData, now = performance.now();
   if (a.ko) { a.mesh.rotation.z = Math.PI / 2; a.mesh.position.y = 0.32; u.legs.forEach(l => l.rotation.x = 0); return; }
-  u.body.rotation.set(0, 0, 0);
+  u.body.rotation.set(0, 0, 0); u.body.position.z = 0; u.head.position.z = 0; u.legs.forEach(l => { l.position.z = 0; });
+  if (a.kb) {   // 밀려나기 (내 캐릭터만 실제 위치 이동)
+    const k = Math.min(1, (a.kb.t += 1 / 60 / 0.2)), step = (1 - (k - 1 / 12)) * 0.16;
+    a.mesh.position.x += a.kb.x * step; a.mesh.position.z += a.kb.z * step; collide(a.mesh.position); lastPos = '';
+    if (k >= 1) a.kb = null;
+  }
   if (a.atk) {
-    const e = (now - a.atk.t0) / 380;
+    const A = ATK[a.atk.kind], e = (now - a.atk.t0) / A.dur;
     if (e >= 1) a.atk = null;
-    else {
-      const s = Math.sin(e * Math.PI);
-      if (a.atk.kind === 'punch') { u.arms[1].rotation.x = -1.7 * s; u.arms[1].rotation.z = 0.35 - 0.3 * s; u.body.rotation.y = -0.4 * s; }
-      else { u.legs[0].rotation.x = -1.6 * s; u.legs[1].rotation.x = 0.2 * s; u.body.rotation.x = 0.18 * s; u.arms.forEach(r => r.rotation.x = 0.5 * s); }
+    else if (a.atk.kind === 'punch') {
+      const wind = easeOut(phase(e, 0, 0.25)), hit = easeOut(phase(e, 0.25, 0.45)), back = easeIn(phase(e, 0.55, 1));
+      const arm = (0.7 * wind) * (1 - hit) + (-1.75 * hit) * (1 - back);           // 뒤로 당겼다가 쭉 뻗기
+      u.arms[1].rotation.x = arm; u.arms[1].rotation.z = 0.35 - 0.3 * hit * (1 - back);
+      u.arms[0].rotation.x = -0.9 * (1 - back);                                     // 반대손은 가드
+      u.body.rotation.y = (0.35 * wind) * (1 - hit) - 0.45 * hit * (1 - back);      // 허리 비틀기
+      const lunge = 0.22 * hit * (1 - back); u.body.position.z = lunge; u.head.position.z = lunge;
+      u.legs[0].rotation.x = -0.35 * hit * (1 - back); u.legs[1].rotation.x = 0.3 * hit * (1 - back);
+    } else {
+      const chamber = easeOut(phase(e, 0, 0.3)), hit = easeOut(phase(e, 0.3, 0.5)), back = easeIn(phase(e, 0.6, 1));
+      u.legs[0].rotation.x = (-0.9 * chamber) * (1 - hit) + (-1.75 * hit) * (1 - back);   // 무릎 들었다가 차기
+      u.legs[1].rotation.x = 0.15 * chamber * (1 - back);
+      u.body.rotation.x = (-0.15 * chamber - 0.12 * hit) * (1 - back);                   // 몸은 살짝 뒤로
+      u.arms.forEach((r, i) => { r.rotation.x = (i ? 0.6 : -0.5) * chamber * (1 - back); });
+      u.body.position.z = -0.08 * hit * (1 - back);
     }
   }
   if (a.hurt) {
-    const e = (now - a.hurt) / 450;
-    if (e >= 1) a.hurt = null; else { a.mesh.rotation.z = Math.sin(e * Math.PI * 5) * 0.28 * (1 - e); u.body.rotation.x = -0.25 * (1 - e); }
+    const e = (now - a.hurt) / 520;
+    if (e >= 1) a.hurt = null;
+    else {
+      const k = 1 - easeOut(e), big = a.hurtKind === 'kick' ? 1.5 : 1;
+      u.body.rotation.x = -0.35 * k * big; u.head.rotation.x = -0.45 * k * big;     // 고개·몸이 뒤로 젖혀짐
+      a.mesh.rotation.z = Math.sin(e * Math.PI * 6) * 0.12 * k;                       // 휘청
+      u.arms.forEach((r, i) => { r.rotation.x = -0.8 * k; r.rotation.z = (i ? 1 : -1) * (0.35 + 0.6 * k); });
+    }
   }
   if (a.jumpT && !a.sitting) {
     const e = (now - a.jumpT) / 560;
@@ -2031,53 +2112,79 @@ function funTick(dt, t) {
 }
 
 
+
 /* =========================================================
-   데일리 스크럼 (노션) → 전광판
-   송현석이 들어오면 각 팀원 할 일(진행 중·할일·대기)을 3초씩 돌려 보여줌.
-   내용은 DB 표 scrum_board에 있음. 노션 키가 없어서, 송현석이 요청하면 Claude가 노션 화면을 보고 SQL로 갱신함.
+   할 일(투두) — 왼쪽 패널에 내 할 일 쓰기 → 전광판에 팀원별로 3초씩 돌아가며 보여줌
    ========================================================= */
-let scrum = null;
-const SCRUM_ORDER = { '진행 중': 0, '할일': 1, '대기': 2 };
-function notionMatch(name, p) {
-  if ((CONFIG.scrum.alias[name] || []).includes(p)) return true;
-  const q = (p || '').replace(/\s+/g, '');
-  if (!q) return false;
-  if (q === name || name.includes(q) || q.includes(name)) return true;
-  return p.trim().split(/\s+/).reverse().join('') === name;   // "태욱 강" → 강태욱
+let todos = [], todoT = 0, todoUIReady = false;
+const myTodoId = () => SB_ON ? myId : 'me';
+async function loadTodos() {
+  if (SB_ON) { const { data, error } = await sb.from('todos').select('id,user_id,body,done,created_at').order('created_at'); if (!error) todos = data || []; }
+  else todos = store.get('todos') || [];
+  renderTodos(); drawBoard();
 }
-async function loadScrum() {
-  const { data, error } = await sb.from('scrum_board').select('items, updated_at').eq('id', 1).maybeSingle();
-  if (error || !data) { scrum = { persons: [], err: error?.message || '아직 스크럼 내용이 없어요' }; return; }
-  const names = team.length ? team.map(m => m.name) : CONFIG.scrum.names;
-  scrum = { at: new Date(data.updated_at), persons: names.map(name => ({ name, items: data.items
-    .filter(it => !/완료|취소/.test(it.status) && it.people.some(p => notionMatch(name, p)))
-    .sort((a, b) => (SCRUM_ORDER[a.status] ?? 3) - (SCRUM_ORDER[b.status] ?? 3) || String(a.due || '9').localeCompare(String(b.due || '9'))) })) };
+function reloadTodos() { clearTimeout(todoT); todoT = setTimeout(loadTodos, 300); }
+function renderTodos() {
+  const mine = todos.filter(t => t.user_id === myTodoId()), left = mine.filter(t => !t.done).length;
+  $('todoCount').textContent = mine.length ? `${left}개 남음` : '';
+  const L = $('todoList'); L.innerHTML = '';
+  if (!mine.length) { L.innerHTML = '<div class="empty">오늘 할 일을 적어보세요 ✏️<br>전광판에 팀원들과 함께 보여요</div>'; return; }
+  [...mine.filter(t => !t.done), ...mine.filter(t => t.done)].forEach(t => {
+    const d = document.createElement('div'); d.className = 'todo' + (t.done ? ' done' : '');
+    d.innerHTML = '<button class="ck" title="완료"></button><span></span><button class="rm" title="지우기">✕</button>';
+    d.querySelector('span').textContent = t.body;
+    d.querySelector('.ck').onclick = () => toggleTodo(t);
+    d.querySelector('.rm').onclick = () => removeTodo(t);
+    L.appendChild(d);
+  });
 }
-async function startScrum() {
-  await loadScrum();
-  if (scrum.err) feed(`📋 노션 스크럼을 못 불러왔어요: ${esc(scrum.err)}`);
-  else { feed('📋 데일리 스크럼을 전광판에 띄웠어요 (3초마다 다음 사람)'); setMode('board'); }
-  drawBoard();
-  setInterval(loadScrum, 5 * 60e3);
+const saveLocalTodos = () => store.set('todos', todos);
+async function addTodo() {
+  const body = $('todoIn').value.trim(); if (!body) return;
+  $('todoIn').value = '';
+  if (SB_ON) { const { error } = await sb.from('todos').insert({ body }); if (error) return feed('할 일을 저장하지 못했어요: ' + esc(error.message)); await loadTodos(); }
+  else { todos.push({ id: Date.now(), user_id: 'me', body, done: false }); saveLocalTodos(); renderTodos(); drawBoard(); }
 }
-function drawScrum(x) {
-  const ps = scrum.persons, i = Math.floor(Date.now() / 3000) % ps.length, p = ps[i];
+async function toggleTodo(t) {
+  t.done = !t.done; renderTodos(); drawBoard();
+  if (t.done && me) {
+    feed(`✅ <b>${esc(t.body)}</b> 끝! 컨디션 +3`); setHP(me, me.hp + 3); saveCond(); lastPos = '';
+    bubble(me, '✅', 1500, true); room?.send({ type: 'broadcast', event: 'react', payload: { id: myId, e: '✅' } });
+  }
+  if (SB_ON) await sb.from('todos').update({ done: t.done }).eq('id', t.id); else saveLocalTodos();
+}
+async function removeTodo(t) {
+  todos = todos.filter(x => x !== t); renderTodos(); drawBoard();
+  if (SB_ON) await sb.from('todos').delete().eq('id', t.id); else saveLocalTodos();
+}
+function setupTodoUI() {
+  if (todoUIReady) return; todoUIReady = true;
+  $('todoAdd').onclick = addTodo;
+  $('todoIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTodo(); } if (e.key === 'Escape') e.target.blur(); });
+  $('todoHead').onclick = () => $('todoPanel').classList.toggle('min');
+  loadTodos();
+}
+// 전광판: 할 일이 있는 사람만 3초씩 돌아가며
+function drawTodoBoard(x) {
+  const people = SB_ON && team.length ? team.filter(m => m.user_id).map(m => ({ id: m.user_id, name: m.nick || m.name }))
+    : (me ? [{ id: myTodoId(), name: me.nick }] : []);
+  const ps = people.map(p => ({ ...p, items: todos.filter(t => t.user_id === p.id) })).filter(p => p.items.length);
+  if (!ps.length) return false;
+  const i = Math.floor(Date.now() / 3000) % ps.length, p = ps[i];
+  const items = [...p.items.filter(t => !t.done), ...p.items.filter(t => t.done)];
   const X = 440, Y = 150;
   x.fillStyle = '#16202b'; x.fillRect(X - 14, Y - 46, 584, 300);
   x.fillStyle = '#ff7a1a'; x.font = '34px Jua, sans-serif'; x.fillText(`📋 ${p.name}님 할 일`, X, Y);
   x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(`${i + 1} / ${ps.length}`, X + 500, Y);
-  if (scrum.at) x.fillText(`노션 기준 ${scrum.at.getMonth() + 1}/${scrum.at.getDate()} ${String(scrum.at.getHours()).padStart(2, '0')}:${String(scrum.at.getMinutes()).padStart(2, '0')}`, X, Y + 288 - 46);
-  if (!p.items.length) { x.fillStyle = '#9aa4b2'; x.font = '26px Jua, sans-serif'; x.fillText('등록된 할 일이 없어요 🙌', X, Y + 64); return true; }
-  const ic = { '진행 중': '🔥', '할일': '📌', '대기': '⏳' };
-  p.items.slice(0, 5).forEach((it, k) => {
+  items.slice(0, 5).forEach((t, k) => {
     const yy = Y + 54 + k * 46;
-    x.fillStyle = it.status === '진행 중' ? '#fff' : '#cfd6de'; x.font = '26px Jua, sans-serif';
-    let t = `${ic[it.status] || '•'} ${it.title || '(제목 없음)'}`;
-    while (x.measureText(t).width > 450 && t.length > 4) t = t.slice(0, -2) + '…';
-    x.fillText(t, X, yy);
-    if (it.due) { const d = new Date(it.due); x.fillStyle = '#9aa4b2'; x.font = '20px sans-serif'; x.fillText(`~${d.getMonth() + 1}/${d.getDate()}`, X + 475, yy); }
+    x.fillStyle = t.done ? '#6f7b88' : '#fff'; x.font = '26px Jua, sans-serif';
+    let s2 = `${t.done ? '✅' : '⬜'} ${t.body}`;
+    while (x.measureText(s2).width > 540 && s2.length > 4) s2 = s2.slice(0, -2) + '…';
+    x.fillText(s2, X, yy);
+    if (t.done) { const w = x.measureText(s2).width; x.fillRect(X + 40, yy - 9, w - 40, 2); }
   });
-  if (p.items.length > 5) { x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(`외 ${p.items.length - 5}개`, X, Y + 54 + 5 * 46 - 12); }
+  if (items.length > 5) { x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(`외 ${items.length - 5}개`, X, Y + 54 + 5 * 46 - 12); }
   return true;
 }
 
@@ -2112,16 +2219,35 @@ function tick() {
 
   if (LITE) { draw2D(); requestAnimationFrame(tick); return; }
   if (mode === 'follow' && me) {
+    // 생활 게임 카메라: 각도 고정, 살짝 앞을 내다보며 부드럽게 따라감
     const p = me.mesh.position;
-    if (camGoal.active) {   // 처음 들어갈 때: 내 캐릭터 위로 부드럽게 이동
-      camGoal.pos.set(p.x, 13, p.z + 11); camGoal.target.set(p.x, 1, p.z);
-      camera.position.lerp(camGoal.pos, 0.08); controls.target.lerp(camGoal.target, 0.12);
-      if (camera.position.distanceTo(camGoal.pos) < 0.3) camGoal.active = false;
-    } else {                // 이후: 각도는 그대로 두고 위치만 따라감 (드래그·휠로 조절 가능)
-      const shift = new THREE.Vector3(p.x, 1, p.z).sub(controls.target).multiplyScalar(0.12);
-      controls.target.add(shift); camera.position.add(shift);
+    if (dt > 0) followVel.lerp(camWant.copy(p).sub(lastFollowP).divideScalar(dt), 1 - Math.exp(-dt * 4));
+    lastFollowP.copy(p);
+    lookWant.set(p.x + followVel.x * 0.28, 1, p.z + followVel.z * 0.28);
+    followLook.lerp(lookWant, 1 - Math.exp(-dt * 5));
+    // 움직이는 방향으로 카메라가 천천히 등 뒤로 돌아감 (뒤로 걷기·방금 드래그한 경우는 제외)
+    const sp = Math.hypot(followVel.x, followVel.z);
+    if (sp > 0.6 && performance.now() - lastYawDrag > 1200 && !me.sitting) {
+      const head = Math.atan2(followVel.x, followVel.z);
+      let d = head - followYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < 2.0) followYaw += d * (1 - Math.exp(-dt * 1.6));
     }
-    controls.update();
+    // 벽 밖으로 나가면 가려지니까, 캐릭터 쪽으로 당겨옴 (게임 카메라처럼)
+    const full = 9.5 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
+    const inside = (x, z) => x > -W / 2 + 0.5 && x < W / 2 - 0.5 && z > -D / 2 + 0.5 && z < (Math.abs(x) < 2.6 ? D / 2 + 2.6 : D / 2 - 0.5);
+    let cd = 2.5; while (cd < full && inside(followLook.x + sx * (cd + 0.25), followLook.z + sz * (cd + 0.25))) cd += 0.25;
+    const k = cd / full;   // 가까워질수록 위에서 내려다봄
+    camWant.set(followLook.x + sx * cd, followLook.y + 5.2 * followZoom * (k + (1 - k) * 1.5), followLook.z + sz * cd);
+    camera.position.lerp(camWant, 1 - Math.exp(-dt * 5));
+    camera.lookAt(followLook); controls.target.copy(followLook);
+  } else if (mode === 'leave' && me) {
+    // 퇴근: 뒤에서 엘리베이터 쪽을 바라보며 → 안에 타면 앞에서 문 닫히는 모습
+    const p = me.mesh.position, inside = p.z > 14.9;
+    if (inside) { camWant.set(0, 2.4, 9.4); lookWant.set(0, 1.3, 15.3); }
+    else { camWant.set(p.x * 0.5, p.z < 9 ? 6.5 : 3.6, Math.min(p.z - 6.5, 8.5)); lookWant.set(p.x * 0.3, 1.4, 14.6); }
+    camera.position.lerp(camWant, 1 - Math.exp(-dt * 2.6));
+    followLook.lerp(lookWant, 1 - Math.exp(-dt * 3.5));
+    camera.lookAt(followLook); controls.target.copy(followLook);
   } else if (camGoal.active) {
     camera.position.lerp(camGoal.pos, 0.07); controls.target.lerp(camGoal.target, 0.09);
     if (camera.position.distanceTo(camGoal.pos) < 0.3) camGoal.active = false;
@@ -2164,7 +2290,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, setScrum(v) { scrum = v; drawBoard(); }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
+window.__office = { setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
 </script>
 </body>
 </html>
