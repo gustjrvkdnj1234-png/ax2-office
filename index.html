@@ -225,6 +225,12 @@
 #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; transition: opacity 1.2s; }
 body.doom1 #flash { transition: none; opacity: 1; }
 @media (max-width: 700px) { #dayBar { top: 56px; } #offClock { font-size: 16px; } #offClock b { font-size: 24px; } #condBox .hp { display: none; } }
+#liteTip { display: none !important; }
+body.lite.in-office #liteTip { display: flex !important; left: 50%; top: 74px; transform: translateX(-50%); z-index: 8; align-items: center; gap: 10px;
+  background: #fff3d6; color: var(--brown); border: 2.5px solid #f2c45a; border-radius: 16px; padding: 8px 12px; font-size: 13.5px; box-shadow: 0 4px 0 rgba(163,132,90,.35); max-width: 92vw; }
+#liteTip span { line-height: 1.4; } #liteTip code { background: #fff; padding: 1px 6px; border-radius: 6px; }
+#liteTip .pill { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+body.lite.in-office #liteTip.hide { display: none !important; }
 </style>
 </head>
 <body>
@@ -270,6 +276,7 @@ body.doom1 #flash { transition: none; opacity: 1; }
 </div>
 <div id="fightBtns" class="hud"><button class="pill" data-k="punch">👊 펀치 (F)</button><button class="pill" data-k="kick">🦶 발차기 (G)</button></div>
 <div id="flash"></div>
+<div id="liteTip" class="hud"><b>지금은 2D 간단 모드예요</b><span>크롬 주소창에 <code>chrome://restart</code> 입력 → 엔터 (탭은 그대로 돌아와요) → 다시 열면 3D</span><button class="pill" id="liteCopy">주소 복사</button><button class="pill" id="liteClose">✕</button></div>
 <div id="scrBye" class="screen">
   <div class="card center">
     <div style="font-size:54px">🌙</div>
@@ -432,10 +439,12 @@ if (LITE) {
     setSize(w, h) { const r = Math.min(devicePixelRatio, 2); cv.width = w * r; cv.height = h * r; cv.style.width = w + 'px'; cv.style.height = h + 'px'; } };
   document.body.classList.add('lite');
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // 그래픽카드 부담 줄이기
+// 그래픽 처리가 멈추면(크롬이 3D를 끔) 새로고침해서 2D로라도 이어가기
+renderer.domElement.addEventListener?.('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 1500); });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 app.appendChild(renderer.domElement);
@@ -1369,7 +1378,7 @@ function goSetup(name) {
   if (!previewR) {
     const cv = $('preview');
     previewR = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    previewR.setPixelRatio(Math.min(devicePixelRatio, 2));
+    previewR.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     previewScene = new THREE.Scene();
     previewScene.add(new THREE.HemisphereLight(0xffffff, 0x99aabb, 1.6));
     const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(2, 4, 3); previewScene.add(dl);
@@ -2071,6 +2080,9 @@ function drawScrum(x) {
   if (p.items.length > 5) { x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(`외 ${p.items.length - 5}개`, X, Y + 54 + 5 * 46 - 12); }
   return true;
 }
+
+$('liteCopy').onclick = () => { navigator.clipboard?.writeText('chrome://restart'); $('liteCopy').textContent = '복사됨 ✓'; };
+$('liteClose').onclick = () => $('liteTip').classList.add('hide');
 
 /* =========================================================
    루프
