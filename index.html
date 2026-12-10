@@ -1160,7 +1160,7 @@ function setMode(m) {
   controls.enabled = m !== 'follow' && m !== 'leave';
   controls.enableRotate = m === 'campus' || m === 'board';
   controls.autoRotate = m === 'campus'; controls.autoRotateSpeed = 0.6;
-  setFov(m === 'follow' ? 30 : m === 'office' ? 34 : m === 'leave' ? 38 : 45);
+  setFov(m === 'follow' ? (camera.aspect < 1 ? 55 : 44) : m === 'office' ? 34 : m === 'leave' ? 38 : 45);
   if (me) { followLook.copy(me.mesh.position).setY(1); lastFollowP.copy(me.mesh.position); }
   if (m === 'follow' && me) followYaw = me.mesh.position.z > D / 2 - 1.5 ? Math.PI : me.mesh.rotation.y;   // 등 뒤에서 시작 (입구면 사무실 안쪽을 보게)
   if (m === 'campus') { flyTo([70, 60, 80], [0, 15, -6]); controls.maxDistance = 220; controls.minDistance = 30; }
@@ -1784,10 +1784,10 @@ function condTick(dt) {
   if (me.ko || leaving) return;
   condAcc += dt; if (condAcc < 1) return; condAcc -= 1;
   const z = zoneAt(me.mesh.position.x, me.mesh.position.z);
-  const d = z === 'tea' ? (me.sitting ? 3 : 1) : z === 'lounge' || z === 'smoke' ? 0.5 : -1 / 240;   // 일하면 4분에 1씩 닳아요
+  const d = me.sitting ? (z === 'tea' ? 5 : 4) : z === 'tea' ? 1 : z === 'lounge' || z === 'smoke' ? 0.5 : -1 / 240;   // 앉아서 일하면 쭉쭉 참
   const before = Math.round(me.hp); setHP(me, me.hp + d);
   if (Math.round(me.hp) !== before) { saveCond(); lastPos = ''; }
-  if (z === 'tea' && me.sitting && me.hp < 100 && performance.now() > condFeedT) { condFeedT = performance.now() + 90000; feed('🍵 따뜻한 차 한 잔… 컨디션이 올라가요 💪'); }
+  if (me.sitting && me.hp < 100 && performance.now() > condFeedT) { condFeedT = performance.now() + 90000; feed(z === 'tea' ? '🍵 따뜻한 차 한 잔… 컨디션이 올라가요 💪' : '💻 자리에서 열일 중… 컨디션이 쭉쭉 올라가요 💪'); }
 }
 
 /* =========================================================
@@ -2223,7 +2223,7 @@ function tick() {
     const p = me.mesh.position;
     if (dt > 0) followVel.lerp(camWant.copy(p).sub(lastFollowP).divideScalar(dt), 1 - Math.exp(-dt * 4));
     lastFollowP.copy(p);
-    lookWant.set(p.x + followVel.x * 0.28, 1, p.z + followVel.z * 0.28);
+    lookWant.set(p.x + followVel.x * 0.28 + Math.sin(followYaw) * 2.2, 1, p.z + followVel.z * 0.28 + Math.cos(followYaw) * 2.2);   // 캐릭터를 화면 아래쪽에 두고 앞을 더 넓게
     followLook.lerp(lookWant, 1 - Math.exp(-dt * 5));
     // 움직이는 방향으로 카메라가 천천히 등 뒤로 돌아감 (뒤로 걷기·방금 드래그한 경우는 제외)
     const sp = Math.hypot(followVel.x, followVel.z);
@@ -2233,11 +2233,11 @@ function tick() {
       if (Math.abs(d) < 2.0) followYaw += d * (1 - Math.exp(-dt * 1.6));
     }
     // 벽 밖으로 나가면 가려지니까, 캐릭터 쪽으로 당겨옴 (게임 카메라처럼)
-    const full = 9.5 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
-    const inside = (x, z) => x > -W / 2 + 0.5 && x < W / 2 - 0.5 && z > -D / 2 + 0.5 && z < (Math.abs(x) < 2.6 ? D / 2 + 2.6 : D / 2 - 0.5);
+    const full = 11 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
+    const inside = (x, z) => x > -W / 2 - 5 && x < W / 2 + 5 && z > -D / 2 - 5 && z < D / 2 + 7;   // 위에서 내려다보니 벽 너머까지 괜찮음
     let cd = 2.5; while (cd < full && inside(followLook.x + sx * (cd + 0.25), followLook.z + sz * (cd + 0.25))) cd += 0.25;
     const k = cd / full;   // 가까워질수록 위에서 내려다봄
-    camWant.set(followLook.x + sx * cd, followLook.y + 5.2 * followZoom * (k + (1 - k) * 1.5), followLook.z + sz * cd);
+    camWant.set(followLook.x + sx * cd, followLook.y + 8.5 * followZoom * (k + (1 - k) * 1.3), followLook.z + sz * cd);
     camera.position.lerp(camWant, 1 - Math.exp(-dt * 5));
     camera.lookAt(followLook); controls.target.copy(followLook);
   } else if (mode === 'leave' && me) {
@@ -2290,7 +2290,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
+window.__office = { camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
 </script>
 </body>
 </html>
