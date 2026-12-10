@@ -309,6 +309,14 @@ const store = {
 /* =========================================================
    렌더러 & 장면 2개 (전경 / 사무실)
    ========================================================= */
+// 3D 그래픽(WebGL)이 꺼진 브라우저면 하얀 화면 대신 안내
+if (!(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })()) {
+  document.body.innerHTML = `<div class="screen on"><div class="card center"><h1>3D 화면을 켤 수 없어요 😢</h1>
+    <p class="sub" style="margin-top:10px">이 브라우저에서 그래픽 가속이 꺼져 있어요.<br><br>
+    <b>Chrome</b>: 설정 → 시스템 → <b>"가능한 경우 그래픽 가속 사용"</b> 켜기 → Chrome 다시 시작<br><br>
+    안 되면 <b>Microsoft Edge</b>로 이 주소를 열어보세요.</p></div></div>`;
+  throw new Error('WebGL 사용 불가');
+}
 const app = document.getElementById('app');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -1189,10 +1197,11 @@ function sitDown(st) {
   mode = 'seat'; document.querySelectorAll('#modes button').forEach(b => b.classList.remove('on'));
   controls.autoRotate = false; controls.enabled = true; controls.minDistance = 1.5; controls.maxDistance = 14;
   const f = new THREE.Vector3(Math.sin(st.ry), 0, Math.cos(st.ry));      // 바라보는 방향
-  if (st.h === 0.4) {   // 티 라운지: 테이블을 둘러싼 아늑한 클로즈업
-    flyTo([st.x - f.x * 2.2 + f.z * 0.8, 2.2, st.z - f.z * 2.2 - f.x * 0.8], [13.2, 0.75, 0.5]);
-    feed('🍵 자리에 앉아 차를 따랐어요. 홀짝홀짝~');
-  } else flyTo([st.x - f.x * 2.6, 2.7, st.z - f.z * 2.6], [st.x + f.x * 1.6, 0.9, st.z + f.z * 1.6]);
+  // 옆쪽 앞에서 비스듬히: 앉은 내 모습 + 책상(찻상)이 함께 보이게
+  const sd = new THREE.Vector3(f.z, 0, -f.x);                          // 옆 방향
+  const look = new THREE.Vector3(st.x + f.x * 0.6, 0.85, st.z + f.z * 0.6);
+  flyTo([look.x + sd.x * 3.4 + f.x * 1.6, 3.1, look.z + sd.z * 3.4 + f.z * 1.6], [look.x, look.y, look.z]);
+  if (st.h === 0.4) feed('🍵 자리에 앉아 차를 따랐어요. 홀짝홀짝~');
   lastPos = '';   // 바로 다른 사람에게 알림
 }
 function standUp() {
