@@ -407,6 +407,8 @@ const CONFIG = {
   hairstyles: [['short', '기본'], ['bald', '대머리'], ['long', '긴머리'], ['spiky', '삐죽머리'], ['bun', '똥머리']],
   faces: [['round', '동글'], ['oval', '갸름'], ['wide', '넙적'], ['square', '네모']],
   offHour: 18,   // 퇴근 시간 (18시)
+  // 노션 데일리 스크럼 → 전광판 (이 사람이 들어오면 띄움). 노션 이름이 다르면 alias에 적기
+  scrum: { leader: '송현석', names: ['송현석', '문주원', '강태욱', '정지은', '노승진'], alias: { '노승진': ['Seung Jin Rhoe'] } },
 };
 
 /* ---------- 저장 (브라우저 localStorage, 실패해도 동작) ---------- */
@@ -1084,7 +1086,7 @@ function drawBoard() {
   x.fillStyle = '#fff'; x.font = '120px Jua, sans-serif'; x.fillText(String(agents.length), 40, 250);
   x.fillStyle = '#9aa4b2'; x.font = '30px sans-serif'; x.fillText(`/ ${team.length || CONFIG.teamSize}명 출근`, 40 + x.measureText(String(agents.length)).width * 4.2 + 10, 250);
   x.font = '26px sans-serif';
-  teamRows().slice(0, 8).forEach((m, i) => {   // 팀원 전체 상태 (연차·재택 포함)
+  if (!(scrum?.persons?.length && drawScrum(x))) teamRows().slice(0, 8).forEach((m, i) => {   // 팀원 전체 상태 (연차·재택 포함)
     const col = i < 4 ? 0 : 1, row = i % 4, px = 470 + col * 280, py = 170 + row * 70;
     x.fillStyle = m.on ? '#2ecc71' : '#5b6470'; x.beginPath(); x.arc(px, py - 9, 12, 0, Math.PI * 2); x.fill();
     x.fillStyle = m.on ? '#fff' : '#9aa4b2'; x.fillText(m.label, px + 22, py);
@@ -1415,6 +1417,7 @@ function enterOffice(profile) {
     joinRoom(); loadTeam(); loadChat();
     $('btnPw').style.display = '';
     if (meRow?.is_admin) startAdmin();
+    if (meRow?.name === CONFIG.scrum.leader) setTimeout(startScrum, 1500);
     if (sessionStorage.getItem('ax.pwIsName')) setTimeout(() => feed('비밀번호가 아직 이름과 같아요. 오른쪽 위 <b>☰ 메뉴 → 비밀번호 변경</b>에서 바꿀 수 있어요'), 4000);
   }
 }
@@ -2018,6 +2021,60 @@ function funTick(dt, t) {
   }
 }
 
+
+/* =========================================================
+   데일리 스크럼 (노션) → 전광판
+   송현석이 들어오면 노션 "2026 SCRUM"에서 각 팀원 할 일(진행 중·할일·대기)을 가져와 3초씩 돌려 보여줌.
+   노션 키는 Supabase 함수(notion-scrum)에만 있음.
+   ========================================================= */
+let scrum = null;
+const SCRUM_ORDER = { '진행 중': 0, '할일': 1, '대기': 2 };
+function notionMatch(name, p) {
+  if ((CONFIG.scrum.alias[name] || []).includes(p)) return true;
+  const q = (p || '').replace(/\s+/g, '');
+  if (!q) return false;
+  if (q === name || name.includes(q) || q.includes(name)) return true;
+  return p.trim().split(/\s+/).reverse().join('') === name;   // "태욱 강" → 강태욱
+}
+async function loadScrum() {
+  const { data, error } = await sb.functions.invoke('notion-scrum');
+  if (error || data?.error) {
+    let msg = data?.error;
+    if (!msg && error?.context?.json) { try { msg = (await error.context.json()).error; } catch {} }
+    scrum = { persons: [], err: msg || error?.message || '알 수 없는 오류' }; return;
+  }
+  const names = team.length ? team.map(m => m.name) : CONFIG.scrum.names;
+  scrum = { persons: names.map(name => ({ name, items: data.items
+    .filter(it => !/완료|취소/.test(it.status) && it.people.some(p => notionMatch(name, p)))
+    .sort((a, b) => (SCRUM_ORDER[a.status] ?? 3) - (SCRUM_ORDER[b.status] ?? 3) || String(a.due || '9').localeCompare(String(b.due || '9'))) })) };
+}
+async function startScrum() {
+  await loadScrum();
+  if (scrum.err) feed(`📋 노션 스크럼을 못 불러왔어요: ${esc(scrum.err)}`);
+  else { feed('📋 데일리 스크럼을 전광판에 띄웠어요 (3초마다 다음 사람)'); setMode('board'); }
+  drawBoard();
+  setInterval(loadScrum, 5 * 60e3);
+}
+function drawScrum(x) {
+  const ps = scrum.persons, i = Math.floor(Date.now() / 3000) % ps.length, p = ps[i];
+  const X = 440, Y = 150;
+  x.fillStyle = '#16202b'; x.fillRect(X - 14, Y - 46, 584, 300);
+  x.fillStyle = '#ff7a1a'; x.font = '34px Jua, sans-serif'; x.fillText(`📋 ${p.name}님 할 일`, X, Y);
+  x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(`${i + 1} / ${ps.length}`, X + 500, Y);
+  if (!p.items.length) { x.fillStyle = '#9aa4b2'; x.font = '26px Jua, sans-serif'; x.fillText('등록된 할 일이 없어요 🙌', X, Y + 64); return true; }
+  const ic = { '진행 중': '🔥', '할일': '📌', '대기': '⏳' };
+  p.items.slice(0, 5).forEach((it, k) => {
+    const yy = Y + 54 + k * 46;
+    x.fillStyle = it.status === '진행 중' ? '#fff' : '#cfd6de'; x.font = '26px Jua, sans-serif';
+    let t = `${ic[it.status] || '•'} ${it.title || '(제목 없음)'}`;
+    while (x.measureText(t).width > 450 && t.length > 4) t = t.slice(0, -2) + '…';
+    x.fillText(t, X, yy);
+    if (it.due) { const d = new Date(it.due); x.fillStyle = '#9aa4b2'; x.font = '20px sans-serif'; x.fillText(`~${d.getMonth() + 1}/${d.getDate()}`, X + 475, yy); }
+  });
+  if (p.items.length > 5) { x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(`외 ${p.items.length - 5}개`, X, Y + 54 + 5 * 46 - 12); }
+  return true;
+}
+
 /* =========================================================
    루프
    ========================================================= */
@@ -2098,7 +2155,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
+window.__office = { setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, setScrum(v) { scrum = v; drawBoard(); }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
 </script>
 </body>
 </html>
