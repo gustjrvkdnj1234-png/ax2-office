@@ -21,8 +21,12 @@
     display: flex; align-items: center; justify-content: center; }
   .tag b { font-weight: 700; font-size: 13px; }
   .tag .rk { font-style: normal; font-size: 10.5px; color: #fff; border-radius: 8px; padding: 1px 6px; margin: 0 2px; white-space: nowrap; }
-  .tag.far > span, .tag.far > .hp { display: none; }
-  .tag.far { opacity: .85; transform: scale(.88); }
+  .tag { pointer-events: auto; cursor: pointer; }
+  .tag .tx { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .tag .tx .hp { width: 100% !important; min-width: 40px; height: 4px !important; margin: 0 !important; }
+  .tag .more { display: none; align-items: center; gap: 4px; padding-left: 4px; border-left: 2px solid rgba(163,132,90,.25); font-size: 12px; }
+  .tag.open .more, .tag.near .more { display: flex; }
+  .tag.far { opacity: .8; }
   .tag span { color: #6b7380; }
   .tag.me { outline: 2px solid #ff7a1a; }
   .floor-tag { background: #ff7a1a; color: #fff; padding: 6px 12px; border-radius: 10px; font-weight: 700; font-size: 13px;
@@ -112,7 +116,7 @@
     --mint: #5fc39b; --mint-d: #3e9c78; --orange: #ff9b45; --orange-d: #d9772a; }
   html, body { font-family: "Jua", "Malgun Gothic", system-ui, sans-serif; color: var(--brown); background: #cfe6f2; }
   .tag { background: var(--cream); border: 2.5px solid var(--line); box-shadow: 0 3px 0 rgba(163,132,90,.35); color: var(--brown); padding: 3px 12px 3px 3px; }
-  .tag b { font-weight: 400; font-size: 14px; } .tag span { color: var(--brown2); }
+  .tag b { font-weight: 400; font-size: 15px; line-height: 1.1; white-space: nowrap; } .tag span { color: var(--brown2); white-space: nowrap; }
   .tag.me { outline: none; border-color: var(--orange); }
   .tag .dot { border: 2px solid #fff; font-weight: 400; }
   .bld-tag { background: var(--cream); color: var(--brown); border: 2.5px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; box-shadow: 0 3px 0 rgba(163,132,90,.3); }
@@ -1390,8 +1394,9 @@ function makeAgent({ nick, name, color, hat, hair, skin, hairstyle, face, status
   const mesh = makeCharacter({ color, hat, hair, skin, hairstyle, face });
   const tagEl = document.createElement('div');
   tagEl.className = 'tag' + (isMe ? ' me' : '');
-  tagEl.innerHTML = `<div class="dot" style="background:${color}">${initial(nick)}</div><b></b><em class="rk"></em><span></span><i class="hp" title="오늘 컨디션"><i></i></i>`;
+  tagEl.innerHTML = `<div class="dot" style="background:${color}">${initial(nick)}</div><div class="tx"><b></b><i class="hp" title="오늘 컨디션"><i></i></i></div><div class="more"><em class="rk"></em><span></span></div>`;
   const tag = new CSS2DObject(tagEl); tag.position.y = 2.25; mesh.add(tag);
+  tagEl.addEventListener('pointerdown', e => { e.stopPropagation(); tagEl.classList.toggle('open'); clearTimeout(tagEl._t); tagEl._t = setTimeout(() => tagEl.classList.remove('open'), 5000); });
   office.add(mesh);
   const a = { nick, realName: name || nick, color, hat, hair, skin, hairstyle, face, status, isMe, mesh, tagEl, path: [], speed: 4.2, seat: null, shown: '', hp: 100 };
   setRank(a);
@@ -2166,7 +2171,7 @@ function onChat(m, live) {
   d.innerHTML = '<b></b><em class="rk"></em><span></span><time></time>';
   d.querySelector('b').textContent = m.nick; d.querySelector('span').textContent = m.body;
   const who = (team.find(t => t.user_id === m.user_id)?.name) || agentById(m.user_id)?.realName || (m.user_id === myId ? me?.realName : '');
-  const rk = d.querySelector('.rk'), bg = who ? badgeOf(who) : ''; rk.textContent = bg; rk.style.display = bg ? '' : 'none'; if (bg) rk.style.background = teamColor(who);
+  const rk = d.querySelector('.rk'), bg = who ? badgeOf(who) : ''; rk.remove(); if (bg) { d.querySelector('b').title = `${who} · ${bg}`; d.querySelector('b').style.color = teamColor(who); }
   const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
   d.querySelector('time').textContent = new Date(m.created_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   list.appendChild(d); while (list.children.length > 120) list.firstChild.remove();
@@ -4682,7 +4687,11 @@ setInterval(() => { const w = document.querySelector('#actDock [data-act="walk"]
 setInterval(() => {
   if (!me || LITE) return;
   const many = agents.length > 6;
-  for (const a of agents) { const far = many && !a.isMe && camera.position.distanceTo(a.mesh.position) > 15; a.tagEl.classList.toggle('far', far); }
+  for (const a of agents) {
+    const far = many && !a.isMe && camera.position.distanceTo(a.mesh.position) > 15; a.tagEl.classList.toggle('far', far);
+    const near = !a.isMe && me && !me.outside && Math.hypot(a.mesh.position.x - me.mesh.position.x, a.mesh.position.z - me.mesh.position.z) < 2.6;
+    a.tagEl.classList.toggle('near', !!near);
+  }
 }, 400);
 let followCd = null;
 const clock = new THREE.Clock();
