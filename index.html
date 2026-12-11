@@ -461,8 +461,10 @@ body.in-office #condPop.on { display: flex !important; }
 #condPop h3 { margin: 0 0 6px; font-size: 18px; } #condPop ul { margin: 8px 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; } #condPop li b { color: #16a34a; }
 #condPop .cpBtns { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 760px) { #modes { bottom: 92px !important; } #actDock button { padding: 4px 7px; font-size: 11px; } }
-@media (max-width: 1350px) { #help { display: none !important; } }
-#help { bottom: 132px !important; }
+
+#help { bottom: 132px !important; cursor: pointer; user-select: none; }
+#help .hq { display: none; font-weight: normal; } #help.fold { padding: 5px 12px; } #help.fold .hq { display: inline; } #help.fold .hb { display: none; }
+#help .hx { font-weight: normal; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--line, #e7d7bd); }
 #chatIn::placeholder { color: #b49a74; }
 body.chatting #chatPanel { box-shadow: 0 0 0 3px var(--orange), 0 6px 0 rgba(163,132,90,.35); }
 #smkPick { display: none !important; left: 50%; bottom: 140px; transform: translateX(-50%); gap: 4px; background: var(--cream); border: 2.5px solid var(--line); border-radius: 999px; padding: 4px; }
@@ -516,7 +518,7 @@ body.chatting.in-office #chatMode { display: block; }
   <button data-mode="board">전광판</button>
 </div>
 <button id="sitBtn" class="pill" style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;display:none;font-size:14px;font-weight:700;padding:10px 20px">🪑 앉기 (E)</button>
-<div id="help" class="hud">WASD·방향키 이동 · 바닥 클릭 이동 · E 앉기·카트·산책 · R 잡기 · T 던지기 · F 펀치 · G 발차기 · F+G 돌려차기 · 링: Q 막기·H 필살기<br>왼쪽 드래그 돌리기 · 오른쪽 드래그 이동 · 휠 확대</div>
+<div id="help" class="hud"><b class="hq">❓ 조작법</b><span class="hb">WASD·방향키 이동 · 바닥 클릭 이동 · E 앉기·카트·산책 · R 잡기 · T 던지기 · F 펀치 · G 발차기 · F+G 돌려차기 · 링: Q 막기·H 필살기<br>왼쪽 드래그 돌리기 · 오른쪽 드래그 이동 · 휠 확대 <b class="hx">✕ 접기</b></span></div>
 <div id="dayBar" class="hud">
   <div id="condBox" title="오늘 컨디션: 티타임으로 올라가고, 맞으면 내려가요">💪 컨디션 <b id="condNum">80</b><i class="hp big"><i></i></i></div>
   <div id="offClock">🏃 퇴근까지 <b>--:--:--</b></div>
@@ -6804,6 +6806,8 @@ function buildResort() {
   G.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
 buildResort();
+{ const h = $('help'); if (h) { if (store.get('helpOpen') !== true) h.classList.add('fold'); h.onclick = () => { h.classList.toggle('fold'); store.set('helpOpen', !h.classList.contains('fold')); }; } }   // 조작법: 평소엔 접힘, 누르면 펼침
+
 function resortTick(dt, t) {
   const R = RESORT; if (!R.g) return;
   R.g.position.y = RESORT.y + Math.sin(t * 0.6) * 0.15;
