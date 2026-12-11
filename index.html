@@ -329,16 +329,19 @@ body.raiding #todoPanel, body.raiding #grabBtns, body.raiding #teamPanel, body.r
 #bossHud .bar { position: relative; height: 22px; background: rgba(0,0,0,.6); border: 2px solid #fca5a5; border-radius: 12px; overflow: hidden; }
 #bossHud .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #7f1d1d, #ef4444, #f97316); transition: width .25s; }
 #bossHud .bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 13px; line-height: 18px; }
-#bhMe { position: fixed; left: 50%; transform: translateX(-50%); bottom: 50px; width: 300px; z-index: 8; background: rgba(17,12,24,.75); color: #fff; padding: 8px 12px; border-radius: 14px; font-family: Jua, sans-serif; }
+#bhMe { position: fixed; right: 14px; bottom: 64px; width: 250px; z-index: 8; background: rgba(17,12,24,.75); color: #fff; padding: 8px 12px; border-radius: 14px; font-family: Jua, sans-serif; }
+#bhSk { margin-top: 6px; position: relative; } #bhSk .bar { height: 16px; background: #2a2140; border-radius: 9px; overflow: hidden; } #bhSk .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #a855f7, #f472b6) !important; transition: width .15s; }
+#bhSk b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; text-shadow: 0 1px 2px #000; }
+#bhSk.full .bar { box-shadow: 0 0 14px #c084fc, 0 0 4px #fff; animation: skGlow .6s infinite alternate; } @keyframes skGlow { to { box-shadow: 0 0 26px #f0abfc, 0 0 8px #fff; } }
 #bhMe .bar { height: 14px; margin: 4px 0; } #bhMe .bar i { background: linear-gradient(90deg, #16a34a, #4ade80) !important; }
 #bhParty { position: fixed; right: 14px; top: 120px; width: 190px; z-index: 8; display: flex; flex-direction: column; gap: 5px; }
 #bhParty .pm { background: rgba(17,12,24,.72); color: #fff; border-radius: 10px; padding: 5px 9px; font: 13px Jua, sans-serif; }
 #bhParty .pm .bar { height: 7px; border-width: 1px; margin: 2px 0; } #bhParty .pm .bar i { background: #4ade80 !important; } #bhParty small { color: #fcd34d; }
-#bhBig { position: fixed; left: 50%; top: 30vh; transform: translate(-50%, -50%); z-index: 9; font: 54px Jua, sans-serif; color: #fff; text-shadow: 0 5px 0 #7f1d1d, 0 0 30px rgba(255,60,30,.8); opacity: 0; white-space: nowrap; pointer-events: none; }
+#bhBig { position: fixed; left: 50%; top: 22vh; transform: translate(-50%, -50%); z-index: 9; font: clamp(22px, 4.2vw, 46px) Jua, sans-serif; max-width: 92vw; text-align: center; color: #fff; text-shadow: 0 5px 0 #7f1d1d, 0 0 30px rgba(255,60,30,.8); opacity: 0; white-space: normal; word-break: keep-all; pointer-events: none; }
 #bhBig.pop { animation: big 1.6s ease-out forwards; }
 #bhHelp { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; background: rgba(17,12,24,.7); color: #fde68a; font: 13px Jua, sans-serif; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
 #bhQuit { position: fixed; right: 14px; bottom: 16px; z-index: 8; }
-.bossTag { font: 26px Jua, sans-serif; color: #fff; text-shadow: 0 3px 0 #7f1d1d, 0 0 18px #ef4444; white-space: nowrap; text-align: center; } .bossTag small { display: block; font-size: 18px; color: #fde68a; }
+.bossTag { font: 26px Jua, sans-serif; color: #fff; text-shadow: 0 3px 0 #7f1d1d, 0 0 18px #ef4444; white-space: nowrap; text-align: center; } .bossTag small { display: none; margin-top: 4px; font-size: 21px; color: #3b0a0a; text-shadow: none; background: #fff7ed; border: 3px solid #7f1d1d; border-radius: 16px; padding: 4px 12px; }
 .dmgNum { font: 22px Jua, sans-serif; color: #fff; text-shadow: 0 2px 0 #000; animation: dmgUp .9s ease-out forwards; pointer-events: none; } .dmgNum.mine { color: #fde047; } .dmgNum.crit { font-size: 34px; color: #fb923c; }
 @keyframes dmgUp { from { transform: translateY(0) scale(1.3); opacity: 1; } to { transform: translateY(-60px) scale(1); opacity: 0; } }
 #bossInvite { display: none; position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 20; align-items: center; gap: 10px; background: linear-gradient(135deg, #2b0f1f, #4c1024); color: #fff; border: 3px solid #f87171; border-radius: 18px; padding: 10px 14px; box-shadow: 0 0 30px rgba(239,68,68,.6); animation: biPulse 1.2s infinite alternate; }
@@ -482,7 +485,7 @@ body.chatting.in-office #chatMode { display: block; }
 <div id="flash"></div>
 <div id="bossHud">
   <div id="bhTop"><div class="bn"><b>👹 춘식대장</b><span id="bhPhase"></span><span id="bhTime"></span></div><div class="bar"><i id="bhBar"></i><em id="bhNum"></em></div></div>
-  <div id="bhMe"><b>내 체력</b><div class="bar"><i id="bhMyBar"></i></div><span id="bhLives"></span></div>
+  <div id="bhMe"><b>내 체력</b><div class="bar"><i id="bhMyBar"></i></div><span id="bhLives"></span><div id="bhSk"><div class="bar"><i id="bhSkBar"></i></div><b id="bhSkTxt">⚡ 필살 빔 0%</b></div></div>
   <div id="bhParty"></div>
   <div id="bhBig"></div>
   <div id="bhHelp">F 펀치 · G 발차기 · F+G 돌려차기 · Space 점프(파란 충격파는 점프!) · 등 뒤를 때리면 크리티컬 💥 · 💚 회복약</div>
@@ -1705,7 +1708,7 @@ function keyMove(a, dt) {
   if (keys['w'] || keys['arrowup']) f += 1; if (keys['s'] || keys['arrowdown']) f -= 1;
   if (keys['d'] || keys['arrowright']) r += 1; if (keys['a'] || keys['arrowleft']) r -= 1;
   const v = a.vel || (a.vel = new THREE.Vector3()), want = new THREE.Vector3();
-  if (mode === 'follow' && !RING.cam) {   // 등 뒤 시점: W·S 앞뒤, A·D 몸 돌리기 (카메라가 항상 등 뒤로 따라옴)
+  if (mode === 'follow' && !RING.cam && !a.raid) {   // 등 뒤 시점: W·S 앞뒤, A·D 몸 돌리기 (카메라가 항상 등 뒤로 따라옴)
     if (f || r) { if (a.sitting) standUp(); a.path = []; followYawOff *= Math.exp(-dt * 6); }
     if (f < 0) { if (!a.sBack) { a.sBack = true; a.backH = a.mesh.rotation.y + Math.PI; } } else a.sBack = false;   // S = 뒤로 돌아서 걸어감
     const tv = -r * (f ? 2.6 : 2.9);
@@ -2768,7 +2771,7 @@ function fightPose(a) {
 }
 function updateFightButtons() {
   const el = $('fightBtns');
-  const on = me && !leaving && !me.ko && !me.sitting && ((me.raid && !RAID.dead && !RAID.over) || !me.outside && (!!nearestOther() || doomK > 0.2 || inRing(me)));
+  const on = me && !leaving && !me.ko && !me.sitting && (!me.raid && !me.outside && (!!nearestOther() || doomK > 0.2 || inRing(me)));
   el.style.display = on ? '' : 'none';
 }
 document.querySelectorAll('#fightBtns button').forEach(b => { b.onclick = () => { attack(b.dataset.k); b.blur(); }; });
@@ -4698,7 +4701,7 @@ function setupRingNet() {
 $('btnBot').onclick = e => { toggleBot(); e.target.blur(); };
 $('btnSuper').onclick = e => { superMove(); e.target.blur(); };
 $('btnGuard').onpointerdown = () => { RING.guardBtn = true; }; $('btnGuard').onpointerup = $('btnGuard').onpointerleave = () => { RING.guardBtn = false; };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.repeat || RACE.on) return; if (keyOf(e) === 'h') superMove(); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.repeat || RACE.on) return; if (keyOf(e) === 'h') { if (me?.raid) raidSkill(); else superMove(); } });
 /* ---------- 링 꾸미기 ---------- */
 {
   const z = ZONES.ring, cx = (z.x1 + z.x2) / 2, cz = (z.z1 + z.z2) / 2, w = z.x2 - z.x1 - 0.4, d = z.z2 - z.z1 - 0.4;
@@ -5048,7 +5051,7 @@ function setMusic(on) { MUSIC.on = on; store.set('music', on); $('btnMusic').tex
    최소 4명 · 한 사람당 부활 4번 · 10명 ≈ 2분, 5명 ≈ 3분
    방장(host)이 보스를 움직이고 공격을 정해서 Broadcast(bst/batk), 각자 자기가 맞았는지 판단
    ========================================================= */
-const BOSS_MIN = 4, BOSS_LIVES = 4, BOSS_TIME = 360, BOSS_SCALE = 10;
+const BOSS_MIN = 4, BOSS_LIVES = 4, BOSS_TIME = 360, BOSS_SCALE = 10, BOSS_W = 1.35, BOSS_H = 0.68;   // 가로 1.35배, 키 0.68배
 const bossHpFor = n => 4800 + 480 * n;   // 5명 7,200 · 10명 9,600 (1인 실전 딜 ≈ 7.5/초)
 const RAID_SPOT = { x: 0.6, z: 12.2 };
 const BR = { phase: 'idle', host: null, ids: [], nicks: {}, seen: 0, shut: 0, sentT: 0, chatted: false };
@@ -5154,12 +5157,14 @@ function makeBoss() {
   // 발밑 붉은 오라
   u.auraM = new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
   const aura = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.62, 40), u.auraM); aura.rotation.x = -Math.PI / 2; aura.position.y = 0.02; g.add(aura); u.aura = aura;
-  g.scale.setScalar(BOSS_SCALE);
+  g.scale.set(BOSS_SCALE * BOSS_W, BOSS_SCALE * BOSS_H, BOSS_SCALE * BOSS_W);
   const tg = label('👹 춘식대장<small></small>', 'bossTag'); tg.position.y = 2.3; g.add(tg); u.tagEl = tg.element;
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material?.color?.getHex?.() === 0xff9a9a) o.visible = false; } });   // 볼터치 빼기 (무섭게)
   return g;
 }
-function bossSay(t) { if (!BOSSM) return; const sm = BOSSM.userData.tagEl.querySelector('small'); sm.textContent = t; clearTimeout(RAID.sayT); RAID.sayT = setTimeout(() => { sm.textContent = ''; }, 1800); }
+const TAUNTS = ['연봉은 올려줄 수 없다!', '제안서 더 써와!', '보고서 다시 써와!', '이번 주말도 출근이다!', '예산 없다!', '야근 확정이다!!', '내일 아침까지 해와!', '그건 네 생각이고!', '회의 하나 더 잡아!', '성과급은 없다!', '피드백 반영 안 됐잖아!', '장표 50장 더!', '휴가는 다음 분기에!', '이거 급한 건이야!'];
+const taunt = () => TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
+function bossSay(t) { if (!BOSSM) return; const sm = BOSSM.userData.tagEl.querySelector('small'); sm.textContent = t; sm.style.display = t ? '' : 'none'; clearTimeout(RAID.sayT); RAID.sayT = setTimeout(() => { sm.textContent = ''; sm.style.display = 'none'; }, 2400); }
 function bossBig(t, ms) { const el = $('bhBig'); el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.style.animationDuration = (ms / 1000) + 's'; el.classList.add('pop'); }
 
 /* ---------- 모집 · 초대 알림 ---------- */
@@ -5254,6 +5259,7 @@ function setupRaidNet() {
   room.on('broadcast', { event: 'bst' }, ({ payload: o }) => onBossState(o));
   room.on('broadcast', { event: 'batk' }, ({ payload: o }) => onBossAtk(o));
   room.on('broadcast', { event: 'bdmg' }, ({ payload: o }) => onBossDmg(o, false));
+  room.on('broadcast', { event: 'bskill' }, ({ payload: o }) => { const a = others.get(o.id); if (a && a.inRaid) startSkill(a); });
   room.on('broadcast', { event: 'bend' }, ({ payload: o }) => onBossEnd(o));
 }
 function onBossGo(o) {
@@ -5277,8 +5283,10 @@ async function enterRaid(o) {
   await fadeTo(1);
   const i = Math.max(0, o.ids.indexOf(myPid())), now = performance.now();
   clearTele();
-  Object.assign(RAID, { solo: !!o.solo, on: true, over: false, win: false, ids: o.ids, nicks: o.nicks || {}, host: o.host, hp: o.hp, max: o.hp, ph: 1, bx: 0, bz: -12, tx: 0, tz: -12, ry: 0, try: null, act: null, walking: false, lastSt: Date.now(), dmg: {}, lives: BOSS_LIVES, bhp: 100, dead: false, reviveAt: 0, inv: 0, t0: now + 4200, nextAtk: now + 6500, tgt: null, tgtT: 0, start: Date.now() + 4200, landed: false, potion: null, potT: now + 25000, flashT: now + 8000, result: null });
-  BOSSM.position.set(0, 40, -12); BOSSM.rotation.set(0, 0, 0); BOSSM.scale.setScalar(BOSS_SCALE); BOSSM.visible = true; BOSSM.userData.eyeM.color.setHex(0xff2020);
+  if (RAID.loot) { bossScene.remove(RAID.loot); RAID.loot = null; }
+  agents.forEach(a => { a.skT = 0; a.skBeam?.removeFromParent(); a.skOrb?.removeFromParent(); a.mesh.rotation.x = 0; });
+  Object.assign(RAID, { resShown: false, lootGot: null, lootId: null, solo: !!o.solo, sk: 0, on: true, over: false, win: false, ids: o.ids, nicks: o.nicks || {}, host: o.host, hp: o.hp, max: o.hp, ph: 1, bx: 0, bz: -12, tx: 0, tz: -12, ry: 0, try: null, act: null, walking: false, lastSt: Date.now(), dmg: {}, lives: BOSS_LIVES, bhp: 100, dead: false, reviveAt: 0, inv: 0, t0: now + 4200, nextAtk: now + 6500, tgt: null, tgtT: 0, start: Date.now() + 4200, landed: false, potion: null, potT: now + 25000, flashT: now + 8000, result: null });
+  BOSSM.position.set(0, 40, -12); BOSSM.rotation.set(0, 0, 0); BOSSM.scale.set(BOSS_SCALE * BOSS_W, BOSS_SCALE * BOSS_H, BOSS_SCALE * BOSS_W); BOSSM.visible = true; BOSSM.userData.eyeM.color.setHex(0xff2020);
   me.raid = true; me.outside = true; me.prevStatus = me.status; me.status = '👹 보스 레이드 중'; me.shown = ''; me.path = []; me.kb = null; me.ko = false;
   bossScene.add(me.mesh); me.mesh.position.set((i % 5 - 2) * 1.8, 0, 17 + Math.floor(i / 5) * 1.8); me.mesh.rotation.y = Math.PI;
   others.forEach(placeRaider);
@@ -5296,6 +5304,7 @@ async function exitRaid(why) {
   await fadeTo(1);
   me.raid = false; me.outside = false; me.ko = false; me.status = me.prevStatus || CONFIG.statuses?.[0] || '근무 중'; me.shown = ''; me.path = []; me.kb = null;
   office.add(me.mesh); me.mesh.position.set(RAID_SPOT.x, 0, RAID_SPOT.z - 1.2); me.mesh.rotation.set(0, Math.PI, 0);
+  if (camera.fov !== 45) { camera.fov = 45; camera.updateProjectionMatrix(); }
   if (RAID.potion) { bossScene.remove(RAID.potion); RAID.potion = null; }
   others.forEach(placeRaider);
   if (room) room.track(myState());
@@ -5339,6 +5348,7 @@ function bossPick(d, tp, list, sp) {
   if (R.ph >= 3 && r < 0.22) o = { k: 'wave', x: fx(R.bx), z: fx(R.bz), r: 27, ms: 1000 * f, d: 30 };
   else if (R.ph >= 2 && r < 0.45) o = { k: 'rocks', pts: list.map(l => [fx(l.p.x + rnd(-1.2, 1.2)), fx(l.p.z + rnd(-1.2, 1.2))]).concat(Array.from({ length: 4 + R.ph * 2 }, () => { const a = Math.random() * 6.28, rr = 3 + Math.random() * 18; return [fx(Math.cos(a) * rr), fx(Math.sin(a) * rr)]; })), r: 3.0, ms: 1500 * f, d: 28 };
   else if (d > 11) o = { k: 'leap', x: fx(tp.x), z: fx(tp.z), r: 8, ms: 1700 * f, d: 42 };
+  else if (r < 0.3) o = { k: 'whirl', x: fx(R.bx), z: fx(R.bz), r: 10.5, ms: 1500 * f, d: 40 };
   else if (r < 0.62) o = { k: 'stomp', x: fx(R.bx), z: fx(R.bz), r: 8, ms: 1350 * f, d: 34 };
   else if (r < 0.82) o = { k: 'sweep', x: fx(R.bx), z: fx(R.bz), ry: +R.ry.toFixed(2), r: 10, ms: 1150 * f, d: 38 };
   else o = { k: 'slam', x: fx(R.bx + Math.sin(R.ry) * 6), z: fx(R.bz + Math.cos(R.ry) * 6), r: 4.8, ms: 1000 * f, d: 48 };
@@ -5366,10 +5376,10 @@ function onBossAtk(o) {
   if (!RAID.on || RAID.over) return;
   const now = performance.now(), at = now + o.ms;
   RAID.act = { k: o.k, t0: now, at, o, sx: RAID.bx, sz: RAID.bz };
-  if (o.k === 'rocks') { o.pts.forEach(([x, z], i) => { addTele('circle', x, z, o.r, now, at + i * 70, o.d); spawnRock(x, z, at + i * 70); }); bossSay('🪨 바위 비다!!'); }
-  else if (o.k === 'wave') { addTele('wave', o.x, o.z, o.r, now, at, o.d); bossSay('🌊 충격파! 점프해!!'); }
-  else if (o.k === 'sweep') { addTele('cone', o.x, o.z, o.r, now, at, o.d, o.ry); bossSay('💢 쓸어버린다!'); }
-  else { addTele('circle', o.x, o.z, o.r, now, at, o.d); bossSay({ leap: '💢 짓밟아주마!', stomp: '😡 쿵!!', slam: '🔨 부숴버린다!' }[o.k] || ''); }
+  if (o.k === 'rocks') { o.pts.forEach(([x, z], i) => { addTele('circle', x, z, o.r, now, at + i * 70, o.d); spawnRock(x, z, at + i * 70); }); bossSay('🪨 ' + taunt()); }
+  else if (o.k === 'wave') { addTele('wave', o.x, o.z, o.r, now, at, o.d); bossSay('🌊 야근 충격파!! (점프!)'); }
+  else if (o.k === 'sweep') { addTele('cone', o.x, o.z, o.r, now, at, o.d, o.ry); bossSay('💢 ' + taunt()); }
+  else { addTele('circle', o.x, o.z, o.r, now, at, o.d); bossSay(({ leap: '💢 ', stomp: '😡 ', slam: '🔨 ', whirl: '🌀 철퇴 회오리! ' }[o.k] || '') + taunt()); }
 }
 function onBossDmg(o, mine) {
   if (!RAID.on || RAID.over) return;
@@ -5384,9 +5394,10 @@ function onBossEnd(o) {
   if (!RAID.on || RAID.over) return;
   RAID.over = true; RAID.win = !!o.win; RAID.endT = performance.now(); RAID.result = o; RAID.act = null;
   clearTele();
-  if (o.win) { bossBig('🎉 춘식대장 토벌 성공!!', 3200); shake(0.9, 1.4); flashScreen('rgba(255,255,255,.85)'); for (let k = 0; k < 5; k++) setTimeout(() => impactFx(RAID.bx + rnd(-4, 4), RAID.bz + rnd(-4, 4), 7), k * 250); confettiFx(); }
+  if (o.win) { bossSay('크윽… 연봉… 검토해 보겠다…'); setTimeout(() => bossBig('💰 연봉 인상 가능성 30% 획득!', 3200), 3000); if (!RAID.solo) spawnLoot(); bossBig('🎉 춘식대장 토벌 성공!!', 3200); shake(0.9, 1.4); flashScreen('rgba(255,255,255,.85)'); for (let k = 0; k < 5; k++) setTimeout(() => impactFx(RAID.bx + rnd(-4, 4), RAID.bz + rnd(-4, 4), 7), k * 250); confettiFx(); }
   else bossBig('😵 토벌 실패… 춘식대장이 너무 강했다', 3200);
-  setTimeout(() => { if (RAID.on) showBossRes(o); }, 4500);
+  if (!o.win || RAID.solo) setTimeout(() => { if (RAID.on) showBossRes(o); }, 4500);
+  else setTimeout(() => { if (RAID.on && !RAID.resShown) pickLoot(true); }, 15000);   // 안 주우면 15초 뒤 자동
 }
 function showBossRes(o) {
   const dm = { ...RAID.dmg, ...(o.dmg || {}) };
@@ -5397,19 +5408,53 @@ function showBossRes(o) {
     acornAdd(3);
     $('bossResIc').textContent = '💀'; $('bossResTitle').textContent = `1인 도전 끝! ${Math.floor(o.t / 60)}분 ${o.t % 60}초 버팀`;
     $('bossResBody').innerHTML = `<p class="sub">⚔️ 넣은 데미지 ${mine.toLocaleString()} / ${RAID.max.toLocaleString()} (${(mine / RAID.max * 100).toFixed(1)}%)</p><p class="sub">${nb ? '🏅 내 최고 기록 갱신!' : `🏅 내 최고 기록 ${Math.floor(best / 60)}분 ${best % 60}초`}</p><p class="sub">혼자서는 절대 못 이겨요… 팀원을 모아서 다시 도전! 🌰 +3</p>`;
-    show('scrBossRes'); return;
+    RAID.resShown = true; show('scrBossRes'); return;
   }
   const rew = o.win ? 30 : 5; acornAdd(rew);
   let extra = '';
   if (o.win) {
     setHP(me, me.hp + 20); saveCond();
-    if (!ACORN.owned.includes('boss')) { ACORN.owned.push('boss'); acornSave(); extra = '<p class="sub">🎁 스페셜 코디 <b>👹 춘식대장 투구</b> 획득! (도토리 상점에서 입기)</p>'; }
+    extra = '<p style="font-size:20px;color:#b45309;margin:6px 0">💰 연봉 인상 가능성 30%를 획득하였습니다.</p><p class="sub" style="margin-top:0">(※ 가능성일 뿐, 보장은 아님 😇)</p>';
+    const L = OUTFITS.find(x => x[0] === RAID.lootGot);
+    extra += L ? `<p class="sub">🎁 전리품 <b>${L[1]} ${esc(L[2])}</b> 획득! (☰ 메뉴 → 🌰 도토리 상점에서 입기)</p>` : RAID.lootGot === 'acorn' ? '<p class="sub">🎁 전리품을 다 모아서 대신 🌰 도토리 +20!</p>' : '';
     const best = store.get('bossBest'); if (!best || o.t < best) store.set('bossBest', o.t);
   }
   $('bossResIc').textContent = o.win ? '🏆' : '😵';
   $('bossResTitle').textContent = o.win ? `토벌 성공! ${Math.floor(o.t / 60)}분 ${o.t % 60}초` : '토벌 실패…';
   $('bossResBody').innerHTML = `<table id="kdTable"><tbody>${rows.map((r, i) => `<tr class="${r.id === myPid() ? 'me' : ''}"><td>${i === 0 ? '👑 MVP' : i + 1}</td><td>${esc(r.n)}</td><td>⚔️ ${r.d.toLocaleString()}</td></tr>`).join('')}</tbody></table><p class="sub">보상: 🌰 도토리 +${rew}${o.win ? ' · 💪 컨디션 +20' : ''}</p>${extra}`;
-  show('scrBossRes');
+  RAID.resShown = true; show('scrBossRes');
+}
+const LOOT = ['boss', 'shades', 'tie', 'chain', 'badge', 'mug'];
+function spawnLoot() {
+  const R = RAID, mp = me.mesh.position;
+  R.lootGot = null; R.resShown = false;
+  R.lootId = LOOT.find(id => id === 'boss' && !ACORN.owned.includes(id)) || (() => { const left = LOOT.filter(id => !ACORN.owned.includes(id)); return left.length ? left[Math.floor(Math.random() * left.length)] : 'acorn'; })();
+  const it = OUTFITS.find(x => x[0] === R.lootId);
+  const g = new THREE.Group();
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xd4a017, metalness: 0.7, roughness: 0.3, emissive: 0x7c4a03, emissiveIntensity: 0.6 })); chest.position.y = 0.4; g.add(chest);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 16, 1, false, 0, Math.PI), chest.material); lid.rotation.z = Math.PI / 2; lid.position.y = 0.8; g.add(lid);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); beam.position.y = 7; g.add(beam);
+  const lb = label(`🎁 ${it ? it[1] + ' ' + it[2] : '🌰 도토리 꾸러미'}<small style="display:block">가까이 가서 줍기!</small>`, 'bossTag'); lb.position.y = 2.4; g.add(lb);
+  let dx = mp.x - R.bx, dz = mp.z - R.bz; const d = Math.hypot(dx, dz) || 1;
+  g.position.set(R.bx + dx / d * 1.8, 0, R.bz + dz / d * 1.8); bossScene.add(g); R.loot = g;
+  feed(`🎁 춘식대장이 전리품을 떨어뜨렸어요! 가서 주우세요`);
+}
+function lootTick(now) {
+  const R = RAID; if (!R.loot) return;
+  R.loot.rotation.y += 0.02; R.loot.children[0].position.y = 0.4 + Math.sin(now / 200) * 0.08;
+  const mp = me.mesh.position;
+  if (!R.dead && Math.hypot(mp.x - R.loot.position.x, mp.z - R.loot.position.z) < 1.8) pickLoot(false);
+}
+function pickLoot(auto) {
+  const R = RAID; if (R.resShown) return;
+  if (R.loot) { R.loot.traverse(o => { if (o.isCSS2DObject) o.element.remove(); }); bossScene.remove(R.loot); R.loot = null; }
+  const id = R.lootId || 'acorn';
+  if (id === 'acorn') acornAdd(20); else if (!ACORN.owned.includes(id)) { ACORN.owned.push(id); acornSave(); }
+  R.lootGot = id; R.resShown = true;
+  const it = OUTFITS.find(x => x[0] === id);
+  bubble(me, `🎁 ${it ? it[1] + ' ' + it[2] : '🌰 +20'} 획득!`, 2000, true); flashScreen('rgba(253,224,71,.5)');
+  feed(`🎁 전리품 획득: <b>${it ? it[1] + ' ' + esc(it[2]) : '🌰 도토리 20개'}</b>${auto ? ' (자동으로 주웠어요)' : ''}`);
+  setTimeout(() => { if (RAID.on) showBossRes(R.result || { win: 1, t: 0 }); }, 1300);
 }
 
 /* ---------- 내 공격 · 내가 맞음 ---------- */
@@ -5432,6 +5477,7 @@ function raidAttack(kind) {
     const dmg = Math.round(ATK[kind].dmg * (crit ? 1.6 : 1) * (0.9 + Math.random() * 0.2));
     if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d: dmg, c: crit ? 1 : 0 } });
     onBossDmg({ id: myPid(), d: dmg, c: crit ? 1 : 0 }, true);
+    const was = RAID.sk || 0; RAID.sk = Math.min(100, was + (kind === 'spin' ? 16 : 9) * (crit ? 1.5 : 1)); if (was < 100 && RAID.sk >= 100) { bubble(me, '⚡ 필살 빔 준비 완료! [H]', 1600, true); chime?.(); }
     if (crit) bubble(me, '💥 크리티컬!', 700, true);
   }, ATK[kind].hitAt);
 }
@@ -5496,6 +5542,26 @@ function impactFx(x, z, r) {
   for (let i = 0; i < n; i++) { const s = new THREE.Mesh(rdustGeo, new THREE.MeshBasicMaterial({ color: 0xa89888, transparent: true, opacity: 0.6, depthWrite: false })); const a = i / n * 6.28; s.position.set(x + Math.cos(a) * r * 0.5, 0.5, z + Math.sin(a) * r * 0.5); bossScene.add(s); RAID.fx.push({ m: s, t: 0, dir: [Math.cos(a), Math.sin(a)] }); }
   if (me?.raid) { const d = Math.hypot(me.mesh.position.x - x, me.mesh.position.z - z); shake(THREE.MathUtils.clamp(1.1 - d / 22, 0.1, 0.9), 0.45); }
 }
+function bossSlashFx(A) {   // 공격이 터질 때: 불꽃 튀김 + 휘두른 궤적 + 빛기둥
+  const x = A.x ?? RAID.bx, z = A.z ?? RAID.bz, cols = [0xffd166, 0xff7a00, 0xff3b30, 0xfff1c1];
+  const nS = A.k === 'slam' || A.k === 'leap' ? 36 : 24;
+  for (let i = 0; i < nS; i++) {
+    const m = new THREE.Mesh(rdustGeo, new THREE.MeshBasicMaterial({ color: cols[i % 4], transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const a = Math.random() * 6.28, sp = 6 + Math.random() * 10; m.scale.setScalar(0.25 + Math.random() * 0.3);
+    m.position.set(x + Math.cos(a) * 1.5, 0.6, z + Math.sin(a) * 1.5); bossScene.add(m);
+    RAID.fx.push({ m, t: 0, spark: [Math.cos(a) * sp, 8 + Math.random() * 10, Math.sin(a) * sp] });
+  }
+  if (A.k === 'whirl' || A.k === 'sweep') for (let j = 0; j < 3; j++) {   // 휘두른 궤적 고리
+    const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 64, A.k === 'sweep' ? Math.PI * 0.9 : Math.PI * 2), new THREE.MeshBasicMaterial({ color: j ? 0xffb36b : 0xffffff, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
+    m.rotation.x = -Math.PI / 2; if (A.k === 'sweep') m.rotation.z = (A.ry ?? RAID.ry) - Math.PI * 0.45 - Math.PI / 2;
+    m.position.set(RAID.bx, 2.5 + j * 1.6, RAID.bz); bossScene.add(m); RAID.fx.push({ m, t: -j * 0.08, slash: A.r * (0.75 + j * 0.15) });
+  }
+  if (A.k === 'slam' || A.k === 'leap' || A.k === 'stomp') {   // 빛기둥
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.6, 30, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffa94d, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    m.position.set(x, 15, z); bossScene.add(m); RAID.fx.push({ m, t: 0, pillar: A.r * 0.45 });
+    flashScreen('rgba(255,170,90,.35)');
+  }
+}
 function confettiFx() {
   const cols = [0xf43f5e, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7, 0xffffff];
   for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.22), new THREE.MeshBasicMaterial({ color: cols[i % 6], side: THREE.DoubleSide })); const p = me.mesh.position; m.position.set(p.x + rnd(-14, 14), 14 + Math.random() * 10, p.z + rnd(-14, 14)); bossScene.add(m); RAID.fx.push({ m, t: 0, conf: [rnd(-1, 1), rnd(2, 4), rnd(-1, 1), rnd(2, 8)] }); }
@@ -5525,8 +5591,78 @@ function raidTick(dt, t) {
   const ph = R.hp / R.max > 0.6 ? 1 : R.hp / R.max > 0.25 ? 2 : 3;
   if (ph > R.ph && !R.over) { R.ph = ph; bossBig(ph === 2 ? '😡 춘식대장이 분노했다!!' : '🔥 최후의 발악!!!', 2000); shake(0.8, 1.0); flashScreen('rgba(255,30,30,.55)'); impactFx(R.bx, R.bz, 12); R.flashT = now; }
   potionTick(now);
+  if (!R.meRing) {   // 내 발밑 초록 링 + 머리 위 화살표
+    R.meRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.8, 40), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })); R.meRing.rotation.x = -Math.PI / 2; bossScene.add(R.meRing);
+    R.meArrow = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), new THREE.MeshBasicMaterial({ color: 0x4ade80 })); R.meArrow.rotation.x = Math.PI; bossScene.add(R.meArrow);
+  }
+  { const mp = me.mesh.position; R.meRing.position.set(mp.x, 0.07, mp.z); R.meRing.scale.setScalar(1 + Math.sin(t * 5) * 0.08); R.meArrow.position.set(mp.x, 2.75 + Math.sin(t * 4) * 0.12 + mp.y, mp.z); R.meArrow.rotation.y += dt * 3; R.meRing.material.color.setHex(R.dead ? 0x9ca3af : now < R.inv ? 0xfde047 : 0x4ade80); }
+  if (!R.over && R.walking && now > (R.tauntT || 0)) { R.tauntT = now + 6000 + Math.random() * 4000; bossSay('💬 ' + taunt()); }
+  lootTick(now);
   arenaTick(dt, t, now);
-  if (now - (R.hudT || 0) > 120) { R.hudT = now; raidHudTick(left); }
+  skillTick(now);
+  if (now - (R.hudT || 0) > 120) { R.hudT = now; raidHudTick(left); const sk = Math.floor(R.sk || 0); $('bhSkBar').style.width = sk + '%'; $('bhSkTxt').textContent = sk >= 100 ? '⚡ 필살 빔 준비 완료! H 누르기' : `⚡ 필살 빔 ${sk}%`; $('bhSk').classList.toggle('full', sk >= 100); }
+}
+/* ---------- ⚡ 필살 빔: 이단 점프로 떠올라 자세 잡고 빔 발사 ---------- */
+const SK_T = 2300;
+function raidSkill() {
+  const R = RAID, now = performance.now();
+  if (!R.on || R.dead || R.over || now < R.t0 || me.skT) return;
+  if ((R.sk || 0) < 100) { bubble(me, `⚡ 게이지 ${Math.floor(R.sk || 0)}% · 보스를 더 때려요!`, 900, true); return; }
+  R.sk = 0; R.inv = now + SK_T + 300;
+  if (!R.solo) room?.send({ type: 'broadcast', event: 'bskill', payload: { id: myId } });
+  startSkill(me);
+}
+function startSkill(a) {
+  a.skT = performance.now(); a.skHits = 0; a.skCol = new THREE.Color(a.color || '#a855f7');
+  bubble(a, a.isMe ? '⚡ 필살! 연봉 인상 빔!!' : '⚡ 필살 빔!!', 1800, true);
+  const g = new THREE.Group(), add = (r, c, op) => { const geo = new THREE.CylinderGeometry(r, r, 1, 20, 1, true); geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.5); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); g.add(m); return m; };
+  add(1.15, a.skCol, 0.35); add(0.7, 0x7dd3fc, 0.6); add(0.28, 0xffffff, 1);
+  for (let i = 0; i < 6; i++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.06, 6, 32), new THREE.MeshBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })); ring.userData.k = i / 6; g.add(ring); }
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
+  g.visible = false; bossScene.add(g); bossScene.add(orb); orb.visible = false; a.skBeam = g; a.skOrb = orb;
+}
+function skillTick(now) {
+  for (const a of agents) {
+    if (!a.skT) continue;
+    const e = (now - a.skT) / SK_T, u = a.mesh.userData, R = RAID;
+    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(110 * (a.skHits === 5 ? 1.8 : 1)); if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
+      a.skT = 0; a.skBeam?.removeFromParent(); a.skOrb?.removeFromParent(); a.skBeam = a.skOrb = null; a.mesh.position.y = 0; continue; }
+    const p = a.mesh.position, bossY = 5.5;
+    a.mesh.rotation.y = Math.atan2(R.bx - p.x, R.bz - p.z);   // 자동으로 보스 쪽을 봄
+    let h;
+    if (e < 0.12) { const k = e / 0.12; h = Math.sin(k * Math.PI) * 1.8; }                         // 1단 점프
+    else if (e < 0.3) { const k = (e - 0.12) / 0.18; h = easeOut(k) * 4.6; a.mesh.rotation.x = -k * Math.PI * 2; }   // 2단 점프 + 공중 한 바퀴
+    else if (e < 0.85) { h = 4.6 + Math.sin(now / 120) * 0.12; a.mesh.rotation.x = 0; }            // 떠서 빔
+    else { const k = (e - 0.85) / 0.15; h = 4.6 * (1 - easeIn(k)); }                                 // 착지
+    p.y = h;
+    if (e >= 0.3) a.mesh.rotation.x = 0;
+    if (u?.arms) {   // 자세: 기 모으기 → 두 손 앞으로 쭉
+      if (e < 0.3) { u.arms.forEach((r, i) => { r.rotation.x = -2.6; r.rotation.z = (i ? 1 : -1) * 0.5; }); u.legs.forEach(l => l.rotation.x = -0.7); }
+      else if (e < 0.4) { const k = (e - 0.3) / 0.1; u.arms.forEach((r, i) => { r.rotation.x = 0.8 * k; r.rotation.z = (i ? 1 : -1) * 0.9; }); u.legs[0].rotation.x = 0.4; u.legs[1].rotation.x = -0.5; }
+      else if (e < 0.85) { u.arms.forEach((r, i) => { r.rotation.x = -1.55; r.rotation.z = (i ? -1 : 1) * 0.18; }); u.legs[0].rotation.x = 0.5; u.legs[1].rotation.x = -0.6; u.body && (u.body.rotation.x = -0.12); }
+    }
+    const from = new THREE.Vector3(p.x + Math.sin(a.mesh.rotation.y) * 0.7, h + 0.9, p.z + Math.cos(a.mesh.rotation.y) * 0.7);
+    // 기 모을 때 손 앞 빛 구슬
+    a.skOrb.visible = e > 0.3 && e < 0.88; a.skOrb.position.copy(from); a.skOrb.scale.setScalar(e < 0.42 ? (e - 0.3) / 0.12 * 1.4 : 1 + Math.sin(now / 40) * 0.15);
+    const beamOn = e > 0.42 && e < 0.85;
+    a.skBeam.visible = beamOn;
+    if (beamOn) {
+      const to = new THREE.Vector3(R.bx, bossY, R.bz), len = from.distanceTo(to), w = Math.min(1, (e - 0.42) / 0.05) * (e > 0.8 ? (0.85 - e) / 0.05 : 1);
+      a.skBeam.position.copy(from); a.skBeam.lookAt(to);
+      a.skBeam.children.forEach((m, i) => { if (m.geometry.type === 'TorusGeometry') { const k = (m.userData.k + now / 500) % 1; m.position.set(0, 0, k * len); m.scale.setScalar(w * (0.6 + Math.sin(k * Math.PI) * 0.6)); m.material.opacity = 0.9 * (1 - k); } else { m.scale.set(w * (1 + Math.sin(now / 30 + i) * 0.12), w * (1 + Math.sin(now / 30 + i) * 0.12), len); } });
+      const tickN = Math.floor((e - 0.42) / 0.086);   // 빔 5번 타격
+      while (tickN >= a.skHits && a.skHits < 5) {
+        a.skHits++;
+        bossSlashFx({ k: a.skHits === 5 ? 'slam' : 'hit', x: R.bx + rnd(-1.5, 1.5), z: R.bz + rnd(-1.5, 1.5), r: 6 });
+        if (a.isMe) {
+          shake(0.35, 0.2); flashScreen('rgba(200,160,255,.35)');
+          const d = Math.round(110 * (0.9 + Math.random() * 0.2) * (a.skHits === 5 ? 1.8 : 1));
+          if (!R.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } });
+          onBossDmg({ id: myPid(), d, c: 1 }, true);
+        }
+      }
+    }
+  }
 }
 function bossAnim(dt, t, now) {
   const R = RAID, B = BOSSM, u = B.userData;
@@ -5542,14 +5678,20 @@ function bossAnim(dt, t, now) {
   if (now < R.t0) {   // 등장: 하늘에서 쿵!
     const e = THREE.MathUtils.clamp((R.t0 - 1800 - now) / 1300, 0, 1); y = 40 * e * e;
   }
-  if (!R.landed && now >= R.t0 - 1800) { { R.landed = true; impactFx(R.bx, R.bz, 14); flashScreen('rgba(255,120,60,.5)'); bossSay('크하하하! 덤벼라!!'); }
+  if (!R.landed && now >= R.t0 - 1800) { { R.landed = true; impactFx(R.bx, R.bz, 14); flashScreen('rgba(255,120,60,.5)'); bossSay('크하하! 연봉은 올려줄 수 없다!!'); }
   }
   const A = R.act;
+  if (!u.clubR0) u.clubR0 = u.club.rotation.clone();
+  let spinY = 0; u.club.rotation.copy(u.clubR0);
+  if (!A) { u.club.rotation.y = u.clubR0.y + t * 5; u.arms[1].rotation.z = 0.25 + Math.sin(t * 5) * 0.15; }   // 평소: 철퇴를 빙빙 돌림
   if (A) {
     const k = Math.min(1, (now - A.t0) / (A.at - A.t0)), after = now > A.at;
+    if (!after) u.club.rotation.y = u.clubR0.y + now / 40;   // 기 모으며 철퇴 고속 회전
+    if (!A.fxDone && after) { A.fxDone = true; if (A.k !== 'rocks' && A.k !== 'wave') bossSlashFx({ ...A.o, k: A.k }); }
     if (A.k === 'stomp') { u.legs[1].rotation.x = after ? 0 : -1.4 * easeOut(k); y = after ? 0 : 0.9 * k; u.arms[0].rotation.z = -0.9; u.arms[1].rotation.z = 0.9; }
     else if (A.k === 'slam') { const up = after ? 0.7 : -3.0 * easeOut(k); u.arms[0].rotation.x = up; u.arms[1].rotation.x = up; u.body.rotation.x = after ? 0.4 : -0.2; }
-    else if (A.k === 'sweep') { u.arms[1].rotation.x = -1.4; u.arms[1].rotation.z = after ? -1.2 : 1.4 * easeOut(k); u.body.rotation.x = 0.1; }
+    else if (A.k === 'sweep') { u.arms[1].rotation.x = -1.4; u.arms[1].rotation.z = after ? -1.2 : 1.4 * easeOut(k); u.body.rotation.x = 0.1; spinY = after ? -Math.min(1, (now - A.at) / 260) * 1.6 : 0.5 * easeOut(k); }
+    else if (A.k === 'whirl') { u.arms[1].rotation.z = 1.5; u.arms[0].rotation.z = -1.5; u.arms[1].rotation.x = -0.2; spinY = after ? Math.PI * 4 * Math.min(1, (now - A.t0) / (A.at - A.t0 + 650)) + (now - A.at) / 60 : Math.PI * 4 * Math.pow(k, 2.2) * ((A.at - A.t0) / (A.at - A.t0 + 650)); y = after ? 0 : Math.sin(k * Math.PI * 6) * 0.15; }
     else if (A.k === 'leap') {
       R.ry = Math.atan2(A.o.x - A.sx, A.o.z - A.sz) || R.ry;
       if (k < 0.25) u.body.rotation.x = 0.35;
@@ -5560,11 +5702,11 @@ function bossAnim(dt, t, now) {
   } else if (R.walking) { const w = Math.sin(t * 4.5); u.legs[0].rotation.x = w * 0.55; u.legs[1].rotation.x = -w * 0.55; u.arms[0].rotation.x = -w * 0.4; y = Math.abs(Math.sin(t * 4.5)) * 0.25; if (Math.abs(w) > 0.98 && now - (R.stepT || 0) > 300) { R.stepT = now; shake(0.12, 0.12); } }
   else { u.arms[0].rotation.x = -0.15 + Math.sin(t * 1.6) * 0.08; u.head.rotation.x = Math.sin(t * 1.2) * 0.05; }
   const sc = BOSS_SCALE * [1, 1.06, 1.14][R.ph - 1], hit = now - (u.hitT || 0) < 110;
-  B.scale.set(sc * (hit ? 1.03 : 1), sc * (hit ? 0.96 : 1), sc * (hit ? 1.03 : 1));
+  B.scale.set(sc * BOSS_W * (hit ? 1.03 : 1), sc * BOSS_H * (hit ? 0.96 : 1), sc * BOSS_W * (hit ? 1.03 : 1));
   u.eyeM.color.setHex(hit ? 0xffffff : R.ph === 3 ? 0xff6a00 : 0xff2020);
   u.auraM.opacity = 0.35 + Math.sin(now / (R.ph === 3 ? 80 : 200)) * 0.2; u.auraM.color.setHex(R.ph === 3 ? 0xff7a00 : 0xff2a2a);
   u.cape.rotation.x = 0.15 + Math.sin(t * 3) * 0.08 + (R.walking ? 0.2 : 0);
-  B.position.set(R.bx, y, R.bz); B.rotation.set(0, R.ry, 0);
+  B.position.set(R.bx, y, R.bz); B.rotation.set(0, R.ry + spinY, 0);
 }
 function teleTick(dt, now) {
   for (let i = RAID.tele.length - 1; i >= 0; i--) {
@@ -5622,19 +5764,42 @@ function arenaTick(dt, t, now) {
     const f = R.fx[i];
     if (f.ring) { f.t += dt / 0.55; f.m.scale.setScalar(Math.max(0.01, f.r * easeOut(Math.min(1, f.t)))); f.m.material.opacity = 0.9 * (1 - f.t); }
     else if (f.dir) { f.t += dt / 0.9; f.m.position.x += f.dir[0] * dt * 5; f.m.position.z += f.dir[1] * dt * 5; f.m.position.y += dt * 2; f.m.scale.setScalar(0.6 + f.t * 2.2); f.m.material.opacity = 0.6 * (1 - f.t); }
+    else if (f.spark) { f.t += dt / 1.1; f.spark[1] -= 30 * dt; f.m.position.x += f.spark[0] * dt; f.m.position.y = Math.max(0.1, f.m.position.y + f.spark[1] * dt); f.m.position.z += f.spark[2] * dt; f.m.material.opacity = 1 - f.t; }
+    else if (f.slash) { f.t += dt / 0.45; if (f.t < 0) continue; f.m.scale.setScalar(Math.max(0.01, f.slash * (0.6 + 0.4 * easeOut(Math.min(1, f.t))))); f.m.rotation.z += dt * 9; f.m.material.opacity = 0.95 * (1 - f.t); }
+    else if (f.pillar) { f.t += dt / 0.6; f.m.scale.set(f.pillar * (1 - f.t * 0.6), 1, f.pillar * (1 - f.t * 0.6)); f.m.material.opacity = 0.7 * (1 - f.t); }
     else if (f.conf) { f.t += dt / 5; f.m.position.x += f.conf[0] * dt; f.m.position.y -= f.conf[1] * dt; f.m.position.z += f.conf[2] * dt; f.m.rotation.x += f.conf[3] * dt; f.m.rotation.y += dt * 3; }
-    if (f.t >= 1 || (f.conf && f.m.position.y < 0)) { bossScene.remove(f.m); f.m.material.dispose(); if (f.ring || f.conf) f.m.geometry.dispose(); R.fx.splice(i, 1); }
+    if (f.t >= 1 || (f.conf && f.m.position.y < 0)) { bossScene.remove(f.m); f.m.material.dispose(); if (f.ring || f.conf || f.slash || f.pillar) f.m.geometry.dispose(); R.fx.splice(i, 1); }
   }
 }
 function raidCam(dt) {   // 거인 전신 + 나 함께 보이게: 보스 → 나 방향으로 뒤에서
   const p = me.mesh.position, R = RAID;
   let dx = p.x - R.bx, dz = p.z - R.bz, d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
-  const back = 19 * followZoom, want = new THREE.Vector3(p.x + dx * back, 5 + 4 * followZoom, p.z + dz * back);
-  const look = new THREE.Vector3(p.x * 0.5 + R.bx * 0.5, 8.8, p.z * 0.5 + R.bz * 0.5);
+  if (camera.fov !== 70) { camera.fov = 70; camera.updateProjectionMatrix(); }   // 보스전: 넓게
+  // 내 뒤로 물러날 수 있는 거리(경기장 벽 반경 29 안), 모자라면 대신 높이 올라가서 내려다봄
+  const pd = p.x * dx + p.z * dz, room = -pd + Math.sqrt(Math.max(0, pd * pd - (p.x * p.x + p.z * p.z) + 29 * 29));
+  const wantB = 9 * followZoom, bk = Math.max(3, Math.min(wantB, room - 0.5)), lack = wantB - bk;
+  const cy = 3.6 + 1.5 * followZoom + lack * 0.7;
+  const want = new THREE.Vector3(p.x + dx * bk, cy, p.z + dz * bk);
+  // 내 발이 항상 화면 아래쪽 1/4 위(하단 버튼에 안 가리게)에 오도록 내려다보는 각도를 계산
+  const D2R = Math.PI / 180, feetA = Math.atan2(cy, bk), bossD = bk + d, topA = Math.atan2(13.8 * (R.ph === 3 ? 1.14 : 1) - cy, Math.max(4, bossD));
+  // 보통은 내 발을 화면 아래쪽에, 보스가 가까우면 보스 머리까지 보이도록 위로 (내 발이 화면 밖으로 나가지 않는 한도에서)
+  const cenU = Math.min(33 * D2R - feetA, Math.max(22 * D2R - feetA, topA - 32 * D2R)), cenA = -cenU, L = bk + 8;
+  const look = new THREE.Vector3(want.x - dx * L, cy - L * Math.tan(cenA), want.z - dz * L);
   if (!R.cam) R.cam = { pos: want.clone(), look: look.clone() };
   R.cam.pos.lerp(want, 1 - Math.exp(-dt * 3)); R.cam.look.lerp(look, 1 - Math.exp(-dt * 4));
-  const cd = Math.hypot(R.cam.pos.x, R.cam.pos.z); if (cd > 29) { R.cam.pos.x *= 29 / cd; R.cam.pos.z *= 29 / cd; R.cam.pos.y = Math.max(R.cam.pos.y, 9); }
+  // 카메라가 거인 몸 안으로 들어가지 않게: 보스에서 최소 12만큼 떨어뜨리고, 벽에 막히면 위로 올림
+  const MIN = 12, cx = R.cam.pos.x - R.bx, cz = R.cam.pos.z - R.bz, hd = Math.hypot(cx, cz);
+  if (hd < MIN) {
+    const ux = hd > 0.01 ? cx / hd : dx, uz = hd > 0.01 ? cz / hd : dz;
+    R.cam.pos.x = R.bx + ux * MIN; R.cam.pos.z = R.bz + uz * MIN;
+    const cr = Math.hypot(R.cam.pos.x, R.cam.pos.z); if (cr > 29) { R.cam.pos.x *= 29 / cr; R.cam.pos.z *= 29 / cr; }
+    R.cam.pos.y = Math.max(R.cam.pos.y, 6 + (MIN - Math.hypot(R.cam.pos.x - R.bx, R.cam.pos.z - R.bz)) * 1.6);
+  }
   camera.position.copy(R.cam.pos); camera.lookAt(R.cam.look);
+  // 그래도 보스가 카메라·나를 가리면 반투명하게
+  const near = Math.hypot(R.cam.pos.x - R.bx, R.cam.pos.z - R.bz) < 13.5 || (BOSSM.position.y > 3 && Math.hypot(p.x - R.bx, p.z - R.bz) < 9);
+  const op = near ? 0.38 : 1;
+  if (R.bossOp !== op) { R.bossOp = op; BOSSM.traverse(m => { if (m.isMesh && m.material) { const ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(mt => { if (mt.userData.op0 == null) mt.userData.op0 = mt.opacity, mt.userData.tr0 = mt.transparent; mt.transparent = op < 1 || mt.userData.tr0; mt.opacity = mt.userData.op0 * op; mt.depthWrite = op >= 1; mt.needsUpdate = true; }); } }); }
 }
 function raidHudTick(left) {
   const R = RAID;
@@ -5661,7 +5826,7 @@ const OUTFITS = [
   ['flame', '🔥', '불꽃 오라', 70], ['king', '👑', '황금 왕 세트', 90],
   ['sakura', '🌸', '벚꽃 요정 ✨', 100], ['rainbow', '🌈', '무지개 오라 ✨', 120], ['ice', '❄️', '얼음 왕관 ✨', 130], ['thunder', '⚡', '번개의 신 ✨', 150],
   ['neon', '🕶️', '네온 사이버 ✨', 160], ['galaxy', '🌌', '은하 망토 ✨', 180], ['phoenix', '🐦‍🔥', '불사조 날개 ✨', 220], ['dragon', '🐉', '용 기사 ✨', 260],
-  ['boss', '👹', '춘식대장 투구', -1],
+  ['boss', '👹', '춘식대장 투구', -1], ['shades', '😎', '보스 선글라스', -1], ['tie', '👔', '보스 빨간 넥타이', -1], ['chain', '📿', '보스 금목걸이', -1], ['badge', '🪪', '황금 사원증', -1], ['mug', '☕', '보스 머그잔', -1],
 ];
 const ACORN = { n: 0, owned: [], wear: '' };
 function acornLoad(row) {
@@ -5681,8 +5846,8 @@ function renderShop() {
   $('shopN').textContent = ACORN.n;
   $('shopGrid').innerHTML = OUTFITS.map(([id, ic, nm, price]) => {
     const own = ACORN.owned.includes(id), wear = ACORN.wear === id;
-    const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : price < 0 ? '<button disabled>👹 보스 클리어 보상</button>' : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
-    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''}"><div class="ic">${ic}</div><b>${nm}</b><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? '보스 토벌 성공 시' : `도토리 ${price}개`}</small>${btn}</div>`;
+    const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : price < 0 ? '<button disabled>👹 보스 전리품</button>' : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
+    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''}"><div class="ic">${ic}</div><b>${nm}</b><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? '보스 토벌 전리품' : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
   $('shopGrid').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
     const it = OUTFITS.find(o => o[0] === b.dataset.b); if (!it || ACORN.n < it[3]) return;
@@ -5723,6 +5888,11 @@ function wearOutfit(a, id) {
   if (id === 'galaxy') { const c = on(B, new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.62), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, emissive: 0x4c1d95, emissiveIntensity: 0.5, side: THREE.DoubleSide }))); c.position.set(0, 0.44, -0.21); c.rotation.x = 0.15; const orb = on(a.mesh, new THREE.Group()); orb.position.y = 1.25; orb.userData.spin = -1.1; for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), glow(k % 2 ? 0xfef08a : 0xc4b5fd, 1)); const a2 = k / 4 * Math.PI * 2; st.position.set(Math.sin(a2) * 0.7, Math.cos(a2 * 2) * 0.15, Math.cos(a2) * 0.7); orb.add(st); } }
   if (id === 'phoenix') [-1, 1].forEach(sd => { const w = on(B, new THREE.Group()); w.position.set(sd * 0.18, 0.66, -0.22); w.userData.wing = sd; for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5 - k * 0.06, 6), glow([0xfacc15, 0xf97316, 0xef4444, 0xdc2626][k], 0.95)); f.position.set(sd * (0.12 + k * 0.1), 0.05 - k * 0.04, 0); f.rotation.z = -sd * (1.1 + k * 0.18); w.add(f); } });
   if (id === 'dragon') { const hm = on(H, M(new THREE.SphereGeometry(0.47, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2.3), 0x14532d, gold)); hm.position.y = 0.07; [-1, 1].forEach(sd => { const h = on(H, M(new THREE.ConeGeometry(0.07, 0.5, 8), 0xfacc15, gold)); h.position.set(sd * 0.3, 0.5, -0.12); h.rotation.set(-0.6, 0, -sd * 0.35); }); const au = on(a.mesh, new THREE.Mesh(new THREE.RingGeometry(0.45, 0.8, 40), glow(0x22c55e, 0.5))); au.rotation.x = -Math.PI / 2; au.position.y = 0.04; au.userData.spin = 2; au.userData.pulse = 3; }
+  if (id === 'shades') { const fr = on(H, M(new THREE.BoxGeometry(0.62, 0.05, 0.05), 0x111111)); fr.position.set(0, 0.04, 0.41); [-0.14, 0.14].forEach(x2 => { const l = on(H, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.04), new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.9, roughness: 0.05 }))); l.position.set(x2, -0.02, 0.42); }); }
+  if (id === 'tie') { const k = on(B, M(new THREE.BoxGeometry(0.08, 0.06, 0.04), 0xb91c1c)); k.position.set(0, 0.7, 0.19); const t2 = on(B, M(new THREE.ConeGeometry(0.06, 0.26, 4), 0xdc2626)); t2.position.set(0, 0.55, 0.2); t2.rotation.x = Math.PI; t2.rotation.y = Math.PI / 4; t2.scale.z = 0.4; }
+  if (id === 'chain') { const c3 = on(B, new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 28), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 }))); c3.rotation.x = Math.PI / 2 - 0.35; c3.position.set(0, 0.68, 0.05); const md = on(B, new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 }))); md.rotation.x = Math.PI / 2; md.position.set(0, 0.55, 0.21); }
+  if (id === 'badge') { const lan = on(B, new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 6, 20), mat(0x1d4ed8))); lan.rotation.x = Math.PI / 2 - 0.4; lan.position.set(0, 0.68, 0.06); const cd2 = on(B, new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.17, 0.015), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25, emissive: 0x7c4a03, emissiveIntensity: 0.3 }))); cd2.position.set(0, 0.52, 0.22); }
+  if (id === 'mug') { const mg = on(u.arms[1], new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.1, 12), mat(0xffffff))); mg.position.set(0, -0.27, 0.07); const hd = on(u.arms[1], new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 6, 12), mat(0xffffff))); hd.position.set(0.065, -0.27, 0.07); hd.rotation.y = Math.PI / 2; const lg = on(u.arms[1], new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.005), mat(0x7f1d1d))); lg.position.set(0, -0.26, 0.128); }
   if (id === 'boss') { const hm = on(H, M(new THREE.SphereGeometry(0.47, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2.3), 0x1f1a24, gold)); hm.position.y = 0.07; [-1, 1].forEach(sd => { const h = on(H, M(new THREE.ConeGeometry(0.08, 0.45, 10), 0xe7dcc4)); h.position.set(sd * 0.42, 0.36, 0); h.rotation.z = -sd * 0.8; }); }
   a.outfitG = parts;
 }
@@ -5942,7 +6112,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
