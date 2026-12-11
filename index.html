@@ -570,7 +570,7 @@ body.chatting.in-office #chatMode { display: block; }
 
 <div id="doomCount"><small>☄️ 충돌까지</small><b></b></div>
 <div id="liteTip" class="hud"><b>지금은 2D 간단 모드예요</b><span>크롬 주소창에 <code>chrome://restart</code> 입력 → 엔터 (탭은 그대로 돌아와요) → 다시 열면 3D</span><button class="pill" id="liteCopy">주소 복사</button><button class="pill" id="liteClose">✕</button></div>
-<div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px">👹</div><h1>보스 레이드 · 거인 춘식대장</h1><p class="sub">다 같이 힘을 합쳐 거인을 쓰러뜨려요!<br>최소 4명 · 한 사람당 부활 4번 · 10명이면 약 2분, 5명이면 약 3분</p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
+<div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px">👹</div><h1>보스 레이드 · 거인 춘식대장</h1><p class="sub">다 같이 힘을 합쳐 거인을 쓰러뜨려요!<br>4명부터 최대 20명까지 · 한 사람당 부활 4번 · 10명이면 약 2분, 5명이면 약 3분</p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
 <div id="scrBossRes" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossResIc">🏆</div><h1 id="bossResTitle"></h1><div id="bossResBody"></div><button class="btn" id="btnBossBack">🏢 사무실로 돌아가기</button></div></div>
 <div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
 <div id="scrProf" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">📝</div><h1>내 정보 편집</h1><p class="sub">다른 사람이 내 캐릭터를 <b>우클릭</b>하면 보이는 내용이에요</p>
@@ -5245,7 +5245,7 @@ function brBroadcast(first) {
 }
 function renderBoss() {
   const host = BR.host === myPid(), n = BR.ids.length, need = BOSS_MIN;
-  $('bossList').innerHTML = BR.ids.map(id => `<div class="bm">${id === BR.host ? '👑' : '⚔️'} ${esc(BR.nicks[id] || '팀원')}${id === myPid() ? ' (나)' : ''}</div>`).join('') + Array.from({ length: Math.max(0, BOSS_MIN - n) }, () => '<div class="bm empty">⌛ 기다리는 중…</div>').join('');
+  $('bossList').innerHTML = BR.ids.map(id => `<div class="bm">${id === BR.host ? '👑' : '⚔️'} ${esc(BR.nicks[id] || '팀원')}${id === myPid() ? ' (나)' : ''}</div>`).join('') + Array.from({ length: Math.max(0, BOSS_MIN - n) }, () => '<div class="bm empty">⌛ 기다리는 중…</div>').join('') + (n < BOSS_MAX ? `<div class="bm empty" style="grid-column:1/-1">➕ 더 들어올 수 있어요 (${n}/${BOSS_MAX}명)</div>` : '');
   $('bossNote').textContent = n >= need ? (host ? `${n}명 모였어요 (최대 ${BOSS_MAX}명)! 보스 체력 ${bossHpFor(n).toLocaleString()} · 입장 확인을 보내요` : '방장이 출발하면 바로 시작해요!') : `최소 ${BOSS_MIN}명이 필요해요 (${n}/${BOSS_MIN}) · 사무실 모두에게 초대 알림이 갔어요 · 혼자라면 💀 1인 도전!`;
   $('btnBossStart').style.display = host ? '' : 'none';
   $('btnBossStart').disabled = n < need;
@@ -5529,6 +5529,7 @@ function bossPick(d, tp, list, sp) {
   else if (r < 0.82) o = { k: 'sweep', x: fx(R.bx), z: fx(R.bz), ry: +R.ry.toFixed(2), r: 10, ms: 1150 * f, d: 38 };
   else o = { k: 'slam', x: fx(R.bx + Math.sin(R.ry) * 6), z: fx(R.bz + Math.cos(R.ry) * 6), r: 4.8, ms: 1000 * f, d: 48 };
   if (R.solo) { o.d = Math.round(o.d * 2.2); o.ms = Math.round(o.ms * 0.8); }   // 혼자: 2.2배 아프고 더 빠름
+  else o.d = Math.round(o.d * 0.55);   // 같이 할 땐 약 5방에 쓰러지게 (한 방 16~26)
   R.nextAtk = performance.now() + o.ms + (1000 + Math.random() * 1000) * f * (R.solo ? 0.55 : 1);
   if (!R.solo) room?.send({ type: 'broadcast', event: 'batk', payload: o });
   onBossAtk(o);
