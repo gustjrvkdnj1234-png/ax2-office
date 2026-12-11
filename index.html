@@ -339,6 +339,7 @@ body.raiding #todoPanel, body.raiding #grabBtns, body.raiding #teamPanel, body.r
 #bhParty .pm .bar { height: 7px; border-width: 1px; margin: 2px 0; } #bhParty .pm .bar i { background: #4ade80 !important; } #bhParty small { color: #fcd34d; }
 #bhBig { position: fixed; left: 50%; top: 22vh; transform: translate(-50%, -50%); z-index: 9; font: clamp(22px, 4.2vw, 46px) Jua, sans-serif; max-width: 92vw; text-align: center; color: #fff; text-shadow: 0 5px 0 #7f1d1d, 0 0 30px rgba(255,60,30,.8); opacity: 0; white-space: normal; word-break: keep-all; pointer-events: none; }
 #bhBig.pop { animation: big 1.6s ease-out forwards; }
+body:not(.raiding) .mobTag, body:not(.raiding) .dropTag { display: none !important; }
 .mobTag { text-align: center; pointer-events: none; font: 11px Jua, sans-serif; color: #fee2e2; text-shadow: 0 1px 2px #000; } .mobTag b { display: block; font-weight: normal; }
 .mobTag .mhp { display: block; width: 44px; height: 5px; margin: 1px auto 0; background: rgba(0,0,0,.6); border-radius: 3px; overflow: hidden; } .mobTag .mhp i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); }
 .dropTag { pointer-events: none; font-size: 26px; text-shadow: 0 0 8px #fde047; animation: dropBob 1.2s ease-in-out infinite alternate; } .dropTag small { font-size: 12px; color: #fde047; vertical-align: top; }
@@ -5975,17 +5976,20 @@ function setStageLook(st) {
 }
 
 /* ---------- 몹 관리 ---------- */
+function rmObj(o) {   // 3D에서 빼면서 이름표·체력줄(HTML)도 같이 지우기 (안 지우면 화면에 잔상)
+  if (!o) return; o.traverse(c => { if (c.element instanceof Element) c.element.remove(); }); o.removeFromParent();
+}
 function mobAdd(o) {
   const m = { id: o.id, t: o.t, x: o.x, z: o.z, tx: o.x, tz: o.z, ry: o.ry || 0, try: o.ry || 0, hp: o.hp, max: MOB_T[o.t].hp * (o.mul || 1), aid: o.aid || 0, atk0: 0, hitAid: -1, born: performance.now(), mesh: makeMob(o.t) };
   m.mesh.position.set(m.x, -1.5, m.z); bossScene.add(m.mesh); MOBS.set(m.id, m); return m;
 }
 function mobRemove(m, die) {
   if (!m || m.dieT) return;
-  if (!die) { m.mesh.removeFromParent(); MOBS.delete(m.id); return; }
+  if (!die) { rmObj(m.mesh); MOBS.delete(m.id); return; }
   m.dieT = performance.now(); m.hp = 0; m.mesh.userData.tagEl.style.display = 'none';
   impactFx(m.x, m.z, 1.6);
 }
-function mobsClear() { MOBS.forEach(m => m.mesh.removeFromParent()); MOBS.clear(); }
+function mobsClear() { MOBS.forEach(m => rmObj(m.mesh)); MOBS.clear(); }
 function mobCap() { const n = RAID.mode === 'hunt' ? 1 : Math.max(1, RAID.ids.length); return Math.min(26, 7 + n * 3); }
 function mobSpawn() {
   const R = RAID, a = Math.random() * Math.PI * 2, r = 22 + Math.random() * 3;
@@ -6049,14 +6053,23 @@ function onMobState(o) {
 }
 
 /* ---------- 몹 때리기 · 맞기 ---------- */
-function hitMob(m, d, crit, fromMe = true) {
+function skillMobs(a, T, d) {   // 필살 빔: 맞은 곳 주변 + 빔 줄기 위 몬스터 전부
+  const p = a.mesh.position, dx = T.x - p.x, dz = T.z - p.z, L = Math.hypot(dx, dz) || 1;
+  MOBS.forEach(m => {
+    if (m.dieT || m.hp <= 0) return;
+    const t = ((m.x - p.x) * dx + (m.z - p.z) * dz) / (L * L), cx = p.x + dx * Math.max(0, Math.min(1, t)), cz = p.z + dz * Math.max(0, Math.min(1, t));
+    if (Math.hypot(m.x - T.x, m.z - T.z) < 4.5 || Math.hypot(m.x - cx, m.z - cz) < 1.6) hitMob(m, Math.round(d * 1.6), true, true, true);
+  });
+}
+function hitMob(m, d, crit, fromMe = true, noSk) {
   if (!m || m.dieT || m.hp <= 0) return;
   m.mesh.userData.hitT = performance.now();
   const p = me.mesh.position, dd = Math.hypot(m.x - p.x, m.z - p.z) || 1;
   if (fromMe) { mobDmgNum(m, d, crit); const kb = m.t === 'were' ? 0.25 : 0.6; m.x += (m.x - p.x) / dd * kb; m.z += (m.z - p.z) / dd * kb; m.tx = m.x; m.tz = m.z; }
   if (RAID.host === myPid()) { m.hp -= d; if (m.hp <= 0) mobKilled(m, myPid()); }
   else { m.hp = Math.max(1, m.hp - d); m.predT = performance.now(); room?.send({ type: 'broadcast', event: 'mdmg', payload: { id: m.id, d, by: myPid() } }); }
-  const was = RAID.sk || 0; RAID.sk = Math.min(100, was + 2); if (was < 100 && RAID.sk >= 100) bubble(me, '⚡ 필살 빔 충전 완료! 보스한테 [H]', 1600, true);
+  if (noSk) return;
+  const was = RAID.sk || 0; RAID.sk = Math.min(100, was + 3); if (was < 100 && RAID.sk >= 100) { bubble(me, '⚡ 필살 빔 준비 완료! [H]', 1600, true); chime(); }
 }
 function onMobDmg(o) {
   if (!RAID.on || RAID.host !== myPid() || RAID.solo) return;
@@ -6105,8 +6118,8 @@ function meleeMobs(kind) {
 function rollDrop(o) {
   const R = RAID, r = Math.random, drops = [];
   if (o.t === 'were' || r() < 0.3) drops.push('acorn');
-  if (!WEAP.own.includes('bow')) { if (r() < 0.14) drops.push('bow'); } else if (r() < 0.16) drops.push('arrows');
-  if (!WEAP.own.includes('cannon')) { if (r() < (o.t === 'were' ? 0.22 : 0.035)) drops.push('cannon'); } else if (r() < (o.t === 'were' ? 0.3 : 0.06)) drops.push('balls');
+  if (!WEAP.own.includes('bow')) { if (r() < 0.18) drops.push('bow'); } else if (r() < 0.18) drops.push('arrows');
+  if (!WEAP.own.includes('cannon')) { if (r() < (o.t === 'were' ? 0.45 : 0.12)) drops.push('cannon'); } else if (r() < (o.t === 'were' ? 0.4 : 0.12)) drops.push('balls');
   if (r() < 0.08) drops.push('heal');
   if ((o.t === 'wolf' || o.t === 'were') && !ACORN.owned.includes('wolfears') && r() < (o.t === 'were' ? 0.1 : 0.025)) drops.push('wolfears');
   if (o.t === 'zombie' && !ACORN.owned.includes('bandage') && r() < 0.035) drops.push('bandage');
@@ -6127,11 +6140,11 @@ function dropTick(now) {
   const p = me.mesh.position;
   for (let i = R.drops.length - 1; i >= 0; i--) {
     const d = R.drops[i]; d.g.children[0].rotation.z += 0.05; d.g.userData.tagEl.style.transform += '';
-    if (!R.spec && !R.dead && Math.hypot(p.x - d.x, p.z - d.z) < 1.5) { pickDrop(d.k); d.g.removeFromParent(); R.drops.splice(i, 1); continue; }
-    if (now - d.t > 30000) { d.g.removeFromParent(); R.drops.splice(i, 1); }
+    if (!R.spec && !R.dead && Math.hypot(p.x - d.x, p.z - d.z) < 1.5) { pickDrop(d.k); rmObj(d.g); R.drops.splice(i, 1); continue; }
+    if (now - d.t > 30000) { rmObj(d.g); R.drops.splice(i, 1); }
   }
 }
-function dropsClear(take) { const R = RAID; (R.drops || []).forEach(d => { if (take) pickDrop(d.k, true); d.g.removeFromParent(); }); R.drops = []; }
+function dropsClear(take) { const R = RAID; (R.drops || []).forEach(d => { if (take) pickDrop(d.k, true); rmObj(d.g); }); R.drops = []; }
 function pickDrop(k, quiet) {
   const R = RAID, say = t => { if (!quiet) bubble(me, t, 1300, true); };
   if (k === 'acorn') { acornAdd(1); R.gain = (R.gain || 0) + 1; say('🌰 +1'); }
@@ -6256,7 +6269,7 @@ function mobTick(dt, now, t) {
     if (m.dieT) {
       const e = (now - m.dieT) / 1000;
       g.rotation.z = Math.min(1, e * 3) * (m.t === 'wolf' ? 1.5 : 1.4); g.position.y = e > 0.6 ? -(e - 0.6) * 2 : 0;
-      if (e > 1.4) { g.removeFromParent(); MOBS.delete(m.id); }
+      if (e > 1.4) { rmObj(g); MOBS.delete(m.id); }
       return;
     }
     if (!host) { const k = 1 - Math.exp(-dt * 8), ox = m.x, oz = m.z; m.x += (m.tx - m.x) * k; m.z += (m.tz - m.z) * k; m.ry = lerpAngle(m.ry, m.try, k); m.walk = Math.hypot(m.x - ox, m.z - oz) > dt * 0.4; }
@@ -6286,9 +6299,21 @@ function mobTick(dt, now, t) {
 }
 
 /* ---------- 1차 사냥터 → 2차 보스 ---------- */
+function giveRaidWeapon(g) {   // 보스전 시작 선물: 랜덤으로 대포 1명 · 활 2명
+  if (!g || RAID.spec) return;
+  const k = g.cannon?.includes(myPid()) ? 'cannon' : g.bow?.includes(myPid()) ? 'bow' : null;
+  const name = id => id === myPid() ? '나' : RAID.nicks[id] || others.get(id)?.nick || '팀원';
+  const list = [...(g.cannon || []).map(id => `💣 ${esc(name(id))}`), ...(g.bow || []).map(id => `🏹 ${esc(name(id))}`)].join(' · ');
+  if (list) feed(`🎁 보스전 무기 지급: ${list}`);
+  if (!k) return;
+  const W = WEAP_T[k]; if (!WEAP.own.includes(k)) WEAP.own.push(k);
+  WEAP[k] += k === 'cannon' ? 8 : 40; WEAP.cur = k; weapSave(); equipWeapon(); renderWeap();
+  setTimeout(() => { if (RAID.on) bossBig(`🎁 ${W.ic} ${W.n} 지급! F로 발사`, 1800); }, 5200);
+}
 function startBossStage() {
   const R = RAID; if (R.stage !== 'hunt' || R.stageSent) return; R.stageSent = true;
-  const o = { h: myPid(), at: Date.now() };
+  const ids = R.ids.filter(id => id === myPid() || others.get(id)?.inRaid).sort(() => Math.random() - 0.5);
+  const o = { h: myPid(), at: Date.now(), gift: { cannon: ids.slice(0, 1), bow: ids.slice(1, 3) } };
   [0, 600, 1400].forEach(ms => setTimeout(() => room?.send({ type: 'broadcast', event: 'bstage', payload: o }), ms));
   onBossStage(o);
 }
@@ -6302,6 +6327,7 @@ async function onBossStage(o) {
   await fadeTo(1);
   mobsClear(); dropsClear(true); (R.shots || []).forEach(s => s.m.removeFromParent()); R.shots = [];
   setStageLook('boss');
+  giveRaidWeapon(o.gift);
   const now = performance.now(), i = Math.max(0, R.ids.indexOf(myPid()));
   Object.assign(R, { t0: now + 4200, nextAtk: now + 6500, start: Date.now() + 4200, landed: false, bx: 0, bz: -12, tx: 0, tz: -12, ry: 0, act: null });
   BOSSM.position.set(0, 40, -12);
@@ -6377,7 +6403,6 @@ const SK_T = 2300;
 function raidSkill() {
   const R = RAID, now = performance.now();
   if (!R.on || R.dead || R.over || now < R.t0 || me.skT || R.spec) return;
-  if (R.stage === 'hunt') { bubble(me, `⚡ 필살 빔은 보스한테! (게이지 ${Math.floor(R.sk || 0)}%)`, 1000, true); return; }
   if ((R.sk || 0) < 100) { bubble(me, `⚡ 게이지 ${Math.floor(R.sk || 0)}% · 보스를 더 때려요!`, 900, true); return; }
   R.sk = 0; R.inv = now + SK_T + 300;
   if (!R.solo) room?.send({ type: 'broadcast', event: 'bskill', payload: { id: myId } });
@@ -6385,6 +6410,10 @@ function raidSkill() {
 }
 function startSkill(a) {
   a.skT = performance.now(); a.skHits = 0; a.skCol = new THREE.Color(a.color || '#a855f7');
+  if (RAID.stage === 'hunt') {   // 사냥터: 가장 몬스터가 많은 쪽(가까운 몹)으로
+    const p = a.mesh.position, m = nearestMob(p, 30);
+    a.skTgt = m ? { x: m.x, z: m.z } : { x: p.x + Math.sin(a.mesh.rotation.y) * 10, z: p.z + Math.cos(a.mesh.rotation.y) * 10 };
+  } else a.skTgt = null;
   bubble(a, a.isMe ? '⚡ 필살! 연봉 인상 빔!!' : '⚡ 필살 빔!!', 1800, true);
   const g = new THREE.Group(), add = (r, c, op) => { const geo = new THREE.CylinderGeometry(r, r, 1, 20, 1, true); geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.5); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); g.add(m); return m; };
   add(1.15, a.skCol, 0.35); add(0.7, 0x7dd3fc, 0.6); add(0.28, 0xffffff, 1);
@@ -6396,10 +6425,10 @@ function skillTick(now) {
   for (const a of agents) {
     if (!a.skT) continue;
     const e = (now - a.skT) / SK_T, u = a.mesh.userData, R = RAID;
-    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(85 * (a.skHits === 5 ? 1.8 : 1)); if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
+    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(85 * (a.skHits === 5 ? 1.8 : 1)); if (a.skTgt) { skillMobs(a, a.skTgt, d); continue; } if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
       a.skT = 0; a.skBeam?.removeFromParent(); a.skOrb?.removeFromParent(); a.skBeam = a.skOrb = null; a.mesh.position.y = 0; continue; }
-    const p = a.mesh.position, bossY = 5.5;
-    a.mesh.rotation.y = Math.atan2(R.bx - p.x, R.bz - p.z);   // 자동으로 보스 쪽을 봄
+    const p = a.mesh.position, T = a.skTgt || { x: R.bx, z: R.bz }, bossY = a.skTgt ? 0.8 : 5.5;
+    a.mesh.rotation.y = Math.atan2(T.x - p.x, T.z - p.z);   // 자동으로 보스(몹) 쪽을 봄
     let h;
     if (e < 0.12) { const k = e / 0.12; h = Math.sin(k * Math.PI) * 1.8; }                         // 1단 점프
     else if (e < 0.3) { const k = (e - 0.12) / 0.18; h = easeOut(k) * 4.6; a.mesh.rotation.x = -k * Math.PI * 2; }   // 2단 점프 + 공중 한 바퀴
@@ -6418,16 +6447,17 @@ function skillTick(now) {
     const beamOn = e > 0.42 && e < 0.85;
     a.skBeam.visible = beamOn;
     if (beamOn) {
-      const to = new THREE.Vector3(R.bx, bossY, R.bz), len = from.distanceTo(to), w = Math.min(1, (e - 0.42) / 0.05) * (e > 0.8 ? (0.85 - e) / 0.05 : 1);
+      const to = new THREE.Vector3(T.x, bossY, T.z), len = from.distanceTo(to), w = Math.min(1, (e - 0.42) / 0.05) * (e > 0.8 ? (0.85 - e) / 0.05 : 1);
       a.skBeam.position.copy(from); a.skBeam.lookAt(to);
       a.skBeam.children.forEach((m, i) => { if (m.geometry.type === 'TorusGeometry') { const k = (m.userData.k + now / 500) % 1; m.position.set(0, 0, k * len); m.scale.setScalar(w * (0.6 + Math.sin(k * Math.PI) * 0.6)); m.material.opacity = 0.9 * (1 - k); } else { m.scale.set(w * (1 + Math.sin(now / 30 + i) * 0.12), w * (1 + Math.sin(now / 30 + i) * 0.12), len); } });
       const tickN = Math.floor((e - 0.42) / 0.086);   // 빔 5번 타격
       while (tickN >= a.skHits && a.skHits < 5) {
         a.skHits++;
-        bossSlashFx({ k: a.skHits === 5 ? 'slam' : 'hit', x: R.bx + rnd(-1.5, 1.5), z: R.bz + rnd(-1.5, 1.5), r: 6 });
+        bossSlashFx({ k: a.skHits === 5 ? 'slam' : 'hit', x: T.x + rnd(-1.5, 1.5), z: T.z + rnd(-1.5, 1.5), r: a.skTgt ? 4.5 : 6 });
         if (a.isMe) {
           shake(0.35, 0.2); flashScreen('rgba(200,160,255,.35)');
           const d = Math.round(85 * (0.9 + Math.random() * 0.2) * (a.skHits === 5 ? 1.8 : 1));
+          if (a.skTgt) { skillMobs(a, T, d); continue; }
           if (!R.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } });
           onBossDmg({ id: myPid(), d, c: 1 }, true);
         }
