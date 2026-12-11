@@ -1702,7 +1702,25 @@ function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math
 const keys = {};
 // 한글 자판이 켜져 있어도(ㅈㅁㄴㅇ) 자리 기준(e.code)으로 읽어서 WASD가 항상 먹게
 function keyOf(e) { const c = e.code || ''; if (c.startsWith('Key')) return c.slice(3).toLowerCase(); if (c === 'Space') return ' '; if (c.startsWith('Shift')) return 'shift'; if (c.startsWith('Arrow')) return c.toLowerCase(); return (e.key || '').toLowerCase(); }
-const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+// 글자를 쓰는 칸(채팅·할 일·이름 등)만 '입력 중'. 드롭다운·버튼·체크박스는 아님
+const TEXT_INPUT = t => t && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|color|file)$/i.test(t.type || 'text')));
+const typing = e => TEXT_INPUT(e.target) || TEXT_INPUT(document.activeElement);
+// 드롭다운(업무 중 등)·버튼·체크박스를 누른 뒤 키보드 포커스가 남아서 방향키·스페이스·엔터가 설정을 바꾸는 문제 막기
+addEventListener('keydown', e => {
+  const ae = document.activeElement;
+  if (!ae || ae === document.body || TEXT_INPUT(ae)) return;
+  if ((!document.body.classList.contains('in-office') && !RACE.on) || (!RACE.on && document.querySelector('.screen.on')) || ae.closest('#quitAsk, #pcard')) return;   // 창(팝업) 안에서는 원래대로
+  const tag = ae.tagName;
+  if (!(tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SUMMARY' || ae.tabIndex >= 0)) return;
+  if (e.key === 'Tab' || e.key === 'Escape' && tag !== 'SELECT') return;
+  const k = (e.key || '').toLowerCase();
+  if (/^arrow/.test(k) || k === ' ' || k === 'enter' || /^key[a-z]$/.test((e.code || '').toLowerCase()) || k === 'shift') {
+    if (tag === 'SELECT' || k === ' ' || k === 'enter' || /^arrow/.test(k)) e.preventDefault();   // 값이 바뀌거나 버튼이 다시 눌리지 않게
+    ae.blur();
+  }
+}, true);
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' || (e.target.tagName === 'INPUT' && /^(checkbox|radio|range|color)$/i.test(e.target.type))) setTimeout(() => e.target.blur(), 0); }, true);
+document.addEventListener('pointerup', e => { const b = e.target.closest?.('button, a, summary, input[type=checkbox], input[type=radio]'); if (b && !b.closest('.screen.on input, .screen.on textarea')) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0); }, true);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });   // 창을 벗어나면 눌린 키 풀기
 addEventListener('visibilitychange', () => { if (document.hidden) for (const k in keys) keys[k] = false; });
 addEventListener('keydown', e => { if (typing(e)) return; const k = keyOf(e);
@@ -2440,6 +2458,12 @@ function removeOther(id) {
   office.remove(a.mesh); a.tagEl.remove();
   agents.splice(agents.indexOf(a), 1); others.delete(id);
 }
+const goneAt = new Map(), leaveT = new Map(), lastLeft = new Map(); let goneT = null;
+function syncGone() {
+  const all = room.presenceState(), now = Date.now();
+  for (const [id, t] of [...goneAt]) { if (all[id]?.length) goneAt.delete(id); else if (now - t > 6000) { goneAt.delete(id); if (others.has(id)) removeOther(id); } }
+  updateCount();
+}
 function joinRoom() {
   roomJoinedAt = Date.now();
   room = sb.channel('office', { config: { presence: { key: myId }, broadcast: { self: false } } });
@@ -2456,15 +2480,35 @@ function joinRoom() {
       if (st.prof) a.prof = st.prof;
       if ((st.outfit || '') !== (a.outfit || '')) wearOutfit(a, st.outfit || '');
     }
-    for (const id of [...others.keys()]) if (!all[id]) removeOther(id);
+    // 잠깐 끊겼다 붙는 경우(상태 변경·와이파이 흔들림)엔 바로 지우지 않음: 6초 넘게 없을 때만
+    const now = Date.now();
+    for (const id of [...others.keys()]) {
+      if (all[id]?.length) { goneAt.delete(id); continue; }
+      if (!goneAt.has(id)) goneAt.set(id, now);
+      else if (now - goneAt.get(id) > 6000 || byeIds.has(id)) { goneAt.delete(id); removeOther(id); }
+    }
+    clearTimeout(goneT); if (goneAt.size) goneT = setTimeout(() => room?.presenceState && syncGone(), 6500);
     updateCount();
   });
   room.on('presence', { event: 'join' }, ({ key, newPresences }) => {
-    if (key !== myId && Date.now() - roomJoinedAt > 3000) { feed(`<b>${esc(newPresences[0]?.nick)}</b>님이 출근했어요 👋`); byeIds.delete(key); elevArrive(); }
+    if (key === myId) return;
+    const back = others.has(key) || Date.now() - (lastLeft.get(key) || 0) < 60000;   // 상태만 바뀐 경우·잠깐 끊긴 경우는 알림 안 함
+    clearTimeout(leaveT.get(key)); leaveT.delete(key);
+    if (Date.now() - roomJoinedAt > 3000 && !back) { feed(`<b>${esc(newPresences[0]?.nick)}</b>님이 출근했어요 👋`); elevArrive(); }
+    byeIds.delete(key);
   });
   room.on('presence', { event: 'leave' }, ({ key, leftPresences }) => {
     PROPS.forEach(pr => { if (pr.state === 'held' && pr.holder === key) { const q = pr.g.position; placeProp(pr, q.x, 0, q.z, 0, pr.g.rotation.y, 0); settleY(pr, 0); } });
-    if (key !== myId && !byeIds.has(key)) feed(`<b>${esc(leftPresences[0]?.nick)}</b>님이 퇴근했어요`);
+    if (key === myId || byeIds.has(key)) return;
+    const nick = leftPresences[0]?.nick;
+    clearTimeout(leaveT.get(key));
+    leaveT.set(key, setTimeout(() => {   // 7초 뒤에도 정말 없으면 그때 '접속 종료'
+      leaveT.delete(key);
+      if (room?.presenceState()[key]?.length || byeIds.has(key)) return;
+      lastLeft.set(key, Date.now());
+      if (others.has(key)) removeOther(key);
+      feed(`<b>${esc(nick)}</b>님이 나갔어요 (접속 끊김)`); updateCount();
+    }, 7000));
   });
   // 채팅(DB에 저장) + 팀원 상태 변경 실시간 반영
   room.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, ({ new: m }) => onChat(m, true));
@@ -2786,7 +2830,7 @@ function updateFightButtons() {
 document.querySelectorAll('#fightBtns button').forEach(b => { b.onclick = () => { attack(b.dataset.k); b.blur(); }; });
 $('btnGrab').onclick = e => { grabOrDrop(); e.target.blur(); }; $('btnThrow').onclick = e => { throwProp(); e.target.blur(); };
 addEventListener('keydown', e => {
-  if (keyOf(e) !== ' ' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+  if (keyOf(e) !== ' ' || typing(e)) return;
   if (!document.body.classList.contains('in-office')) return;
   e.preventDefault(); if (!e.repeat) jump();
 });
@@ -4466,7 +4510,7 @@ $('rMute').onclick = () => { engine.muted = !engine.muted; store.set('raceMute',
 $('rMute').textContent = engine.muted ? '🔇' : '🔊';
 // 레이스 중에는 사무실 단축키(앉기·펀치·잡기 등)를 막고 레이싱 키만
 addEventListener('keydown', e => {
-  if (!RACE.on || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (!RACE.on || typing(e)) return;
   const k = keyOf(e); keys[k] = true;
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
   if (RACE.spec && !e.repeat && (k === 'arrowleft' || k === 'a')) specSwitch(-1);
@@ -4710,7 +4754,7 @@ function setupRingNet() {
 $('btnBot').onclick = e => { toggleBot(); e.target.blur(); };
 $('btnSuper').onclick = e => { superMove(); e.target.blur(); };
 $('btnGuard').onpointerdown = () => { RING.guardBtn = true; }; $('btnGuard').onpointerup = $('btnGuard').onpointerleave = () => { RING.guardBtn = false; };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.repeat || RACE.on) return; if (keyOf(e) === 'h') { if (me?.raid) raidSkill(); else superMove(); } });
+addEventListener('keydown', e => { if (typing(e) || e.repeat || RACE.on) return; if (keyOf(e) === 'h') { if (me?.raid) raidSkill(); else superMove(); } });
 /* ---------- 링 꾸미기 ---------- */
 {
   const z = ZONES.ring, cx = (z.x1 + z.x2) / 2, cz = (z.z1 + z.z2) / 2, w = z.x2 - z.x1 - 0.4, d = z.z2 - z.z1 - 0.4;
