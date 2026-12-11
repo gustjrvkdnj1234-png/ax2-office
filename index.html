@@ -349,7 +349,10 @@ body.raiding #todoPanel, body.raiding #grabBtns, body.raiding #teamPanel, body.r
 #bossInvite .btn { width: auto; margin: 0; padding: 8px 16px; background: #ef4444; box-shadow: 0 3px 0 #991b1b; }
 @keyframes biPulse { from { box-shadow: 0 0 14px rgba(239,68,68,.4); } to { box-shadow: 0 0 40px rgba(239,68,68,.95); } }
 #bossList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } #bossList .bm { background: #fff4e3; border: 2px solid var(--line); border-radius: 10px; padding: 6px; font-size: 14px; } #bossList .bm.empty { opacity: .5; }
-#shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; max-height: 52vh; overflow: auto; }
+#shopPrevBox { position: relative; height: 210px; margin: 8px 0 2px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #3b2f63, #17122b); overflow: hidden; border: 2.5px solid var(--line); }
+#shopPrev { width: 100%; height: 100%; display: block; } #shopPrevName { position: absolute; left: 0; right: 0; bottom: 8px; color: #fff; font-size: 15px; text-shadow: 0 1px 4px #000; }
+#shopGrid .it { cursor: pointer; } #shopGrid .it.pv { outline: 3px solid #a78bfa; outline-offset: 1px; }
+#shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; max-height: 34vh; overflow: auto; }
 #shopGrid .it { background: #fff8ec; border: 2.5px solid var(--line); border-radius: 14px; padding: 8px; } #shopGrid .it.wear { border-color: var(--orange); background: #fff1e0; }
 #shopGrid .it .ic { font-size: 34px; } #shopGrid .it.fx { background: linear-gradient(160deg, #fff8ec, #f3e8ff); border-color: #c4b5fd; } #shopGrid .it b { display: block; font-size: 14px; } #shopGrid .it small { color: var(--brown2); font-size: 12px; }
 #shopGrid .it button { margin-top: 6px; width: 100%; border: 0; border-radius: 10px; padding: 6px; font-family: Jua, sans-serif; cursor: pointer; background: var(--orange); color: #fff; } #shopGrid .it button:disabled { background: #d6c7b0; cursor: default; }
@@ -570,9 +573,9 @@ body.chatting.in-office #chatMode { display: block; }
 
 <div id="doomCount"><small>☄️ 충돌까지</small><b></b></div>
 <div id="liteTip" class="hud"><b>지금은 2D 간단 모드예요</b><span>크롬 주소창에 <code>chrome://restart</code> 입력 → 엔터 (탭은 그대로 돌아와요) → 다시 열면 3D</span><button class="pill" id="liteCopy">주소 복사</button><button class="pill" id="liteClose">✕</button></div>
-<div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px">👹</div><h1>보스 레이드 · 거인 춘식대장</h1><p class="sub">다 같이 힘을 합쳐 거인을 쓰러뜨려요!<br>4명부터 최대 20명까지 · 한 사람당 부활 4번 · 10명이면 약 2분, 5명이면 약 3분</p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
+<div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px">👹</div><h1>보스 레이드 · 거인 춘식대장</h1><p class="sub">다 같이 힘을 합쳐 거인을 쓰러뜨려요!<br>4명부터 최대 20명까지 · 한 사람당 부활 4번 · 6명이면 약 2분 (인원이 많을수록 보스도 튼튼해져요)</p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
 <div id="scrBossRes" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossResIc">🏆</div><h1 id="bossResTitle"></h1><div id="bossResBody"></div><button class="btn" id="btnBossBack">🏢 사무실로 돌아가기</button></div></div>
-<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
+<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디를 누르면 여기서 미리 입어봐요</div></div><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
 <div id="scrProf" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">📝</div><h1>내 정보 편집</h1><p class="sub">다른 사람이 내 캐릭터를 <b>우클릭</b>하면 보이는 내용이에요</p>
   <div class="pf"><label>💬 한줄 소개</label><input id="pfIntro" maxlength="40" placeholder="예) 커피 없으면 못 살아요 ☕"></div>
   <div class="pf"><label>💼 담당 업무</label><input id="pfJob" maxlength="30" placeholder="예) AX 컨설팅 · 데이터 분석"></div>
@@ -1927,7 +1930,7 @@ function setMode(m) {
 }
 function setFov(f) { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } }
 const followLook = new THREE.Vector3(), lastFollowP = new THREE.Vector3(), camWant = new THREE.Vector3(), lookWant = new THREE.Vector3(), followVel = new THREE.Vector3();
-let followYawVel = 0, followYawOff = 0, followZoom = 1, followYaw = Math.PI, yawDrag = null, lastYawDrag = 0;   // followYaw = 카메라가 바라보는 방향
+let backK = 0, followYawVel = 0, followYawOff = 0, followZoom = 1, followYaw = Math.PI, yawDrag = null, lastYawDrag = 0;   // followYaw = 카메라가 바라보는 방향
 // 따라가기: 화면 드래그로 시야 돌리기 (짧게 누르면 기존처럼 바닥 클릭 이동)
 let pitchDrag = null, followPitch = 1;
 renderer.domElement.addEventListener('pointerdown', e => { if (mode === 'follow') { yawDrag = e.clientX; pitchDrag = e.clientY; } });
@@ -3568,7 +3571,7 @@ function funTick(dt, t) {
     if (s.t >= 1) { office.remove(s.m); s.m.material.dispose(); SMOKES.splice(i, 1); }
   }
   if (shakeT > 0) { shakeT -= dt; if (shakeT <= 0) shakeAmp = 0; }
-  if (!LITE) { activityTick(dt); ruinTick(dt); propTick(dt); doorTick(dt); annexTick(dt); musicTick(); outfitFxTick(dt); }
+  if (!LITE) { activityTick(dt); ruinTick(dt); propTick(dt); doorTick(dt); annexTick(dt); musicTick(); outfitFxTick(dt); shopPrevTick(dt); }
   if (!me) return;
   condTick(dt);
   clockAcc += dt; if (clockAcc > 0.25) { clockAcc = 0; updateClock(); }
@@ -5105,7 +5108,7 @@ function setMusic(on) { MUSIC.on = on; store.set('music', on); $('btnMusic').tex
    방장(host)이 보스를 움직이고 공격을 정해서 Broadcast(bst/batk), 각자 자기가 맞았는지 판단
    ========================================================= */
 const BOSS_MAX = 20, BOSS_MIN = 4, BOSS_LIVES = 4, BOSS_TIME = 360, BOSS_SCALE = 10, BOSS_W = 1.35, BOSS_H = 0.68;   // 가로 1.35배, 키 0.68배
-const bossHpFor = n => 4800 + 480 * n;   // 5명 7,200 · 10명 9,600 (1인 실전 딜 ≈ 7.5/초)
+const bossHpFor = n => 2400 + 2600 * n;   // 6명 18,000 ≈ 2분 · 4명 12,800 · 10명 28,400 · 20명 54,400 (1인 실전 딜 ≈ 25/초, 필살 빔 포함)
 const RAID_SPOT = { x: 0.6, z: 12.2 };
 const BR = { phase: 'idle', host: null, ids: [], nicks: {}, seen: 0, shut: 0, sentT: 0, chatted: false };
 const RAID = { on: false, ids: [], nicks: {}, host: null, hp: 0, max: 0, ph: 1, bx: 0, bz: -12, tx: 0, tz: -12, ry: 0, try: null, act: null, lastSt: 0, tele: [], rocks: [], fx: [], t0: 0, dmg: {}, lives: BOSS_LIVES, bhp: 100, dead: false, reviveAt: 0, inv: 0, nextAtk: 0, tgt: null, tgtT: 0, sendT: 0, over: false, built: false, live: null, start: 0, potion: null, potT: 0 };
@@ -5227,13 +5230,13 @@ function openBoss() {
   if (LITE) return feed('👹 보스 레이드는 3D 화면에서만 돼요 (chrome://restart 로 크롬을 다시 켜 주세요)');
   if (RACE.on) return feed('🏎️ 레이스 끝나고 참가해요');
   if (RAID.on) return;
-  if (RAID.live && Date.now() - RAID.live.seen < 6000) return feed(`👹 지금 팀원 ${RAID.live.n}명이 춘식대장과 싸우는 중이에요. 끝나면 다음 판에 같이 해요!`);
+  if (RAID.live && Date.now() - RAID.live.seen < 4000 && RAID.live.host) return lateJoin();
   if (me.outside) backToOffice();
   if (BR.phase !== 'recruit') {   // 내가 방장
     Object.assign(BR, { phase: 'recruit', host: myPid(), ids: [myPid()], nicks: { [myPid()]: me.nick }, seen: Date.now(), chatted: false });
     brBroadcast(true);
     feed('👹 보스 레이드 파티를 만들었어요! 사무실 모두에게 초대 알림이 갔어요');
-  } else if (!brMine()) { if (BR.ids.length >= BOSS_MAX) return feed(`👹 토벌대가 꽉 찼어요 (최대 ${BOSS_MAX}명)`); BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick; room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } }); feed('⚔️ 토벌대에 합류했어요!'); }
+  } else if (!brMine()) { if (BR.ids.length >= BOSS_MAX) return feed(`👹 토벌대가 꽉 찼어요 (최대 ${BOSS_MAX}명)`); BR.want = BR.host; BR.joinT = Date.now(); BR.joinOk = false; BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick; room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } }); feed('⚔️ 토벌대에 합류했어요!'); }
   hideInvite(); renderBoss(); show('scrBoss');
   try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
 }
@@ -5277,7 +5280,7 @@ $('btnBossLeave').onclick = e => {
   e.preventDefault();
   if (BR.host === myPid()) { room?.send({ type: 'broadcast', event: 'bcancel', payload: { host: BR.host } }); BR.phase = 'idle'; feed('👹 보스 레이드 파티를 해산했어요'); }
   else { room?.send({ type: 'broadcast', event: 'bleave', payload: { id: myPid() } }); BR.ids = BR.ids.filter(i => i !== myPid()); BR.shut = Date.now() + 30000; }
-  show(null);
+  BR.want = null; show(null);
 };
 $('btnBossSolo').onclick = () => {
   if (!me) return;
@@ -5305,12 +5308,22 @@ function brJoin() {
   if (BR.ids.length >= BOSS_MAX) return feed(`👹 토벌대가 꽉 찼어요 (최대 ${BOSS_MAX}명)`);
   if (RACE.on) return feed('🏎️ 레이스 끝나고 참가해요');
   if (me.outside) backToOffice();
-  BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick;
+  BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick; BR.want = BR.host; BR.joinT = Date.now(); BR.joinOk = false;
   room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } });
   feed('⚔️ 토벌대에 합류했어요! 다 모이면 입장 확인 창이 떠요'); renderParty();
 }
 function renderParty() {
   const el = $('bossParty'); if (!el) return;
+  const L = RAID.live, live = !!me && !RAID.on && !LITE && !leaving && L && L.host && Date.now() - L.seen < 4000 && (BR.phase !== 'recruit' || Date.now() - BR.seen > 3000);
+  if (live) {   // 토벌 진행 중: 누구나 난입 가능 (최대 20명)
+    el.classList.add('on'); const mini = !!BR.miniLive; el.classList.toggle('mini', mini);
+    if (mini) { el.innerHTML = `👹 토벌 중 ${L.n}/${BOSS_MAX}`; el.onclick = () => { BR.miniLive = false; renderParty(); }; return; }
+    el.onclick = null;
+    el.innerHTML = `<div class="t"><span style="font-size:24px">👹</span><b>지금 춘식대장 토벌 중!<br><small>${L.n}명 싸우는 중 · 언제든 난입 가능 (최대 ${BOSS_MAX}명)</small></b></div><div class="pg"><i style="width:${L.n / BOSS_MAX * 100}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div>
+      <div class="bt">${BR.late ? '<button disabled>⏳ 난입 중…</button>' : L.n >= BOSS_MAX ? '<button disabled>꽉 찼어요</button>' : '<button class="pri" data-p="late">⚔️ 난입하기</button>'}<button data-p="minl">접기</button></div>`;
+    el.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); b.blur(); if (b.dataset.p === 'late') lateJoin(); if (b.dataset.p === 'minl') { BR.miniLive = true; renderParty(); } });
+    return;
+  }
   const on = !!me && BR.phase === 'recruit' && !RAID.on && !LITE && !leaving && !BR.ready;
   el.classList.toggle('on', on); if (!on) return;
   const n = BR.ids.length, mine = brMine(), host = BR.host === myPid(), full = n >= BOSS_MIN;
@@ -5352,8 +5365,9 @@ function showReady(ping) {
 function hideReady() { $('bossReady').classList.remove('on'); }
 function readyGo(ids) {
   BR.ready = null; hideReady();
-  const o = { host: myPid(), ids, nicks: BR.nicks, hp: bossHpFor(ids.length) };
+  const o = { host: myPid(), ids, nicks: BR.nicks, hp: bossHpFor(ids.length), at: Date.now() };
   room?.send({ type: 'broadcast', event: 'bgo', payload: o }); onBossGo(o);
+  [700, 1500, 2500].forEach(t => setTimeout(() => room?.send({ type: 'broadcast', event: 'bgo', payload: o }), t));
 }
 function readyCheck() {   // 방장만: 다 수락하면 바로, 시간이 다 되면 수락한 사람끼리
   const R = BR.ready; if (!R || R.host !== myPid()) return;
@@ -5369,14 +5383,14 @@ function readyCheck() {   // 방장만: 다 수락하면 바로, 시간이 다 �
 $('brYes').onclick = e => {
   e.currentTarget.blur(); const R = BR.ready; if (!R) return;
   if (!R.acc.includes(myPid())) R.acc.push(myPid());
-  if (R.host === myPid()) { readySend(); readyCheck(); } else room?.send({ type: 'broadcast', event: 'bacc', payload: { id: myPid() } });
+  if (R.host === myPid()) { readySend(); readyCheck(); } else { R.accT = Date.now(); R.mine = true; room?.send({ type: 'broadcast', event: 'bacc', payload: { id: myPid() } }); }
   showReady();
 };
 $('brNo').onclick = e => {
   e.currentTarget.blur(); const R = BR.ready; if (!R) return;
   BR.ready = null; hideReady();
   if (R.host === myPid()) { room?.send({ type: 'broadcast', event: 'bcancel', payload: { host: myPid() } }); BR.phase = 'idle'; feed('👹 파티를 해산했어요'); }
-  else { room?.send({ type: 'broadcast', event: 'bdecl', payload: { id: myPid() } }); BR.ids = BR.ids.filter(i => i !== myPid()); BR.shut = Date.now() + 30000; feed('👹 이번 토벌은 빠졌어요'); }
+  else { room?.send({ type: 'broadcast', event: 'bdecl', payload: { id: myPid() } }); BR.ids = BR.ids.filter(i => i !== myPid()); BR.shut = Date.now() + 30000; BR.want = null; feed('👹 이번 토벌은 빠졌어요'); }
   renderParty();
 };
 setInterval(() => {
@@ -5387,15 +5401,43 @@ setInterval(() => {
     else if (n >= BOSS_MIN) { if (!BR.fullAt || BR.fullN !== n) { BR.fullAt = now; BR.fullN = n; } else if (now - BR.fullAt > 15000) startReady(); }   // 새로 올 때마다 15초 다시
     else BR.fullAt = 0;
   }
+  if (BR.phase === 'recruit' && BR.want === BR.host && BR.host !== myPid() && !BR.joinOk && now - (BR.joinT || 0) > 1500 && me) { BR.joinT = now; room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } }); }
+  if (BR.ready && BR.ready.mine && !BR.ready.hostOk && BR.ready.host !== myPid() && now - (BR.ready.accT || 0) > 1000) { BR.ready.accT = now; room?.send({ type: 'broadcast', event: 'bacc', payload: { id: myPid() } }); }
   if (BR.ready) { readyCheck(); if (BR.ready) { if (BR.ready.host === myPid() && now - (BR.ready.sent || 0) > 1000) { BR.ready.sent = now; readySend(); } showReady(); if (BR.ready.host !== myPid() && now > BR.ready.until + 6000) { BR.ready = null; hideReady(); } } }
   renderParty();
 }, 500);
+function lateJoin() {
+  const L = RAID.live; if (!me || RAID.on || !L || Date.now() - L.seen > 4000) return;
+  if (L.n >= BOSS_MAX) return feed(`👹 토벌대가 꽉 찼어요 (최대 ${BOSS_MAX}명)`);
+  if (RACE.on) return feed('🏎️ 레이스 끝나고 참가해요');
+  BR.late = { host: L.host, t: Date.now(), tries: 0 };
+  room?.send({ type: 'broadcast', event: 'blate', payload: { id: myPid(), nick: me.nick, host: L.host } });
+  feed('⚔️ 난입 신청! 곧 보스전으로 이동해요…'); renderParty();
+}
+setInterval(() => {   // 난입 신청이 안 닿으면 다시 (최대 6번)
+  const B = BR.late; if (!B || RAID.on) { if (RAID.on) BR.late = null; return; }
+  if (++B.tries > 6) { BR.late = null; feed('👹 난입하지 못했어요. 다시 눌러 주세요'); renderParty(); return; }
+  room?.send({ type: 'broadcast', event: 'blate', payload: { id: myPid(), nick: me?.nick, host: B.host } });
+}, 1500);
+function onBossLate(o) {   // 방장만: 난입 받아주기
+  const R = RAID;
+  if (!R.on || R.over || R.solo || R.host !== myPid() || o.host !== myPid()) return;
+  if (!R.ids.includes(o.id)) {
+    if (R.ids.length >= BOSS_MAX) return;
+    R.ids = [...R.ids, o.id]; R.nicks = { ...R.nicks, [o.id]: o.nick };
+    feed(`⚔️ <b>${esc(o.nick)}</b>님 난입! (토벌대 ${R.ids.length}명)`);
+  }
+  const g = { host: myPid(), ids: R.ids, nicks: R.nicks, hp: R.max, cur: Math.round(R.hp), late: o.id, at: Date.now(), start: R.start, bx: +R.bx.toFixed(1), bz: +R.bz.toFixed(1) };
+  room?.send({ type: 'broadcast', event: 'bgo', payload: g });
+}
 function setupPartyNet() {
+  room.on('broadcast', { event: 'blate' }, ({ payload: o }) => onBossLate(o));
   room.on('broadcast', { event: 'bready' }, ({ payload: o }) => {
     if (!o.ids.includes(myPid()) || RAID.on) return;
     const first = !BR.ready;
     BR.nicks = { ...BR.nicks, ...o.nicks };
-    BR.ready = { host: o.host, ids: o.ids, acc: [...new Set([...(o.acc || []), ...(BR.ready?.acc || []).filter(id => id === myPid())])], until: Date.now() + o.left };
+    const mine = !!BR.ready?.mine, accT = BR.ready?.accT || 0;
+    BR.ready = { host: o.host, ids: o.ids, acc: [...new Set([...(o.acc || []), ...(mine ? [myPid()] : [])])], until: Date.now() + o.left, mine, accT, hostOk: (o.acc || []).includes(myPid()) };
     showReady(first); renderParty();
   });
   room.on('broadcast', { event: 'bacc' }, ({ payload: o }) => { const R = BR.ready; if (!R || R.host !== myPid()) return; if (!R.acc.includes(o.id)) R.acc.push(o.id); readySend(); readyCheck(); });
@@ -5414,11 +5456,15 @@ function setupRaidNet() {
   room.on('broadcast', { event: 'binv' }, ({ payload: o }) => {
     if (RAID.on) return;
     const was = BR.phase === 'recruit' && BR.host === o.host;
-    Object.assign(BR, { phase: 'recruit', host: o.host, ids: o.ids, nicks: o.nicks, seen: Date.now() });
+    if (BR.want && BR.want !== o.host) BR.want = null;
+    Object.assign(BR, { phase: 'recruit', host: o.host, ids: [...o.ids], nicks: { ...o.nicks }, seen: Date.now() });
+    if (BR.want === o.host && !BR.ids.includes(myPid()) && me) { BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick; }   // 아직 방장이 못 받았으면 다시 보냄(아래 타이머)
+    else if (BR.want === o.host) BR.joinOk = true;
     if (!brMine()) showInvite(!was || !!o.first); else hideInvite();
     if ($('scrBoss').classList.contains('on')) renderBoss();
   });
-  room.on('broadcast', { event: 'bjoin' }, ({ payload: o }) => { if (BR.host !== myPid() || BR.phase !== 'recruit' || BR.ids.length >= BOSS_MAX) return; if (!BR.ids.includes(o.id)) { BR.ids.push(o.id); BR.nicks[o.id] = o.nick; feed(`👹 <b>${esc(o.nick)}</b>님이 토벌대에 합류! (${BR.ids.length}명)`); } brBroadcast(); renderBoss(); });
+  room.on('broadcast', { event: 'bjoin' }, ({ payload: o }) => { if (BR.host !== myPid() || BR.phase !== 'recruit' || (BR.ids.length >= BOSS_MAX && !BR.ids.includes(o.id))) return;
+    if (BR.ready && !BR.ready.ids.includes(o.id)) { BR.ready.ids.push(o.id); BR.nicks[o.id] = o.nick; BR.ready.until = Math.max(BR.ready.until, Date.now() + 10000); readySend(); } if (!BR.ids.includes(o.id)) { BR.ids.push(o.id); BR.nicks[o.id] = o.nick; feed(`👹 <b>${esc(o.nick)}</b>님이 토벌대에 합류! (${BR.ids.length}명)`); } brBroadcast(); renderBoss(); });
   room.on('broadcast', { event: 'bleave' }, ({ payload: o }) => { if (BR.host !== myPid()) return; BR.ids = BR.ids.filter(i => i !== o.id); brBroadcast(); renderBoss(); });
   room.on('broadcast', { event: 'bcancel' }, ({ payload: o }) => { if (BR.host !== o.host) return; BR.phase = 'idle'; hideInvite(); if ($('scrBoss').classList.contains('on')) { show(null); feed('👹 방장이 보스 레이드 모집을 취소했어요'); } });
   room.on('broadcast', { event: 'bgo' }, ({ payload: o }) => onBossGo(o));
@@ -5429,6 +5475,13 @@ function setupRaidNet() {
   room.on('broadcast', { event: 'bend' }, ({ payload: o }) => onBossEnd(o));
 }
 function onBossGo(o) {
+  if (o.late) {
+    if (RAID.on && RAID.host === o.host) { RAID.ids = o.ids; RAID.nicks = { ...RAID.nicks, ...o.nicks }; if (o.late !== myPid()) { const a = others.get(o.late); if (a) bubble(a, '⚔️ 난입!', 1500, true); } return; }
+    if (o.late === myPid() && !RAID.on) { BR.late = null; enterRaid(o); }
+    return;
+  }
+  const gk = o.host + ':' + (o.at || Date.now()); if (RAID.on || BR.lastGo === gk) return; BR.lastGo = gk;
+  BR.want = null; BR.joinOk = false;
   BR.phase = 'idle'; BR.ready = null; hideReady(); hideInvite();
   if (!o.ids.includes(myPid())) { feed(`👹 토벌대 ${o.ids.length}명이 거인 춘식대장과 싸우러 갔어요! 응원해 주세요 📣`); RAID.live = { n: o.ids.length, seen: Date.now() }; if ($('scrBoss').classList.contains('on')) show(null); return; }
   enterRaid(o);
@@ -5451,8 +5504,9 @@ async function enterRaid(o) {
   clearTele();
   if (RAID.loot) { bossScene.remove(RAID.loot); RAID.loot = null; }
   agents.forEach(a => { a.skT = 0; a.skBeam?.removeFromParent(); a.skOrb?.removeFromParent(); a.mesh.rotation.x = 0; });
-  Object.assign(RAID, { resShown: false, lootGot: null, lootId: null, solo: !!o.solo, sk: 0, on: true, over: false, win: false, ids: o.ids, nicks: o.nicks || {}, host: o.host, hp: o.hp, max: o.hp, ph: 1, bx: 0, bz: -12, tx: 0, tz: -12, ry: 0, try: null, act: null, walking: false, lastSt: Date.now(), dmg: {}, lives: BOSS_LIVES, bhp: 100, dead: false, reviveAt: 0, inv: 0, t0: now + 4200, nextAtk: now + 6500, tgt: null, tgtT: 0, start: Date.now() + 4200, landed: false, potion: null, potT: now + 25000, flashT: now + 8000, result: null });
+  Object.assign(RAID, { ult: false, resShown: false, lootGot: null, lootId: null, solo: !!o.solo, sk: 0, on: true, over: false, win: false, ids: o.ids, nicks: o.nicks || {}, host: o.host, hp: o.hp, max: o.hp, ph: 1, bx: 0, bz: -12, tx: 0, tz: -12, ry: 0, try: null, act: null, walking: false, lastSt: Date.now(), dmg: {}, lives: BOSS_LIVES, bhp: 100, dead: false, reviveAt: 0, inv: 0, t0: now + 4200, nextAtk: now + 6500, tgt: null, tgtT: 0, start: Date.now() + 4200, landed: false, potion: null, potT: now + 25000, flashT: now + 8000, result: null });
   BOSSM.position.set(0, 40, -12); BOSSM.rotation.set(0, 0, 0); BOSSM.scale.set(BOSS_SCALE * BOSS_W, BOSS_SCALE * BOSS_H, BOSS_SCALE * BOSS_W); BOSSM.visible = true; BOSSM.userData.eyeM.color.setHex(0xff2020);
+  if (o.late) { Object.assign(RAID, { hp: o.cur ?? o.hp, start: o.start || Date.now(), t0: now - 1, landed: true, nextAtk: now + 4000, bx: o.bx ?? 0, bz: o.bz ?? -12, tx: o.bx ?? 0, tz: o.bz ?? -12 }); BOSSM.position.set(RAID.bx, 0, RAID.bz); }
   me.raid = true; me.outside = true; me.prevStatus = me.status; me.status = '👹 보스 레이드 중'; me.shown = ''; me.path = []; me.kb = null; me.ko = false;
   bossScene.add(me.mesh); me.mesh.position.set((i % 5 - 2) * 1.8, 0, 17 + Math.floor(i / 5) * 1.8); me.mesh.rotation.y = Math.PI;
   others.forEach(placeRaider);
@@ -5460,6 +5514,7 @@ async function enterRaid(o) {
   lastPos = ''; setMode('follow'); RAID.cam = null;
   document.body.classList.add('raiding');
   await fadeTo(0);
+  if (o.late) { bossBig('⚔️ 난입!!', 1400); feed('⚔️ 토벌전에 난입했어요! 붉은 원은 피하고, 파란 충격파는 Space로 점프!'); return; }
   bossBig('⚠️ WARNING ⚠️', 1400); setTimeout(() => bossBig('거인 춘식대장 등장!!', 1500), 1500); setTimeout(() => bossBig('FIGHT!', 1000), 3300);
   if (o.solo) { setTimeout(() => bossBig('💀 1인 도전 · 지옥 난이도', 1800), 5000); feed('💀 1인 도전! 춘식대장이 2배로 세고 빨라요. 얼마나 버티나 도전해 보세요 (부활 4번)'); return; }
   feed('👹 춘식대장 토벌전 시작! 붉은 원은 피하고, 파란 충격파는 Space로 점프! 등 뒤를 때리면 크리티컬 💥');
@@ -5521,15 +5576,17 @@ function bossAI(dt, now) {
 function bossPick(d, tp, list, sp) {
   const R = RAID, f = 1 / sp, r = Math.random(); let o;
   const fx = v => +(+v).toFixed(1);
-  if (R.ph >= 3 && r < 0.22) o = { k: 'wave', x: fx(R.bx), z: fx(R.bz), r: 27, ms: 1000 * f, d: 30 };
+  if (!R.ult && !R.solo && R.hp > 0 && R.hp <= 3000) { R.ult = true; o = { k: 'ult', x: fx(R.bx), z: fx(R.bz), r: 70, ms: 4200, d: 999 }; }   // 💀 피 3000 아래: 한 번, 전원 기절
+  else if (R.ph >= 3 && r < 0.22) o = { k: 'wave', x: fx(R.bx), z: fx(R.bz), r: 27, ms: 1000 * f, d: 30 };
   else if (R.ph >= 2 && r < 0.45) o = { k: 'rocks', pts: list.map(l => [fx(l.p.x + rnd(-1.2, 1.2)), fx(l.p.z + rnd(-1.2, 1.2))]).concat(Array.from({ length: 4 + R.ph * 2 }, () => { const a = Math.random() * 6.28, rr = 3 + Math.random() * 18; return [fx(Math.cos(a) * rr), fx(Math.sin(a) * rr)]; })), r: 3.0, ms: 1500 * f, d: 28 };
   else if (d > 11) o = { k: 'leap', x: fx(tp.x), z: fx(tp.z), r: 8, ms: 1700 * f, d: 42 };
   else if (r < 0.3) o = { k: 'whirl', x: fx(R.bx), z: fx(R.bz), r: 10.5, ms: 1500 * f, d: 40 };
   else if (r < 0.62) o = { k: 'stomp', x: fx(R.bx), z: fx(R.bz), r: 8, ms: 1350 * f, d: 34 };
   else if (r < 0.82) o = { k: 'sweep', x: fx(R.bx), z: fx(R.bz), ry: +R.ry.toFixed(2), r: 10, ms: 1150 * f, d: 38 };
   else o = { k: 'slam', x: fx(R.bx + Math.sin(R.ry) * 6), z: fx(R.bz + Math.cos(R.ry) * 6), r: 4.8, ms: 1000 * f, d: 48 };
-  if (R.solo) { o.d = Math.round(o.d * 2.2); o.ms = Math.round(o.ms * 0.8); }   // 혼자: 2.2배 아프고 더 빠름
-  else o.d = Math.round(o.d * 0.55);   // 같이 할 땐 약 5방에 쓰러지게 (한 방 16~26)
+  if (o.k === 'ult') {}
+  else if (R.solo) { o.d = Math.round(o.d * 2.2); o.ms = Math.round(o.ms * 0.8); }   // 혼자: 2.2배 아프고 더 빠름
+  else o.d = Math.round(o.d * 0.65);   // 같이 할 땐 4~6방에 쓰러지게 (한 방 19~31)
   R.nextAtk = performance.now() + o.ms + (1000 + Math.random() * 1000) * f * (R.solo ? 0.55 : 1);
   if (!R.solo) room?.send({ type: 'broadcast', event: 'batk', payload: o });
   onBossAtk(o);
@@ -5542,7 +5599,7 @@ function bossFinish(win) {
 
 /* ---------- 받은 메시지 ---------- */
 function onBossState(o) {
-  if (!RAID.on) { RAID.live = { n: o.n, seen: Date.now() }; return; }
+  if (!RAID.on) { RAID.live = { n: o.n, seen: Date.now(), host: o.h }; return; }
   RAID.lastSt = Date.now();
   if (o.h && o.h !== RAID.host) { if (RAID.host === myPid() && o.h > myPid()) return; RAID.host = o.h; }
   if (RAID.host === myPid()) return;
@@ -5554,6 +5611,11 @@ function onBossAtk(o) {
   const now = performance.now(), at = now + o.ms;
   RAID.act = { k: o.k, t0: now, at, o, sx: RAID.bx, sz: RAID.bz };
   if (o.k === 'rocks') { o.pts.forEach(([x, z], i) => { addTele('circle', x, z, o.r, now, at + i * 70, o.d); spawnRock(x, z, at + i * 70); }); bossSay('🪨 ' + taunt()); }
+  else if (o.k === 'ult') {
+    addTele('circle', o.x, o.z, o.r, now, at, o.d); bossSay('💀 연봉 동결 대폭발!! 다 같이 야근이다!!');
+    bossBig('💀 연봉 동결 대폭발 💀', 1400); [3, 2, 1].forEach((n, i) => setTimeout(() => RAID.on && bossBig(`${n}`, 800), 1300 + i * 1000));
+    flashScreen('rgba(120,0,0,.45)'); shake(0.4, 4);
+  }
   else if (o.k === 'wave') { addTele('wave', o.x, o.z, o.r, now, at, o.d); bossSay('🌊 야근 충격파!! (점프!)'); }
   else if (o.k === 'sweep') { addTele('cone', o.x, o.z, o.r, now, at, o.d, o.ry); bossSay('💢 ' + taunt()); }
   else { addTele('circle', o.x, o.z, o.r, now, at, o.d); bossSay(({ leap: '💢 ', stomp: '😡 ', slam: '🔨 ', whirl: '🌀 철퇴 회오리! ' }[o.k] || '') + taunt()); }
@@ -5654,7 +5716,7 @@ function raidAttack(kind) {
     const dmg = Math.round(ATK[kind].dmg * (crit ? 1.6 : 1) * (0.9 + Math.random() * 0.2));
     if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d: dmg, c: crit ? 1 : 0 } });
     onBossDmg({ id: myPid(), d: dmg, c: crit ? 1 : 0 }, true);
-    const was = RAID.sk || 0; RAID.sk = Math.min(100, was + (kind === 'spin' ? 16 : 9) * (crit ? 1.5 : 1)); if (was < 100 && RAID.sk >= 100) { bubble(me, '⚡ 필살 빔 준비 완료! [H]', 1600, true); chime?.(); }
+    const was = RAID.sk || 0; RAID.sk = Math.min(100, was + (kind === 'spin' ? 9 : kind === 'kick' ? 6 : 4) * (crit ? 1.5 : 1)); if (was < 100 && RAID.sk >= 100) { bubble(me, '⚡ 필살 빔 준비 완료! [H]', 1600, true); chime?.(); }
     if (crit) bubble(me, '💥 크리티컬!', 700, true);
   }, ATK[kind].hitAt);
 }
@@ -5802,7 +5864,7 @@ function skillTick(now) {
   for (const a of agents) {
     if (!a.skT) continue;
     const e = (now - a.skT) / SK_T, u = a.mesh.userData, R = RAID;
-    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(110 * (a.skHits === 5 ? 1.8 : 1)); if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
+    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(85 * (a.skHits === 5 ? 1.8 : 1)); if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
       a.skT = 0; a.skBeam?.removeFromParent(); a.skOrb?.removeFromParent(); a.skBeam = a.skOrb = null; a.mesh.position.y = 0; continue; }
     const p = a.mesh.position, bossY = 5.5;
     a.mesh.rotation.y = Math.atan2(R.bx - p.x, R.bz - p.z);   // 자동으로 보스 쪽을 봄
@@ -5833,7 +5895,7 @@ function skillTick(now) {
         bossSlashFx({ k: a.skHits === 5 ? 'slam' : 'hit', x: R.bx + rnd(-1.5, 1.5), z: R.bz + rnd(-1.5, 1.5), r: 6 });
         if (a.isMe) {
           shake(0.35, 0.2); flashScreen('rgba(200,160,255,.35)');
-          const d = Math.round(110 * (0.9 + Math.random() * 0.2) * (a.skHits === 5 ? 1.8 : 1));
+          const d = Math.round(85 * (0.9 + Math.random() * 0.2) * (a.skHits === 5 ? 1.8 : 1));
           if (!R.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { id: myPid(), d, c: 1 } });
           onBossDmg({ id: myPid(), d, c: 1 }, true);
         }
@@ -5864,10 +5926,11 @@ function bossAnim(dt, t, now) {
   if (A) {
     const k = Math.min(1, (now - A.t0) / (A.at - A.t0)), after = now > A.at;
     if (!after) u.club.rotation.y = u.clubR0.y + now / 40;   // 기 모으며 철퇴 고속 회전
-    if (!A.fxDone && after) { A.fxDone = true; if (A.k !== 'rocks' && A.k !== 'wave') bossSlashFx({ ...A.o, k: A.k }); }
+    if (!A.fxDone && after) { A.fxDone = true; if (A.k !== 'rocks' && A.k !== 'wave') bossSlashFx({ ...A.o, k: A.k === 'ult' ? 'slam' : A.k }); if (A.k === 'ult') { flashScreen('rgba(255,255,255,.95)'); shake(1.2, 1.6); for (let q = 0; q < 8; q++) setTimeout(() => RAID.on && impactFx(RAID.bx + rnd(-14, 14), RAID.bz + rnd(-14, 14), 10), q * 120); } }
     if (A.k === 'stomp') { u.legs[1].rotation.x = after ? 0 : -1.4 * easeOut(k); y = after ? 0 : 0.9 * k; u.arms[0].rotation.z = -0.9; u.arms[1].rotation.z = 0.9; }
     else if (A.k === 'slam') { const up = after ? 0.7 : -3.0 * easeOut(k); u.arms[0].rotation.x = up; u.arms[1].rotation.x = up; u.body.rotation.x = after ? 0.4 : -0.2; }
     else if (A.k === 'sweep') { u.arms[1].rotation.x = -1.4; u.arms[1].rotation.z = after ? -1.2 : 1.4 * easeOut(k); u.body.rotation.x = 0.1; spinY = after ? -Math.min(1, (now - A.at) / 260) * 1.6 : 0.5 * easeOut(k); }
+    else if (A.k === 'ult') { const up = after ? 0.6 : -3.0; u.arms[0].rotation.x = u.arms[1].rotation.x = up; u.arms[0].rotation.z = -0.5; u.arms[1].rotation.z = 0.5; y = after ? 0 : easeOut(k) * 5 + Math.sin(now / 40) * 0.2; u.head.rotation.x = after ? 0.3 : -0.5; }
     else if (A.k === 'whirl') { u.arms[1].rotation.z = 1.5; u.arms[0].rotation.z = -1.5; u.arms[1].rotation.x = -0.2; spinY = after ? Math.PI * 4 * Math.min(1, (now - A.t0) / (A.at - A.t0 + 650)) + (now - A.at) / 60 : Math.PI * 4 * Math.pow(k, 2.2) * ((A.at - A.t0) / (A.at - A.t0 + 650)); y = after ? 0 : Math.sin(k * Math.PI * 6) * 0.15; }
     else if (A.k === 'leap') {
       R.ry = Math.atan2(A.o.x - A.sx, A.o.z - A.sz) || R.ry;
@@ -5890,7 +5953,7 @@ function teleTick(dt, now) {
     const T = RAID.tele[i];
     if (T.kind !== 'wave') {
       if (!T.done) { const k = Math.min(1, (now - T.t0) / (T.at - T.t0)); T.fill.scale.setScalar(Math.max(0.01, T.r * k)); T.ring.material.opacity = 0.55 + Math.sin(now / 55) * 0.35; }
-      if (!T.done && now >= T.at) { T.done = true; impactFx(T.x, T.z, T.r * (T.kind === 'cone' ? 0.6 : 1)); if (me.raid && inTele(T, me.mesh.position)) raidHurt(T.dmg, RAID.bx, RAID.bz, '💥', T.r > 7 ? 4 : 3); }
+      if (!T.done && now >= T.at) { T.done = true; impactFx(T.x, T.z, Math.min(18, T.r * (T.kind === 'cone' ? 0.6 : 1))); if (T.dmg >= 999 && me.raid && !RAID.dead) RAID.inv = 0; if (me.raid && inTele(T, me.mesh.position)) raidHurt(T.dmg, RAID.bx, RAID.bz, '💥', T.r > 7 ? 4 : 3); }
       if (T.done) { const e = (now - T.at) / 350; T.fill.material.opacity = 0.5 * (1 - e); T.ring.material.opacity = Math.max(0, 1 - e); if (e >= 1) { killTele(T); RAID.tele.splice(i, 1); } }
     } else {
       if (now < T.at) { T.ring.material.opacity = 0.45 + Math.sin(now / 45) * 0.35; continue; }
@@ -6018,14 +6081,49 @@ function acornSave() {
   acornT = setTimeout(() => { if (SB_ON && myId) sb.from('members').update({ acorns: ACORN.n, outfits: ACORN.owned.join(','), outfit: ACORN.wear }).eq('id', myId).then(({ error }) => { if (error) console.warn('acorn', error.message); }); }, 1200);
 }
 function acornAdd(n) { ACORN.n += n; acornSave(); if ($('scrShop').classList.contains('on')) renderShop(); }
-function openShop() { renderShop(); show('scrShop'); }
+const SP = { id: '' };   // 상점 미리보기 (내 캐릭터 + 코디 + 이펙트, 빙글빙글)
+function shopPreview(id) {
+  SP.id = id; const it = OUTFITS.find(o => o[0] === id);
+  $('shopPrevName').textContent = it ? `${it[1]} ${it[2]} · 미리보기` : '👀 코디를 누르면 여기서 미리 입어봐요';
+  if (SP.a) wearOutfit(SP.a, id);
+  $('shopGrid').querySelectorAll('.it').forEach(d => d.classList.toggle('pv', d.dataset.id === id));
+}
+function shopPrevTick(dt) {
+  if (LITE || !me || !$('scrShop').classList.contains('on')) { if (SP.a) SP.a.mesh.visible = false; return; }
+  const cv = $('shopPrev');
+  if (SP.r === undefined) {
+    try { SP.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { SP.r = false; }
+    if (SP.r) {
+      SP.r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); SP.r.outputColorSpace = THREE.SRGBColorSpace;
+      SP.scene = new THREE.Scene(); SP.scene.add(new THREE.HemisphereLight(0xffffff, 0x8877aa, 1.7));
+      const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(2, 4, 3); SP.scene.add(dl);
+      const fl = new THREE.Mesh(new THREE.CircleGeometry(1.4, 40), new THREE.MeshStandardMaterial({ color: 0x4c3d7a })); fl.rotation.x = -Math.PI / 2; SP.scene.add(fl);
+      SP.cam = new THREE.PerspectiveCamera(30, 2, 0.1, 50);
+    }
+  }
+  if (!SP.r) return;
+  const key = JSON.stringify(myLook());
+  if (SP.key !== key) {   // 내 모습이 바뀌면 다시 만들기
+    if (SP.a) SP.a.mesh.removeFromParent();
+    SP.a = { mesh: makeCharacter(myLook()), shopPv: true }; SP.scene.add(SP.a.mesh); SP.key = key;
+    wearOutfit(SP.a, SP.id);
+  }
+  SP.a.mesh.visible = true;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+  if (SP.w !== w || SP.h !== h) { SP.w = w; SP.h = h; SP.r.setSize(w, h, false); SP.cam.aspect = w / h; SP.cam.updateProjectionMatrix(); }
+  const big = ['wings', 'phoenix', 'galaxy', 'dragon', 'cape', 'king'].includes(SP.id);
+  SP.cam.position.set(0, 1.45, big ? 5.0 : 4.1); SP.cam.lookAt(0, 1.05, 0);
+  SP.a.mesh.rotation.y += dt * 0.9; SP.r.render(SP.scene, SP.cam);
+}
+function openShop() { SP.id = ACORN.wear || ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
 function renderShop() {
   $('shopN').textContent = ACORN.n;
   $('shopGrid').innerHTML = OUTFITS.map(([id, ic, nm, price]) => {
     const own = ACORN.owned.includes(id), wear = ACORN.wear === id;
     const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : price < 0 ? '<button disabled>👹 보스 전리품</button>' : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
-    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''}"><div class="ic">${ic}</div><b>${nm}</b><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? '보스 토벌 전리품' : `도토리 ${price}개`}</small>${btn}</div>`;
+    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? '보스 토벌 전리품' : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
+  $('shopGrid').querySelectorAll('.it').forEach(d => d.onclick = ev => { if (ev.target.tagName === 'BUTTON') return; shopPreview(d.dataset.id); });
   $('shopGrid').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
     const it = OUTFITS.find(o => o[0] === b.dataset.b); if (!it || ACORN.n < it[3]) return;
     ACORN.n -= it[3]; ACORN.owned.push(it[0]); ACORN.wear = it[0]; acornSave(); wearOutfit(me, it[0]); room?.track(myState());
@@ -6095,7 +6193,7 @@ const FX_SPEC = {   // 초당 개수, 모양, 색, 크기, 움직임
 function outfitFxTick(dt) {
   if (LITE) return;
   const t = performance.now() / 1000;
-  for (const a of agents) {
+  for (const a of (SP.a?.mesh.visible ? [...agents, SP.a] : agents)) {
     if (!a.outfitG || !a.mesh.visible || !a.mesh.parent) continue;
     a.outfitG.forEach(o => { if (o.userData.spin) o.rotation.y += o.userData.spin * dt; if (o.userData.pulse) o.scale.setScalar(1 + Math.sin(t * (o.userData.pulse === 2 ? 9 : 4)) * 0.08); if (o.userData.bob) o.position.y = (o.userData.bob === 1 ? 0.35 : 1.05) + Math.sin(t * 3 + o.userData.bob * 2) * 0.12; if (o.userData.wing && o.isGroup) o.rotation.z = -o.userData.wing * Math.sin(t * 7) * 0.35; });
     const S = FX_SPEC[a.outfit]; if (!S) continue;
@@ -6253,8 +6351,9 @@ function tick() {
     followYawVel += (kk * d - cc * followYawVel) * Math.min(dt, 0.05);
     followYawVel = THREE.MathUtils.clamp(followYawVel, -1.6, 1.6);
     followYaw += followYawVel * Math.min(dt, 0.05);
-    const full = 6.2 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
-    camWant.set(followLook.x + sx * full, followLook.y + 2.9 * followZoom * followPitch, followLook.z + sz * full);
+    backK += ((backKey && moving ? 1 : 0) - backK) * (1 - Math.exp(-dt * 2.5));     // 뒤로 걸으면 살짝 물러나고 높아짐 (가는 쪽이 보이게)
+    const full = 6.2 * followZoom * (1 + 0.45 * backK), sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
+    camWant.set(followLook.x + sx * full, followLook.y + (2.9 * followZoom * followPitch) + 2.2 * backK, followLook.z + sz * full);
     if (!me.outside) {   // 사무실 테두리 밖으로만 못 나가게 (당기거나 내리꽂지 않음)
       camWant.x = THREE.MathUtils.clamp(camWant.x, -W / 2 - 3.5, (p.x > 17 && Math.abs(p.z) < 3.5 ? 26 : W / 2 + 3.5));
       camWant.z = THREE.MathUtils.clamp(camWant.z, -D / 2 - 3.5, D / 2 + 4.5);
