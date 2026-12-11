@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>AX사업부 사무실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -475,6 +475,33 @@ body.inSmoke #smkPick { display: flex !important; }
 body.chatting.in-office #chatMode { display: block; }
 #btnMusic { font-family: Jua, sans-serif; font-size: 12px; border: 0; background: #fff1e0; color: var(--brown); border-radius: 12px; padding: 4px 10px; margin-left: 4px; cursor: pointer; } #btnMusic.off { opacity: .55; }
 #modes .mlabel { align-self: center; font-family: Jua, sans-serif; font-size: 12.5px; color: var(--brown); padding: 0 6px 0 4px; border-right: 2px solid var(--line); margin-right: 2px; white-space: nowrap; }
+
+/* ---------- 📱 모바일 (터치) ---------- */
+body.touch canvas { touch-action: none; }
+body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#joy, #tBtns { display: none; }
+body.touch.in-office #joy, body.touch.in-office #tBtns { display: block; }
+body.touch.chatting #joy, body.touch.chatting #tBtns { display: none !important; }
+#joy { position: fixed; left: 18px; bottom: 96px; width: 128px; height: 128px; border-radius: 50%; z-index: 12; background: radial-gradient(circle, rgba(255,248,236,.55), rgba(163,132,90,.35)); border: 3px solid rgba(255,255,255,.8); touch-action: none; }
+#joy i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: #fff8ec; border: 3px solid var(--orange, #f97316); box-shadow: 0 3px 0 rgba(0,0,0,.2); pointer-events: none; }
+#tBtns { position: fixed; right: 12px; bottom: 96px; z-index: 12; width: 196px; }
+#tBtns .g { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 8px; }
+#tBtns button { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; background: rgba(120,72,30,.78); color: #fff; font: 11px Jua, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; touch-action: none; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+#tBtns button span { font-size: 22px; } #tBtns button.big { width: 70px; height: 70px; background: rgba(220,38,38,.85); } #tBtns button.on { background: rgba(234,88,12,.95); } #tBtns button:active { transform: scale(.92); }
+body.touch #fightBtns, body.touch #help, body.touch #bhHelp, body.touch #sitBtn { display: none !important; }
+body.touch #actDock { left: 6px; right: 6px; transform: none; bottom: 8px; overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; padding: 4px 6px; border-radius: 18px; scrollbar-width: none; }
+body.touch #actDock button { flex: 0 0 auto; padding: 3px 6px; font-size: 11px; }
+body.touch #modes { top: 62px; bottom: auto !important; right: 8px; left: auto; transform: scale(.85); transform-origin: top right; }
+body.touch #chatPanel { bottom: 240px; width: min(330px, calc(100vw - 230px)); }
+body.touch #chatPanel.min { width: auto; }
+body.touch.raiding #bhMe { top: auto; bottom: 236px; right: auto; left: 8px; transform: scale(.8); transform-origin: bottom left; }
+body.touch.raiding #chatPanel { display: none !important; }
+body.touch.raiding #wpBar { bottom: 330px; left: auto; right: 10px; transform: scale(.85); transform-origin: bottom right; }
+body.touch.raiding #bhTop { top: 128px; width: 92vw; } body.touch.raiding #bhTop .bn b { font-size: 18px; }
+body.touch.raiding #bhParty { display: none; }
+body.touch #bhQuit { top: 8px; bottom: auto; }
+body.touch.racing #actDock, body.touch.racing #chatPanel { display: none !important; }
+@media (max-width: 760px) { body.touch .tag .more { display: none; } }
 </style>
 </head>
 <body>
@@ -538,6 +565,7 @@ body.chatting.in-office #chatMode { display: block; }
 </div>
 <div id="liveRace"></div>
 <div id="bossInvite"><div class="bi-ic">👹</div><div class="bi-tx"><b>거인 춘식대장 출현!</b><small id="biTxt"></small></div><button class="btn" id="biJoin">⚔️ 참가</button><button class="pill" id="biNo">✕</button></div><div id="smkPick" class="hud"><button data-s="cig">🚬 담배</button><button data-s="bubble">🫧 비눗방울</button></div><div id="chatMode">💬 채팅 중 · Esc 누르면 다시 이동</div>
+<div id="joy"><i></i></div><div id="tBtns"><div class="g"></div></div>
 <div id="actDock" class="hud">
   <button data-act="walk"><span>🌲</span>산책(외출)</button>
   <button data-act="plaza"><span>🛋️</span>모임 광장</button>
@@ -6621,6 +6649,7 @@ function raidHudTick(left) {
     $('bhTime').textContent = hunt ? '' : `⏱️ ${Math.floor(hl / 60)}:${String(Math.floor(hl % 60)).padStart(2, '0')}`;
   } else {
   nm.textContent = '👹 춘식대장';
+  $('bhBar').style.width = Math.max(0, R.hp / Math.max(1, R.max) * 100) + '%';
   $('bhNum').textContent = `${Math.ceil(R.hp).toLocaleString()} / ${R.max.toLocaleString()}`;
   $('bhPhase').textContent = ['거인 · 1단계', '😡 분노 · 2단계', '🔥 광폭화 · 3단계'][R.ph - 1];
   $('bhTime').textContent = `⏱️ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
@@ -6806,6 +6835,61 @@ function buildResort() {
   G.traverse(o => { if (o.isMesh) o.castShadow = true; });
 }
 buildResort();
+/* ---------- 📱 모바일: 가상 조이스틱 + 터치 버튼 (키보드를 흉내 냄) ---------- */
+const TOUCH = /[?&]touch=1/.test(location.search) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) || (navigator.maxTouchPoints > 0 && innerWidth < 900);
+if (TOUCH) {
+  document.body.classList.add('touch');
+  $('chatPanel')?.classList.add('min');
+  const kev = (type, key, code) => dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true }));
+  const KC = { f: ['f', 'KeyF'], g: ['g', 'KeyG'], e: ['e', 'KeyE'], h: ['h', 'KeyH'], r: ['r', 'KeyR'], t: ['t', 'KeyT'], q: ['q', 'KeyQ'], ' ': [' ', 'Space'], shift: ['Shift', 'ShiftLeft'], escape: ['Escape', 'Escape'], 1: ['1', 'Digit1'], 2: ['2', 'Digit2'], 3: ['3', 'Digit3'] };
+  const press = k => kev('keydown', ...KC[k]), release = k => kev('keyup', ...KC[k]);
+  // 조이스틱
+  const J = $('joy'), knob = J.querySelector('i'), dirs = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+  let jid = null;
+  const setJoy = (dx, dy) => {
+    const r = 46, l = Math.hypot(dx, dy), k = l > r ? r / l : 1; dx *= k; dy *= k;
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    const nx = dx / r, ny = dy / r, on = Math.hypot(nx, ny) > 0.28;
+    keys['arrowup'] = on && ny < -0.38; keys['arrowdown'] = on && ny > 0.38; keys['arrowleft'] = on && nx < -0.38; keys['arrowright'] = on && nx > 0.38;
+    if (!RACE.on) keys['shift'] = runOn || (on && Math.hypot(nx, ny) > 0.97);
+  };
+  J.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jid = e.pointerId; try { J.setPointerCapture(jid); } catch (er) {} const b = J.getBoundingClientRect(); J.cx = b.left + b.width / 2; J.cy = b.top + b.height / 2; setJoy(e.clientX - J.cx, e.clientY - J.cy); if (me?.path) me.path = []; });
+  J.addEventListener('pointermove', e => { if (e.pointerId !== jid) return; e.preventDefault(); setJoy(e.clientX - J.cx, e.clientY - J.cy); });
+  const jEnd = e => { if (e.pointerId !== jid) return; jid = null; setJoy(0, 0); dirs.forEach(d => keys[d] = false); };
+  J.addEventListener('pointerup', jEnd); J.addEventListener('pointercancel', jEnd);
+  // 버튼: 상황(사무실·보스전·레이스)에 따라 바뀜
+  let runOn = false, tMode = '';
+  const SETS = {
+    office: [['jump', '⤴️', '점프'], ['e', '✋', '앉기·E'], ['run', '🏃', '달리기'], ['g', '🦶', '발차기'], ['spin', '🌀', '돌려차기'], ['f', '👊', '펀치', 'big']],
+    raid: [['jump', '⤴️', '점프'], ['wp', '🔁', '무기'], ['h', '⚡', '필살'], ['g', '🦶', '발차기'], ['spin', '🌀', '돌려차기'], ['f', '👊', '공격·F', 'big']],
+    race: [['r', '↩️', '복귀'], ['shift', '🚀', '니트로'], [' ', '🌀', '드리프트', 'big']],
+  };
+  const hold = { ' ': 1, shift: 1 };
+  const renderT = m => {
+    const g = $('tBtns').querySelector('.g');
+    g.innerHTML = SETS[m].map(([k, ic, n, c]) => `<button data-k="${k}" class="${c || ''} ${k === 'run' && runOn ? 'on' : ''}"><span>${ic}</span>${n}</button>`).join('');
+    g.querySelectorAll('button').forEach(b => {
+      const k = b.dataset.k;
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (er) {}
+        if (k === 'run') { runOn = !runOn; keys['shift'] = runOn; b.classList.toggle('on', runOn); return; }
+        if (k === 'jump') { press(' '); setTimeout(() => release(' '), 80); return; }
+        if (k === 'spin') { press('f'); press('g'); setTimeout(() => { release('f'); release('g'); }, 60); return; }
+        if (k === 'wp') { const order = ['fist', ...['bow', 'cannon'].filter(w => WEAP.own.includes(w))], i = order.indexOf(WEAP.cur); setWeapon(order[(i + 1) % order.length]); return; }
+        press(k); if (!hold[k]) setTimeout(() => release(k), 60);
+      });
+      const up = e => { if (hold[k]) release(k); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    });
+  };
+  setInterval(() => {
+    const m = RACE.on ? 'race' : me?.raid ? 'raid' : 'office';
+    document.body.classList.toggle('racing', !!RACE.on);
+    if (m !== tMode) { tMode = m; renderT(m); }
+  }, 300);
+}
+
 { const h = $('help'); if (h) { if (store.get('helpOpen') !== true) h.classList.add('fold'); h.onclick = () => { h.classList.toggle('fold'); store.set('helpOpen', !h.classList.contains('fold')); }; } }   // 조작법: 평소엔 접힘, 누르면 펼침
 
 function resortTick(dt, t) {
