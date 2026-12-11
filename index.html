@@ -304,12 +304,12 @@ body.doomEnd::after { content: ''; position: fixed; inset: 0; pointer-events: no
   <button data-mode="board">전광판</button>
 </div>
 <button id="sitBtn" class="pill" style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;display:none;font-size:14px;font-weight:700;padding:10px 20px">🪑 앉기 (E)</button>
-<div id="help" class="hud">WASD·방향키 이동 · 바닥 클릭 이동 · E 앉기 · F 펀치 · G 발차기<br>드래그 회전 · 휠 확대</div>
+<div id="help" class="hud">WASD·방향키 이동 · 바닥 클릭 이동 · E 앉기 · F 펀치 · G 발차기 · F+G 돌려차기<br>드래그 회전 · 휠 확대</div>
 <div id="dayBar" class="hud">
   <div id="condBox" title="오늘 컨디션: 티타임으로 올라가고, 맞으면 내려가요">💪 컨디션 <b id="condNum">80</b><i class="hp big"><i></i></i></div>
   <div id="offClock">🏃 퇴근까지 <b>--:--:--</b></div>
 </div>
-<div id="fightBtns" class="hud"><button class="pill" data-k="punch">👊 펀치 (F)</button><button class="pill" data-k="kick">🦶 발차기 (G)</button></div>
+<div id="fightBtns" class="hud"><button class="pill" data-k="punch">👊 펀치 (F)</button><button class="pill" data-k="kick">🦶 발차기 (G)</button><button class="pill" data-k="spin">🌀 돌려차기 (F+G)</button></div>
 <div id="flash"></div>
 <div id="doomCount"><small>☄️ 충돌까지</small><b></b></div>
 <div id="liteTip" class="hud"><b>지금은 2D 간단 모드예요</b><span>크롬 주소창에 <code>chrome://restart</code> 입력 → 엔터 (탭은 그대로 돌아와요) → 다시 열면 3D</span><button class="pill" id="liteCopy">주소 복사</button><button class="pill" id="liteClose">✕</button></div>
@@ -1055,7 +1055,7 @@ function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math
 
 /* ---------- 키보드 ---------- */
 const keys = {};
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; keys[e.key.toLowerCase()] = true; const k = e.key.toLowerCase(); if (e.repeat) return; if (k === 'e') toggleSit(); if (k === 'f') attack('punch'); if (k === 'g') attack('kick'); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; keys[e.key.toLowerCase()] = true; const k = e.key.toLowerCase(); if (e.repeat) return; if (k === 'e') toggleSit(); if (k === 'f' || k === 'g') fgPress(k); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 function keyMove(a, dt) {
   let f = 0, r = 0;
@@ -1848,17 +1848,42 @@ function condTick(dt) {
 /* =========================================================
    장난 격투 — F 펀치, G 발차기 (가까운 팀원에게)
    ========================================================= */
-const ATK = { punch: { dmg: 8, cd: 550, fx: '👊 퍽!', dur: 460, hitAt: 150 }, kick: { dmg: 15, cd: 1100, fx: '🦶 빡!', dur: 620, hitAt: 250 } };
-let atkReady = 0;
+const ATK = { punch: { dmg: 8, cd: 550, fx: '👊 퍽!', dur: 460, hitAt: 150 }, kick: { dmg: 15, cd: 1100, fx: '🦶 빡!', dur: 620, hitAt: 250 }, spin: { dmg: 22, cd: 1500, fx: '🌀 퍼버벙!!', dur: 720, hitAt: 330 } };
+let spinReady = 0, atkReady = 0;
 function nearestOther(r = 2.3) {
   if (!me) return null; let best = null, bd = r;
   for (const [id, a] of others) { if (!a.mesh.visible) continue; const d = a.mesh.position.distanceTo(me.mesh.position); if (d < bd) { bd = d; best = [id, a]; } }
   return best;
 }
+// F와 G를 거의 같이(0.22초 안에) 누르면 돌려차기
+const fgT = { f: 0, g: 0 };
+function fgPress(k) {
+  const now = performance.now(), other = k === 'f' ? 'g' : 'f';
+  fgT[k] = now;
+  if (now - fgT[other] < 220 || keys[other]) { fgT.f = fgT.g = 0; attack('spin'); }
+  else attack(k === 'f' ? 'punch' : 'kick');
+}
 function attack(kind) {
   if (!me || leaving || me.ko || me.sitting || !document.body.classList.contains('in-office')) return;
-  const now = performance.now(); if (now < atkReady) return; atkReady = now + ATK[kind].cd;
-  me.atk = { kind, t0: now };
+  const now = performance.now();
+  if (kind === 'spin') { if (now < spinReady) return; spinReady = now + ATK.spin.cd; atkReady = now + 500; }
+  else { if (now < atkReady) return; atkReady = now + ATK[kind].cd; }
+  me.atk = { kind, t0: now, ry: me.mesh.rotation.y };
+  if (kind === 'spin') {   // 돌려차기: 360도 회전하며 주변 모두 맞음
+    room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: null, kind } });
+    bubble(me, '🌀 돌려차기!!', 900, true); swooshFx(me);
+    setTimeout(() => {
+      if (!me) return; let n = 0;
+      others.forEach((a, id) => {
+        if (!a.mesh.visible || a.mesh.position.distanceTo(me.mesh.position) > 2.9) return;
+        hurtFx(a, kind, me); setHP(a, a.hp - ATK.spin.dmg); n++;
+        room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: id, kind } });
+      });
+      shake(n ? 0.22 : 0.06, 0.25);
+      if (!n && doomK > 0.2 && !LITE) stressBlast('kick');
+    }, ATK.spin.hitAt);
+    return;
+  }
   const tg = nearestOther();
   if (tg) { const q = tg[1].mesh.position, p = me.mesh.position; me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); lastPos = ''; }
   room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: null, kind } });   // 상대 화면에서도 같은 동작
@@ -1881,12 +1906,12 @@ function hurtFx(a, kind, by) {
 }
 function onHit({ from, to, kind }) {
   const atk = others.get(from);
-  if (!to) { if (atk) atk.atk = { kind, t0: performance.now() }; return; }
+  if (!to) { if (atk) { atk.atk = { kind, t0: performance.now(), ry: atk.mesh.rotation.y }; if (kind === 'spin') swooshFx(atk); } return; }
   if (to === myId) {
     if (!me || me.ko || leaving) return;
     hurtFx(me, kind, atk);
     if (atk && !me.sitting) {   // 뒤로 밀려남 (0.2초 동안 스르륵)
-      const p = me.mesh.position, q = atk.mesh.position, d = Math.hypot(p.x - q.x, p.z - q.z) || 1, f = kind === 'kick' ? 1.1 : 0.6;
+      const p = me.mesh.position, q = atk.mesh.position, d = Math.hypot(p.x - q.x, p.z - q.z) || 1, f = kind === 'spin' ? 1.7 : kind === 'kick' ? 1.1 : 0.6;
       me.kb = { x: (p.x - q.x) / d * f, z: (p.z - q.z) / d * f, t: 0 };
       me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);   // 때린 쪽을 돌아봄
     }
@@ -1928,6 +1953,19 @@ function fightPose(a) {
       u.body.rotation.y = (0.35 * wind) * (1 - hit) - 0.45 * hit * (1 - back);      // 허리 비틀기
       const lunge = 0.22 * hit * (1 - back); u.body.position.z = lunge; u.head.position.z = lunge;
       u.legs[0].rotation.x = -0.35 * hit * (1 - back); u.legs[1].rotation.x = 0.3 * hit * (1 - back);
+    } else if (a.atk.kind === 'spin') {
+      // 돌려차기: 웅크림 → 살짝 뛰며 한 바퀴(다리 쭉) → 착지
+      const crouch = easeOut(phase(e, 0, 0.15)), turn = phase(e, 0.12, 0.72), land = easeIn(phase(e, 0.72, 1));
+      const sp = turn < 1 ? 1 - Math.pow(1 - turn, 2.2) : 1;                         // 처음 빠르게 돌고 끝에 감속
+      a.mesh.rotation.y = (a.atk.ry ?? a.mesh.rotation.y) + sp * Math.PI * 2;
+      const air = turn > 0 && turn < 1 ? Math.sin(turn * Math.PI) : 0;
+      a.mesh.position.y += air * 0.45 - crouch * (1 - turn) * 0.08;
+      const ext = Math.sin(Math.min(turn, 1) * Math.PI);                           // 다리가 가장 멀리 뻗는 순간 = 타격
+      u.legs[0].rotation.x = -0.4 * crouch * (1 - ext) - 1.7 * ext * (1 - land); u.legs[0].rotation.z = -0.5 * ext * (1 - land);
+      u.legs[1].rotation.x = 0.5 * crouch * (1 - land) + 0.25 * ext;
+      u.body.rotation.x = -0.28 * ext * (1 - land); u.body.rotation.z = 0.18 * ext;
+      u.arms.forEach((r, i) => { r.rotation.x = -0.4 * (1 - land); r.rotation.z = (i ? 1 : -1) * (0.35 + 1.0 * ext * (1 - land)); });
+      u.head.rotation.x = 0.1 * ext;
     } else {
       const chamber = easeOut(phase(e, 0, 0.3)), hit = easeOut(phase(e, 0.3, 0.5)), back = easeIn(phase(e, 0.6, 1));
       u.legs[0].rotation.x = (-0.9 * chamber) * (1 - hit) + (-1.75 * hit) * (1 - back);   // 무릎 들었다가 차기
@@ -1941,7 +1979,7 @@ function fightPose(a) {
     const e = (now - a.hurt) / 520;
     if (e >= 1) a.hurt = null;
     else {
-      const k = 1 - easeOut(e), big = a.hurtKind === 'kick' ? 1.5 : 1;
+      const k = 1 - easeOut(e), big = a.hurtKind === 'spin' ? 2 : a.hurtKind === 'kick' ? 1.5 : 1;
       u.body.rotation.x = -0.35 * k * big; u.head.rotation.x = -0.45 * k * big;     // 고개·몸이 뒤로 젖혀짐
       a.mesh.rotation.z = Math.sin(e * Math.PI * 6) * 0.12 * k;                       // 휘청
       u.arms.forEach((r, i) => { r.rotation.x = -0.8 * k; r.rotation.z = (i ? 1 : -1) * (0.35 + 0.6 * k); });
@@ -2390,8 +2428,23 @@ function bigImpact() {
     show('scrDoom');
   }, LITE ? 2300 : 11000);
 }
-const WAVES = [];
+const WAVES = [], SWOOSH = [];
+function swooshFx(a) {   // 돌려차기 바람 고리
+  if (LITE || !a.mesh.visible) return;
+  [0.55, 0.85].forEach((y, i) => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ color: i ? 0xffffff : 0x9fe8ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.copy(a.mesh.position).setY(y); office.add(m);
+    SWOOSH.push({ m, a, y, t: -0.12 - i * 0.06 });
+  });
+}
 function waveTick(dt) {
+  for (let i = SWOOSH.length - 1; i >= 0; i--) {
+    const w = SWOOSH[i]; w.t += dt / 0.55;
+    if (w.t < 0) continue;
+    w.m.position.x = w.a.mesh.position.x; w.m.position.z = w.a.mesh.position.z;
+    w.m.scale.setScalar(0.6 + 2.2 * easeOut(Math.min(w.t, 1))); w.m.material.opacity = 0.75 * (1 - w.t);
+    if (w.t >= 1) { office.remove(w.m); w.m.geometry.dispose(); w.m.material.dispose(); SWOOSH.splice(i, 1); }
+  }
   for (let i = WAVES.length - 1; i >= 0; i--) {
     const w = WAVES[i]; w.t += dt / 5;
     w.m.scale.setScalar(4 + 650 * (1 - Math.pow(1 - Math.min(w.t, 1), 2))); w.m.material.opacity = 0.9 * (1 - w.t);
