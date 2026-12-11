@@ -252,6 +252,8 @@ body.lite.in-office #liteTip.hide { display: none !important; }
 #todoPanel.min #todoList, #todoPanel.min #todoBar { display: none; }
 #feed { top: 74px !important; left: 50% !important; transform: translateX(-50%); align-items: center; bottom: auto !important; }
 @media (max-width: 760px) { #todoPanel { display: none !important; } #feed { top: 110px !important; } }
+#topRight { z-index: 20 !important; }
+#menu { box-shadow: 0 8px 24px rgba(90,60,30,.28); }
 </style>
 </head>
 <body>
@@ -626,26 +628,27 @@ addLights(campus, 90);
     const t = winTex.clone(); t.needsUpdate = true; t.repeat.set(2, FLOORS / 8);
     const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.25, metalness: 0.35 });
     const b = box(16, FH * FLOORS, 14, m, x, FH * FLOORS / 2, z, campus);
-    box(17, 0.6, 15, 0xe6e8eb, x, FH * FLOORS + 0.3, z, campus);
+    const cap = box(17, 0.6, 15, 0xe6e8eb, x, FH * FLOORS + 0.3, z, campus);
     const tag = label(name, 'bld-tag'); tag.position.set(x, FH * FLOORS + 3, z); campus.add(tag);
+    (campus.userData.ruins ||= []).push({ obj: b, h: FH * FLOORS, extra: [cap, tag] });
     return b;
   }
   const t1x = CONFIG.tower.includes('비즈') ? 12 : -12;
   tower('R&D타워', -12, -6); tower('비즈니스타워', 12, -6);
-  box(46, 6, 10, 0xe1e4e8, 0, 3, -6, campus, { roughness: 0.5 });     // 저층 연결부
-  box(46, 0.4, 10.5, 0xb0b8c2, 0, 6.2, -6, campus);
+  campus.userData.ruins.push({ obj: box(46, 6, 10, 0xe1e4e8, 0, 3, -6, campus, { roughness: 0.5 }), h: 6 });     // 저층 연결부
+  campus.userData.ruins.push({ obj: box(46, 0.4, 10.5, 0xb0b8c2, 0, 6.2, -6, campus), h: 6.5 });
   // 우리 층 하이라이트
   const fy = FH * (CONFIG.floor - 0.5);
   const band = box(16.4, FH * 0.9, 14.4, 0xff7a1a, t1x, fy, -6, campus, { emissive: 0xff7a1a, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 });
   campus.userData.band = band;
   const ft = label(`${CONFIG.team} 여기!<small>${CONFIG.building} ${CONFIG.tower} ${CONFIG.floor}F</small>`, 'floor-tag');
-  ft.position.set(t1x + 8.5, fy, 1.5); campus.add(ft);
+  ft.position.set(t1x + 8.5, fy, 1.5); campus.add(ft); campus.userData.floorTag = ft;
   // 나무
   for (let i = 0; i < 26; i++) tree(campus, -34 + (i % 13) * 5.6, i < 13 ? 22 : 27, 1.3);
   for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 60; tree(campus, Math.cos(a) * r, Math.sin(a) * r, 1.5 + Math.random()); }
   // 주변 건물 (DMC 느낌)
   [[-70, -50, 30], [-40, -70, 45], [80, -50, 38], [90, 40, 24], [-80, 50, 20], [10, -80, 55]].forEach(([x, z, h]) =>
-    box(18, h, 18, 0xb8c4d0, x, h / 2, z, campus, { roughness: 0.4, metalness: 0.2 }));
+    campus.userData.ruins.push({ obj: box(18, h, 18, 0xb8c4d0, x, h / 2, z, campus, { roughness: 0.4, metalness: 0.2 }), h }));
   // 움직이는 차
   campus.userData.cars = [];
   for (let i = 0; i < 6; i++) {
@@ -677,6 +680,8 @@ const ZONES = {
   lead:    { name: '팀장석', x1: -18, x2: -11, z1: -11, z2: -5, door: null, status: null, floor: 0xece6f3 },
   tea:     { name: '티 라운지', x1: 10.5, x2: 16, z1: -2.5, z2: 3.5, door: null, status: '티타임 중 🍵', floor: 0xf3e6d8 },
   smoke:   { name: '흡연 테라스', x1: 18, x2: 24, z1: -3, z2: 3, door: [18, 0], status: '담타 중 🚬', floor: 0xb89370 },
+  massage: { name: '안마의자', x1: -18, x2: -12.5, z1: -4.6, z2: 3.6, door: null, status: '안마 받는 중 💆', floor: 0xf3e1e8 },
+  gym:     { name: '헬스존', x1: 3.4, x2: 8, z1: -11, z2: -6.4, door: null, status: '운동 중 🏃', floor: 0xdbe9e1 },
 };
 {
   box(W + 6, 0.3, D + 6, 0x9aa5b1, 0, -0.16, 0, office);                // 건물 슬래브
@@ -749,6 +754,44 @@ for (let i = 0; i < 4; i++) {   // 회의실 의자
   walls.push({ x1: cx - 2.3, x2: cx + 2.3, z1: cz - 1.3, z2: cz + 1.3 });
 });
 
+/* ---------- 안마의자 존 · 헬스존(런닝머신) ---------- */
+{
+  const mz = ZONES.massage, gz = ZONES.gym;
+  const lt = label('💆 안마의자', 'bld-tag'); lt.position.set((mz.x1 + mz.x2) / 2, 2.4, (mz.z1 + mz.z2) / 2); office.add(lt);
+  const gt = label('🏃 헬스존', 'bld-tag'); gt.position.set((gz.x1 + gz.x2) / 2, 2.6, -7.2); office.add(gt);
+  // 안마의자 3대 (서쪽 벽에 붙어서 동쪽을 바라봄)
+  [-3, -0.5, 2].forEach((z, i) => {
+    const g = new THREE.Group(); g.position.set(-16.4, 0, z); g.rotation.y = Math.PI / 2; office.add(g);
+    const body = [0x6b3f2a, 0x8a4f5e, 0x4b5563][i], soft = [0xe8d2b4, 0xf3c6d0, 0xd7dde5][i];
+    box(1.1, 0.42, 1.0, body, 0, 0.21, 0, g);                                  // 받침
+    box(0.9, 0.16, 0.9, soft, 0, 0.5, 0.05, g);                                // 방석
+    const back = box(0.9, 1.3, 0.28, body, 0, 1.05, -0.48, g); back.rotation.x = -0.32;   // 등받이(뒤로 젖힘)
+    const pad = box(0.7, 1.05, 0.1, soft, 0, 1.05, -0.33, g); pad.rotation.x = -0.32;
+    box(0.82, 0.36, 0.34, body, 0, 1.78, -0.68, g);                            // 머리 받침
+    [-1, 1].forEach(sx => { box(0.2, 0.36, 0.95, body, sx * 0.55, 0.72, 0.02, g); box(0.22, 0.1, 0.7, soft, sx * 0.55, 0.92, 0.08, g); });
+    const foot = box(0.8, 0.5, 0.32, body, 0, 0.26, 0.74, g); foot.rotation.x = 0.35; // 발 마사지기
+    const roller = box(0.5, 0.12, 0.1, 0xffd27a, 0, 0.8, -0.3, g, { emissive: 0xffa040, emissiveIntensity: 0.6 }); roller.rotation.x = -0.32;
+    const led = box(0.12, 0.06, 0.04, 0x22c55e, 0.55, 0.95, 0.5, g, { emissive: 0x22c55e, emissiveIntensity: 1 });
+    walls.push({ x1: -17.1, x2: -15.8, z1: z - 0.6, z2: z + 0.6 });
+    SITS.push({ x: -15.55, z, ry: Math.PI / 2, h: 0.62, kind: 'massage', obj: g, roller, led });
+  });
+  // 런닝머신 2대 (북쪽 창을 바라보며 달리기)
+  const bc = document.createElement('canvas'); bc.width = 16; bc.height = 64; const bx = bc.getContext('2d');
+  bx.fillStyle = '#2b2f36'; bx.fillRect(0, 0, 16, 64); bx.fillStyle = '#3c424b'; for (let i = 0; i < 8; i++) bx.fillRect(0, i * 8, 16, 3);
+  [4.6, 6.8].forEach(x => {
+    const g = new THREE.Group(); g.position.set(x, 0, -8.6); office.add(g);
+    box(0.95, 0.2, 2.2, 0x9aa3ad, 0, 0.1, 0, g);                               // 본체
+    const tex = new THREE.CanvasTexture(bc); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 4);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.03, 2.0), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+    belt.position.set(0, 0.215, 0); belt.receiveShadow = true; g.add(belt);
+    [-1, 1].forEach(sx => { box(0.07, 1.15, 0.07, 0x6b7280, sx * 0.42, 0.75, -0.95, g); box(0.06, 0.06, 0.8, 0x6b7280, sx * 0.42, 1.0, -0.6, g); });
+    const con = box(0.95, 0.35, 0.18, 0x374151, 0, 1.38, -0.98, g); con.rotation.x = 0.5;   // 계기판
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.2), new THREE.MeshBasicMaterial({ color: 0x0f3a2a })); scr.position.set(0, 1.42, -0.88); scr.rotation.x = -0.5 + Math.PI * 0; scr.rotation.x = -1.07 + Math.PI / 2; g.add(scr);
+    walls.push({ x1: x - 0.5, x2: x + 0.5, z1: -9.75, z2: -9.4 });
+    SITS.push({ x, z: -8.4, ry: Math.PI, h: 0.53, kind: 'run', obj: g, tex, scr });
+  });
+}
+
 /* ---------- 흡연 테라스 · 티 라운지 ---------- */
 const PUFFS = [];   // 피어오르는 연기·김
 function puffs(x, y, z, n, color, size, speed) {
@@ -818,7 +861,7 @@ function puffs(x, y, z, n, color, size, speed) {
   below.position.set(0, (GROUND - 0.3) / 2, 0); office.add(below);
   const twinH = 22 * 3.4, twin = new THREE.Mesh(new THREE.BoxGeometry(34, twinH, 26), facade.clone());
   twin.material.map = winTex.clone(); twin.material.map.repeat.set(4, 22); twin.material.map.needsUpdate = true;
-  twin.position.set(70, GROUND + twinH / 2, -6); office.add(twin);
+  twin.position.set(70, GROUND + twinH / 2, -6); office.add(twin); office.userData.twin = { obj: twin, h: twinH };
   // 땅: 잔디, 도로, 공원, 한강
   flat(900, 900, 0xa7b59a, 0, 0);
   flat(900, 14, 0x4a4f57, 0, 42, 0.05); flat(14, 900, 0x4a4f57, -44, 0, 0.05); flat(14, 900, 0x4a4f57, 120, 0, 0.05); flat(900, 12, 0x4a4f57, 0, -95, 0.05);
@@ -838,10 +881,10 @@ function puffs(x, y, z, n, color, size, speed) {
     if (x > -230 && x < -90 && z > -120 && z < 40) continue;                 // 공원
     if (z > 190) continue;                                                   // 한강
     const h = 8 + rnd() * rnd() * 70;
-    m4.makeScale(w, h, d); m4.setPosition(x, GROUND, z); city.setMatrixAt(n, m4);
+    m4.makeScale(w, h, d); m4.setPosition(x, GROUND, z); city.setMatrixAt(n, m4); (office.userData.cityItems ||= []).push({ x, z, w, h, d });
     city.setColorAt(n, col.setHSL(0.58 + rnd() * 0.06, 0.08 + rnd() * 0.1, 0.62 + rnd() * 0.25)); n++;
   }
-  city.count = n; office.add(city);
+  city.count = n; office.add(city); office.userData.city = city;
   // 공원 나무
   for (let i = 0; i < 40; i++) tree(office, -160 + (rnd() - 0.5) * 120, -40 + (rnd() - 0.5) * 140, 3 + rnd() * 2).position.y = GROUND;
   // 창틀 + 유리 (북·서·동쪽, 카메라 쪽인 남쪽은 열어둠)
@@ -854,7 +897,7 @@ function puffs(x, y, z, n, color, size, speed) {
       box(0.12, 2.8, 0.12, frameM, x, 1.9, z, office);
     }
     const g = new THREE.Mesh(new THREE.BoxGeometry(Math.max(Math.abs(x2 - x1), 0.04), 2.7, Math.max(Math.abs(z2 - z1), 0.04)), glassM);
-    g.position.set((x1 + x2) / 2, 1.85, (z1 + z2) / 2); office.add(g);
+    g.position.set((x1 + x2) / 2, 1.85, (z1 + z2) / 2); office.add(g); (office.userData.glass ||= []).push(g);
     box(Math.max(Math.abs(x2 - x1), 0.12), 0.12, Math.max(Math.abs(z2 - z1), 0.12), frameM, (x1 + x2) / 2, 3.3, (z1 + z2) / 2, office);
   };
   side(-18, -11, 18, -11); side(-18, -11, -18, 11);
@@ -995,7 +1038,7 @@ function stepAgent(a, dt, t) {
     a.lastZone = zn;
   }
   zoneMotion(a, t, moving, zn);
-  fightPose(a);
+  fightPose(a); activityPose(a, t);
   setTag(a);
 }
 function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
@@ -1505,6 +1548,8 @@ function sitDown(st) {
   const look = new THREE.Vector3(st.x + f.x * 0.6, 0.85, st.z + f.z * 0.6);
   flyTo([look.x + sd.x * 3.4 + f.x * 1.6, 3.1, look.z + sd.z * 3.4 + f.z * 1.6], [look.x, look.y, look.z]);
   if (st.h === 0.4) feed('🍵 자리에 앉아 차를 따랐어요. 홀짝홀짝~');
+  if (st.kind === 'massage') feed('💆 안마의자 작동! 으어어어~ (컨디션 +8/초)');
+  if (st.kind === 'run') { me.runKm = 0; feed('🏃 런닝머신 시작! 달려달려~ (컨디션 +3/초)'); }
   lastPos = '';   // 바로 다른 사람에게 알림
 }
 function standUp() {
@@ -1516,10 +1561,10 @@ function toggleSit() { if (!me) return; if (me.sitting) standUp(); else if (near
 sitBtn.onclick = toggleSit;
 function updateSitButton() {
   if (!me) return;
-  if (me.sitting) { sitBtn.textContent = '🧍 일어나기 (E)'; sitBtn.style.display = ''; return; }
+  if (me.sitting) { sitBtn.textContent = me.sitting.kind === 'run' ? '🛑 내리기 (E)' : '🧍 일어나기 (E)'; sitBtn.style.display = ''; return; }
   const p = me.mesh.position; nearSit = null; let best = 1.4;
   for (const st of SITS) { const d = Math.hypot(st.x - p.x, st.z - p.z); if (d < best) { best = d; nearSit = st; } }
-  sitBtn.textContent = '🪑 앉기 (E)';
+  sitBtn.textContent = nearSit?.kind === 'run' ? '🏃 런닝머신 타기 (E)' : nearSit?.kind === 'massage' ? '💆 안마받기 (E)' : '🪑 앉기 (E)';
   sitBtn.style.display = nearSit && !me.path.length ? '' : 'none';
 }
 
@@ -1784,10 +1829,10 @@ function condTick(dt) {
   if (me.ko || leaving) return;
   condAcc += dt; if (condAcc < 1) return; condAcc -= 1;
   const z = zoneAt(me.mesh.position.x, me.mesh.position.z);
-  const d = me.sitting ? (z === 'tea' ? 5 : 4) : z === 'tea' ? 1 : z === 'lounge' || z === 'smoke' ? 0.5 : -1 / 240;   // 앉아서 일하면 쭉쭉 참
+  const d = me.sitting?.kind === 'massage' ? 8 : me.sitting?.kind === 'run' ? 3 : me.sitting ? (z === 'tea' ? 5 : 4) : z === 'tea' ? 1 : z === 'lounge' || z === 'smoke' ? 0.5 : -1 / 240;   // 앉아서 일하면 쭉쭉 참
   const before = Math.round(me.hp); setHP(me, me.hp + d);
   if (Math.round(me.hp) !== before) { saveCond(); lastPos = ''; }
-  if (me.sitting && me.hp < 100 && performance.now() > condFeedT) { condFeedT = performance.now() + 90000; feed(z === 'tea' ? '🍵 따뜻한 차 한 잔… 컨디션이 올라가요 💪' : '💻 자리에서 열일 중… 컨디션이 쭉쭉 올라가요 💪'); }
+  if (me.sitting && me.hp < 100 && performance.now() > condFeedT) { condFeedT = performance.now() + 90000; feed(me.sitting.kind ? (me.sitting.kind === 'run' ? '🏃 땀 흘리니 개운해요!' : '💆 시원하다~ 피로가 녹아요') : z === 'tea' ? '🍵 따뜻한 차 한 잔… 컨디션이 올라가요 💪' : '💻 자리에서 열일 중… 컨디션이 쭉쭉 올라가요 💪'); }
 }
 
 /* =========================================================
@@ -1973,6 +2018,49 @@ function puff(a) {
   }
 }
 
+
+// 안마의자 · 런닝머신 자세 (fightPose 다음에 덮어씀)
+const MASSAGE_TALK = ['으어어어~', '아 시원하다~', '거기 거기!!', '💆 극락…', '어깨가 녹는다…', '5분만 더…'];
+function activityPose(a, t) {
+  const st = a.sitting, u = a.mesh.userData;
+  if (!st || !st.kind || a.ko) return;
+  const now = performance.now();
+  st.busy = now;
+  if (st.kind === 'massage') {
+    const mode2 = Math.floor((t + a.nick.length) / 5) % 2;              // 5초마다: 두드림 ↔ 주무르기
+    u.legs.forEach(l => l.rotation.x = -1.15);
+    u.body.rotation.x = -0.3 + (mode2 ? Math.sin(t * 3) * 0.08 : 0);
+    u.head.rotation.x = -0.35 + (mode2 ? Math.sin(t * 3 + 1) * 0.1 : 0);
+    const jit = mode2 ? 0.006 : 0.025;
+    u.body.position.x = Math.sin(t * 47) * jit; u.head.position.x = Math.sin(t * 43 + 1) * jit * 1.4;
+    u.head.position.y = u.headY + Math.abs(Math.sin(t * 31)) * jit;
+    u.arms.forEach((r, i) => { r.rotation.x = -0.55; r.rotation.z = (i ? 1 : -1) * 0.55 + Math.sin(t * 40 + i) * jit * 4; });
+    a.mesh.position.y = (a.sitY ?? 0.3) + Math.abs(Math.sin(t * 29)) * jit * 0.6;
+    if (st.obj) { st.obj.rotation.z = Math.sin(t * 45) * (mode2 ? 0.002 : 0.008); if (st.roller) st.roller.position.y = 0.8 + Math.sin(t * 1.6) * 0.35; }
+    if (now > (a.mTalk || 0)) { if (a.mTalk) bubble(a, MASSAGE_TALK[Math.floor(Math.random() * MASSAGE_TALK.length)], 2200); a.mTalk = now + 6000 + Math.random() * 6000; }
+  } else if (st.kind === 'run') {
+    const ph = t * 13;
+    a.mesh.position.y = (a.sitY ?? 0.2) + Math.abs(Math.sin(ph)) * 0.09;
+    u.legs[0].rotation.x = Math.sin(ph) * 1.0; u.legs[1].rotation.x = -Math.sin(ph) * 1.0;
+    u.arms[0].rotation.x = -Math.sin(ph) * 1.1 - 0.2; u.arms[1].rotation.x = Math.sin(ph) * 1.1 - 0.2;
+    u.arms.forEach((r, i) => { r.rotation.z = (i ? 1 : -1) * 0.25; });
+    u.body.rotation.x = 0.16; u.head.rotation.x = 0.05;
+    if (a.isMe) {
+      a.runKm = (a.runKm || 0) + (1 / 60) * 0.0035 * 1.0;
+      if (now > (a.kmT || 0)) { if (a.kmT) bubble(a, `🏃 ${a.runKm.toFixed(2)}km`, 1800, true); a.kmT = now + 8000; }
+    } else if (now > (a.mTalk || 0)) { if (a.mTalk) bubble(a, ['헉헉…', '💦', '한 바퀴만 더!', '🔥 불태운다'][Math.floor(Math.random() * 4)], 1800); a.mTalk = now + 9000 + Math.random() * 6000; }
+  }
+}
+function activityTick(dt) {   // 사용 중인 런닝머신 벨트 굴리기, 안마의자 불빛
+  const now = performance.now();
+  for (const st of SITS) {
+    if (!st.kind) continue;
+    const on = now - (st.busy || 0) < 300;
+    if (st.kind === 'run') { if (on) st.tex.offset.y += dt * 2.2; st.scr.material.color.setHex(on ? 0x22c55e : 0x0f3a2a); }
+    else { st.led.material.emissiveIntensity = on ? 0.6 + Math.sin(now / 120) * 0.5 : 0.15; if (!on && st.obj) st.obj.rotation.z = 0; }
+  }
+}
+
 /* =========================================================
    퇴근 시계 + 멸망 — 퇴근 1시간 전부터 하늘이 붉어지고 운석이 떨어져요. 18시 정각 = 쾅!
    (테스트: 주소 뒤에 ?doom=0.7  또는  ?doom=end → 15초 뒤 멸망)
@@ -2027,7 +2115,11 @@ function spawnMeteor(big) {
   let tx, ty, tz;
   if (big) { tx = scene === office ? 2 : 0; ty = 0; tz = 0; }
   else if (inside) { tx = rnd(-16, 16); ty = 0; tz = rnd(-10, 10); }
-  else if (scene === office) { const an = Math.random() * Math.PI * 2, r = rnd(35, 150); tx = Math.cos(an) * r; ty = GROUND_Y; tz = Math.sin(an) * r; }
+  else if (scene === office) {
+    const items = office.userData.cityItems || [], alive = items.map((it, i) => i).filter(i => !fallenCity.has(i) && Math.hypot(items[i].x, items[i].z) < 170);
+    if (doomK > 0.3 && alive.length && Math.random() < 0.6) { const it = items[alive[Math.floor(Math.random() * alive.length)]]; tx = it.x; ty = GROUND_Y + it.h * 0.6; tz = it.z; }
+    else { const an = Math.random() * Math.PI * 2, r = rnd(35, 150); tx = Math.cos(an) * r; ty = GROUND_Y; tz = Math.sin(an) * r; }
+  }
   else { tx = rnd(-120, 120); ty = 0; tz = rnd(-120, 120); }
   const size = big ? 14 : inside ? 0.6 : rnd(1.5, 4);
   const dir = new THREE.Vector3(-0.45, -1, 0.35).normalize(), dist = big ? 260 : 170;
@@ -2051,8 +2143,142 @@ function impact(m) {
       setHP(me, me.hp - 5); saveCond(); lastPos = ''; me.hurt = performance.now(); bubble(me, '☄️ 아야!', 1500, true); feed('☄️ 운석에 맞았어요! 컨디션 -5');
       if (me.hp <= 0) knockOut('운석');
     }
-  } else if (m.size > 3) shake(0.12, 0.25);
+  } else {
+    if (m.size > 3) shake(0.12, 0.25);
+    if (doomK > 0.3 && !m.big) { ruinAt(m.scene, m.target.x, m.target.z, m.size * 3); if (m.size > 2.5) fire(m.scene, m.target.x, m.scene === office ? GROUND_Y + 1 : 1, m.target.z, m.size); }
+  }
 }
+
+/* ---------- 건물 붕괴 — 운석 맞은 건물이 기울며 주저앉고, 먼지·파편·불길 ---------- */
+const FALLS = [], DUST = [], DEBRIS = [], FIRES = [];
+const dustGeo = new THREE.SphereGeometry(1, 8, 6), chunkGeo = new THREE.BoxGeometry(1, 1, 1);
+const fallenCity = new Set();
+let ruinWarned = false, ruinGround = { office: GROUND_Y, campus: 0 };
+const easeInQ = k => k * k * k;
+function dust(scene, x, y, z, size, n = 4, color = 0x8f8170) {
+  for (let i = 0; i < n && DUST.length < 220; i++) {
+    const m = new THREE.Mesh(dustGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7, depthWrite: false }));
+    m.position.set(x + rnd(-1, 1) * size * 0.6, y + rnd(0, 0.4) * size, z + rnd(-1, 1) * size * 0.6); m.scale.setScalar(size * 0.3); scene.add(m);
+    DUST.push({ m, scene, t: -rnd(0, 0.5), life: rnd(4, 7), size: size * rnd(0.9, 1.6), vy: rnd(0.5, 2) * size * 0.08 });
+  }
+}
+function debris(scene, x, y, z, spread, n, color = 0x9aa5b1, size = 1) {
+  for (let i = 0; i < n && DEBRIS.length < 320; i++) {
+    const m = new THREE.Mesh(chunkGeo, mat(color)); m.castShadow = true;
+    const s = size * rnd(0.4, 1.2); m.scale.set(s, s * rnd(0.4, 1), s * rnd(0.5, 1.2));
+    m.position.set(x + rnd(-1, 1) * spread, y, z + rnd(-1, 1) * spread); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); scene.add(m);
+    const an = rnd(0, 6.28), sp = rnd(0.3, 1) * spread * 0.9;
+    DEBRIS.push({ m, scene, vx: Math.cos(an) * sp, vy: rnd(-2, 6) * size, vz: Math.sin(an) * sp, spin: rnd(-4, 4), floor: scene === campus ? 0 : (Math.abs(m.position.x) < 18 && Math.abs(m.position.z) < 11 ? 0 : GROUND_Y), rest: false });
+  }
+}
+function fire(scene, x, y, z, size) {
+  if (FIRES.length > 60) return;
+  const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  const a = new THREE.Mesh(dustGeo, new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.85, depthWrite: false })); g.add(a);
+  const b = new THREE.Mesh(dustGeo, new THREE.MeshBasicMaterial({ color: 0xffd04a, transparent: true, opacity: 0.9, depthWrite: false })); b.position.y = size * 0.2; g.add(b);
+  FIRES.push({ g, a, b, size, ph: rnd(0, 6) });
+}
+// 일반 Mesh 건물 무너뜨리기
+function topple(scene, obj, h, delay = 0, extra = []) {
+  if (obj.userData.falling) return; obj.userData.falling = true;
+  extra.forEach(e => { e.visible = false; });
+  FALLS.push({ scene, obj, h, t: -delay, dur: rnd(2.8, 4.2), y0: obj.position.y, tx: rnd(-0.35, 0.35), tz: rnd(-0.35, 0.35), puffed: 0 });
+}
+// 창밖 도시(InstancedMesh)의 i번째 건물 무너뜨리기
+function toppleCity(i, delay = 0) {
+  if (fallenCity.has(i)) return; fallenCity.add(i);
+  const it = office.userData.cityItems[i];
+  FALLS.push({ scene: office, city: i, it, h: it.h, t: -delay, dur: rnd(2.5, 4), tx: rnd(-0.4, 0.4), tz: rnd(-0.4, 0.4), puffed: 0 });
+}
+const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+function ruinTick(dt) {
+  for (let i = FALLS.length - 1; i >= 0; i--) {
+    const f = FALLS[i]; f.t += dt;
+    if (f.t < 0) continue;
+    const e = Math.min(1, f.t / f.dur), k = easeInQ(e);
+    const shakeX = e < 0.25 ? Math.sin(f.t * 60) * 0.004 * f.h : 0;
+    if (f.city != null) {
+      const it = f.it;
+      _e.set(f.tx * k * 1.6, 0, f.tz * k * 1.6); _q.setFromEuler(_e);
+      _p.set(it.x + shakeX, GROUND_Y - it.h * 0.92 * k, it.z); _s.set(it.w, it.h, it.d);
+      office.userData.city.setMatrixAt(f.city, _m4.compose(_p, _q, _s)); office.userData.city.instanceMatrix.needsUpdate = true;
+    } else {
+      f.obj.position.y = f.y0 - f.h * 0.9 * k; f.obj.position.x += (shakeX - (f.lastSx || 0)); f.lastSx = shakeX;
+      f.obj.rotation.x = f.tx * k; f.obj.rotation.z = f.tz * k;
+    }
+    // 먼지·파편은 무너지는 동안 계속
+    const base = f.city != null ? { x: f.it.x, z: f.it.z, y: GROUND_Y, w: Math.max(f.it.w, f.it.d) } : { x: f.obj.position.x, z: f.obj.position.z, y: ruinGround[f.scene === campus ? 'campus' : 'office'], w: f.h * 0.5 };
+    if (e > f.puffed) {
+      f.puffed = e + 0.12;
+      dust(f.scene, base.x, base.y, base.z, Math.min(30, base.w * 0.9), 3);
+      debris(f.scene, base.x, base.y + f.h * (1 - k) * 0.8, base.z, Math.min(14, base.w * 0.5), 3, 0x8d96a0, Math.min(3, base.w * 0.12));
+    }
+    if (e >= 1) { fire(f.scene, base.x + rnd(-2, 2), base.y + 1, base.z + rnd(-2, 2), Math.min(10, base.w * 0.35)); FALLS.splice(i, 1); }
+  }
+  for (let i = DUST.length - 1; i >= 0; i--) {
+    const d = DUST[i]; d.t += dt;
+    if (d.t < 0) continue;
+    const e = d.t / d.life;
+    d.m.scale.setScalar(d.size * (0.3 + Math.sqrt(Math.min(e, 1)) * 0.9)); d.m.position.y += d.vy * dt; d.m.material.opacity = 0.7 * (1 - e);
+    if (e >= 1) { d.scene.remove(d.m); d.m.material.dispose(); DUST.splice(i, 1); }
+  }
+  for (const c of DEBRIS) {
+    if (c.rest) continue;
+    c.vy -= 22 * dt; c.m.position.x += c.vx * dt; c.m.position.y += c.vy * dt; c.m.position.z += c.vz * dt;
+    c.m.rotation.x += c.spin * dt; c.m.rotation.z += c.spin * dt * 0.7;
+    const fl = c.floor + c.m.scale.y * 0.5;
+    if (c.m.position.y < fl) { c.m.position.y = fl; if (Math.abs(c.vy) < 3) { c.rest = true; } else { c.vy *= -0.3; c.vx *= 0.5; c.vz *= 0.5; c.spin *= 0.5; } }
+  }
+  const t = performance.now() / 1000;
+  for (const f of FIRES) {
+    const fl = 1 + Math.sin(t * 9 + f.ph) * 0.15 + Math.sin(t * 23 + f.ph) * 0.08;
+    f.a.scale.set(f.size * 0.7 * fl, f.size * 1.1 * fl, f.size * 0.7 * fl); f.b.scale.set(f.size * 0.4 * fl, f.size * 0.7, f.size * 0.4 * fl);
+    f.b.position.y = f.size * (0.25 + Math.sin(t * 7 + f.ph) * 0.05);
+  }
+}
+// 운석이 떨어진 곳 근처 건물을 무너뜨림
+function ruinAt(scene, x, z, r) {
+  if (scene === office) {
+    const items = office.userData.cityItems || [];
+    items.forEach((it, i) => { if (Math.hypot(it.x - x, it.z - z) < r + Math.max(it.w, it.d) / 2) toppleCity(i, rnd(0, 0.6)); });
+    const tw = office.userData.twin; if (tw && Math.hypot(70 - x, -6 - z) < r + 20) topple(office, tw.obj, tw.h, 0.3);
+  } else {
+    (campus.userData.ruins || []).forEach(rb => { if (Math.hypot(rb.obj.position.x - x, rb.obj.position.z - z) < r + 12) topple(campus, rb.obj, rb.h, rnd(0, 0.5), rb.extra || []); });
+  }
+  if (!ruinWarned) { ruinWarned = true; feed('🏚️ 건물이 무너지고 있어요!!'); }
+}
+// 마지막 대충돌: 세상이 다 무너짐
+function apocalypse() {
+  if (LITE) return;
+  feed('🌋 세상이 무너지고 있어요!!!');
+  // 창밖: 중심에서 바깥으로 파도처럼 전부 붕괴
+  (office.userData.cityItems || []).forEach((it, i) => toppleCity(i, Math.hypot(it.x, it.z) / 45 + rnd(0, 0.8)));
+  const tw = office.userData.twin; if (tw) topple(office, tw.obj, tw.h, 0.8);
+  // 전경: 쌍둥이 타워·저층부·주변 빌딩
+  (campus.userData.ruins || []).forEach(rb => topple(campus, rb.obj, rb.h, Math.hypot(rb.obj.position.x, rb.obj.position.z) / 50 + rnd(0, 0.6), rb.extra || []));
+  if (campus.userData.band) campus.userData.band.visible = false;
+  if (campus.userData.floorTag) setTimeout(() => { campus.userData.floorTag.visible = false; }, 2500);
+  (campus.userData.cars || []).forEach(c => { c.userData.v = 0; c.rotation.set(rnd(-1, 1), rnd(0, 6), rnd(-1.5, 1.5)); });
+  // 사무실: 유리 와장창 + 천장 잔해가 쏟아짐 + 바닥 균열 + 불
+  (office.userData.glass || []).forEach(g => {
+    g.visible = false;
+    const len = Math.max(g.geometry.parameters.width, g.geometry.parameters.depth);
+    for (let i = 0; i < Math.min(18, len / 2); i++) debris(office, g.position.x + (g.geometry.parameters.width > 1 ? rnd(-len / 2, len / 2) : 0), rnd(0.8, 3), g.position.z + (g.geometry.parameters.depth > 1 ? rnd(-len / 2, len / 2) : 0), 1.5, 1, 0xcfe8ff, 0.35);
+  });
+  for (let i = 0; i < 70; i++) setTimeout(() => debris(office, rnd(-17, 17), rnd(9, 16), rnd(-10, 10), 0.6, 1, [0xbfb6a8, 0x9aa5b1, 0x7d6b5a][i % 3], rnd(0.5, 1.3)), i * 45);
+  const crackM = new THREE.MeshBasicMaterial({ color: 0x2a1a10 });
+  for (let i = 0; i < 9; i++) {
+    let x = rnd(-14, 14), z = rnd(-9, 9), a = rnd(0, 6.28);
+    for (let j = 0; j < 7; j++) {
+      const len = rnd(0.8, 2.2), c = new THREE.Mesh(new THREE.PlaneGeometry(len, rnd(0.05, 0.14)), crackM);
+      c.rotation.set(-Math.PI / 2, 0, a); c.position.set(x + Math.cos(a) * len / 2, 0.075, z - Math.sin(a) * len / 2); office.add(c);
+      x += Math.cos(a) * len; z -= Math.sin(a) * len; a += rnd(-0.9, 0.9);
+    }
+  }
+  for (let i = 0; i < 6; i++) fire(office, rnd(-16, 16), 0.3, rnd(-9, 9), rnd(0.8, 1.6));
+  dust(office, 2, 0, 0, 10, 10, 0xb0a090);
+}
+
 let finaleRun = false;
 function finale() {
   finaleRun = true;
@@ -2061,8 +2287,8 @@ function finale() {
 }
 function bigImpact() {
   document.body.classList.add('doom1'); setTimeout(() => document.body.classList.remove('doom1'), 80);
-  shake(1.6, 2.5); feed('💥 쾅!!! 지구 멸망…?');
-  setTimeout(() => { if (!leaving) show('scrDoom'); }, 2300);
+  shake(1.6, 2.5); feed('💥 쾅!!! 지구 멸망…?'); apocalypse(); setTimeout(() => shake(0.6, 6), 2400);
+  setTimeout(() => { if (!leaving) show('scrDoom'); }, 7000);   // 무너지는 장면을 좀 보여준 뒤
 }
 $('btnDoomHome').onclick = () => { show(null); goHome(); };
 $('btnDoomStay').onclick = e => { e.preventDefault(); show(null); feed('야근 화이팅… 😭 운석 조심하세요'); };
@@ -2085,6 +2311,7 @@ function funTick(dt, t) {
     if (s.t >= 1) { office.remove(s.m); s.m.material.dispose(); SMOKES.splice(i, 1); }
   }
   if (shakeT > 0) { shakeT -= dt; if (shakeT <= 0) shakeAmp = 0; }
+  if (!LITE) { activityTick(dt); ruinTick(dt); }
   if (!me) return;
   condTick(dt);
   clockAcc += dt; if (clockAcc > 0.25) { clockAcc = 0; updateClock(); }
@@ -2290,7 +2517,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV } };
+window.__office = { SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
