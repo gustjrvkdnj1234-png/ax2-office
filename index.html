@@ -352,7 +352,7 @@ body:not(.raiding) .mobTag, body:not(.raiding) .dropTag { display: none !importa
 body.raidspec #wpBar, body.raidspec #bhMe, body.raidspec #bhSk { display: none !important; }
 #bhSpec { display: none; position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 9; gap: 8px; align-items: center; background: rgba(17,12,24,.8); color: #fff; font: 14px Jua, sans-serif; padding: 6px 8px 6px 14px; border-radius: 999px; }
 body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-serif; border: 0; border-radius: 999px; padding: 5px 12px; background: #ef4444; color: #fff; cursor: pointer; }
-#liveRace { display: none; position: fixed; right: 14px; top: 120px; z-index: 18; background: #fff8ec; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 10px; font: 13px Jua, sans-serif; color: var(--brown); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+#liveRace { display: none; position: fixed; left: 298px; top: 96px; width: 290px; z-index: 18; background: #fff8ec; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px 10px; font: 13px Jua, sans-serif; color: var(--brown); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
 #liveRace.on { display: block; } body.raiding #liveRace { display: none !important; }
 #bhHelp { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8; background: rgba(17,12,24,.7); color: #fde68a; font: 13px Jua, sans-serif; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
 #bhQuit { position: fixed; right: 14px; bottom: 16px; z-index: 8; }
@@ -372,13 +372,15 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #shopGrid .it .ic { font-size: 34px; } #shopGrid .it.fx { background: linear-gradient(160deg, #fff8ec, #f3e8ff); border-color: #c4b5fd; } #shopGrid .it b { display: block; font-size: 14px; } #shopGrid .it small { color: var(--brown2); font-size: 12px; }
 #shopGrid .it button { margin-top: 6px; width: 100%; border: 0; border-radius: 10px; padding: 6px; font-family: Jua, sans-serif; cursor: pointer; background: var(--orange); color: #fff; } #shopGrid .it button:disabled { background: #d6c7b0; cursor: default; }
 #scrProf .pf { text-align: left; margin: 6px 0; } #scrProf .pf label { font-size: 13px; color: var(--brown2); } #scrProf .pf input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 2.5px solid var(--line); border-radius: 10px; font: 15px Jua, sans-serif; background: #fffdf8; }
-#bossParty { display: none; position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 19; background: linear-gradient(135deg, #2b0f1f, #4c1024); color: #fff; border: 3px solid #f87171; border-radius: 16px; padding: 8px 12px; font-family: Jua, sans-serif; box-shadow: 0 0 24px rgba(239,68,68,.45); min-width: 300px; max-width: 92vw; }
-#bossParty.on { display: block; } #bossParty.ping { animation: bpPing .5s 3; } @keyframes bpPing { 50% { transform: translateX(-50%) scale(1.08); box-shadow: 0 0 40px #f87171; } }
+#bossParty { display: none; position: fixed; left: 298px; top: 96px; width: 290px; z-index: 19; background: linear-gradient(135deg, #2b0f1f, #4c1024); color: #fff; border: 3px solid #f87171; border-radius: 16px; padding: 8px 12px; font-family: Jua, sans-serif; box-shadow: 0 0 24px rgba(239,68,68,.45); min-width: 300px; max-width: 92vw; }
+#bossParty.on { display: block; } #bossParty.ping { animation: bpPing .5s 3; } @keyframes bpPing { 50% { transform: scale(1.06); box-shadow: 0 0 40px #f87171; } }
 #bossParty .t { display: flex; align-items: center; gap: 8px; } #bossParty .t b { font-size: 16px; flex: 1; } #bossParty .t small { color: #fecaca; font-size: 12px; }
 #bossParty .ms { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; } #bossParty .ms span { background: rgba(255,255,255,.12); border-radius: 8px; padding: 2px 7px; font-size: 12px; } #bossParty .ms span.em { opacity: .45; }
 #bossParty .pg { height: 6px; background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden; } #bossParty .pg i { display: block; height: 100%; background: linear-gradient(90deg, #f97316, #facc15); transition: width .3s; }
 #bossParty .bt { display: flex; gap: 6px; margin-top: 7px; } #bossParty button { border: 0; border-radius: 10px; padding: 6px 10px; font: 13px Jua, sans-serif; cursor: pointer; background: rgba(255,255,255,.15); color: #fff; } #bossParty button.pri { background: #ef4444; flex: 1; } #bossParty button.go { background: #22c55e; flex: 1; }
-#bossParty.mini { min-width: 0; padding: 5px 12px; cursor: pointer; font-size: 14px; }
+#bossParty.mini { min-width: 0; width: auto; padding: 5px 12px; cursor: pointer; font-size: 14px; }
+@media (max-width: 760px) { #bossParty, #liveRace { left: 14px !important; } }
+#bossParty .live { display: inline-block; background: #ef4444; color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 999px; margin-bottom: 3px; animation: lvBlink 1s infinite; } @keyframes lvBlink { 50% { opacity: .55; } }
 #bossReady { display: none; position: fixed; inset: 0; z-index: 42; background: rgba(20,5,10,.55); place-items: center; font-family: Jua, sans-serif; }
 #bossReady.on { display: grid; animation: pcIn .2s ease-out; }
 #bossReady .br { background: #2a0f14; color: #fff; border: 3px solid #f87171; border-radius: 20px; padding: 20px 24px; text-align: center; width: min(380px, 92vw); box-shadow: 0 0 50px rgba(239,68,68,.55); }
@@ -5270,7 +5272,7 @@ function brBroadcast(first) {
   if (BR.host !== myPid() || BR.phase !== 'recruit') return;
   BR.sentT = Date.now(); BR.seen = Date.now();
   room?.send({ type: 'broadcast', event: 'binv', payload: { host: BR.host, ids: BR.ids, nicks: BR.nicks, first: first ? 1 : 0 } });
-  if (first && SB_ON && !BR.chatted) { BR.chatted = true; sb.from('messages').insert({ nick: me.nick, body: `👹 [보스 레이드] 거인 춘식대장 토벌대 모집 중! 화면 위 [⚔️ 참가] 또는 아래 👹 보스전 버튼 (최소 ${BOSS_MIN}명)` }).then(() => {}); }
+  if (first && SB_ON && !BR.chatted) { BR.chatted = true; sb.from('messages').insert({ nick: me.nick, body: `👹 [보스 레이드] 거인 춘식대장 토벌대 모집 중! 화면 왼쪽 [⚔️ 참가] 또는 아래 👹 보스전 버튼 (최소 ${BOSS_MIN}명)` }).then(() => {}); }
 }
 function renderBoss() {
   const host = BR.host === myPid(), n = BR.ids.length, need = BOSS_MIN;
@@ -5294,7 +5296,7 @@ function showInvite(ping) {
   $('biTxt').textContent = `${BR.nicks[BR.host] || '팀원'}님이 토벌대를 모으는 중 · ${n}명 모임 (최소 ${BOSS_MIN}명)`;
   BR.mini = false; renderParty(); const bp = $('bossParty'); if (ping) { bp.classList.remove('ping'); void bp.offsetWidth; bp.classList.add('ping'); }
   if (ping) {
-    chime(); feed(`👹 <b>${esc(BR.nicks[BR.host] || '팀원')}</b>님이 보스 레이드에 초대했어요! 화면 위 [⚔️ 참가]`);
+    chime(); feed(`👹 <b>${esc(BR.nicks[BR.host] || '팀원')}</b>님이 보스 레이드에 초대했어요! 화면 왼쪽 [⚔️ 참가]`);
     if (document.hidden) { blinkTitle('👹 보스 레이드 초대!'); try { if (window.Notification?.permission === 'granted') new Notification('👹 거인 춘식대장 출현!', { body: `${BR.nicks[BR.host] || '팀원'}님이 보스 레이드에 초대했어요` }); } catch (e) {} }
   }
 }
@@ -5345,9 +5347,9 @@ function renderParty() {
   const L = RAID.live, live = !!me && !RAID.on && !LITE && !leaving && L && L.host && Date.now() - L.seen < 4000 && (BR.phase !== 'recruit' || Date.now() - BR.seen > 3000);
   if (live) {   // 토벌 진행 중: 누구나 난입 가능 (최대 20명)
     el.classList.add('on'); const mini = !!BR.miniLive; el.classList.toggle('mini', mini);
-    if (mini) { el.innerHTML = `👹 토벌 중 ${L.n}/${BOSS_MAX}`; el.onclick = () => { BR.miniLive = false; renderParty(); }; return; }
+    if (mini) { el.innerHTML = `🔴 보스전 진행 중 ${L.n}명 · 👀`; el.onclick = () => { BR.miniLive = false; renderParty(); }; return; }
     el.onclick = null;
-    el.innerHTML = `<div class="t"><span style="font-size:24px">👹</span><b>${L.stage === 'hunt' ? '지금 토벌대가 1차 사냥터에서 사냥 중!' : '지금 춘식대장 토벌 중!'}<br><small>${L.n}명 싸우는 중 · 언제든 난입 가능 (최대 ${BOSS_MAX}명)</small></b></div><div class="pg"><i style="width:${L.n / BOSS_MAX * 100}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div>
+    el.innerHTML = `<div class="t"><span style="font-size:24px">👹</span><b><span class="live">🔴 진행 중</span><br>${L.stage === 'hunt' ? '토벌대가 1차 사냥터에서 사냥 중!' : '춘식대장 토벌 중!'}<br><small>${L.n}명 싸우는 중 · 언제든 난입 가능 (최대 ${BOSS_MAX}명)</small></b></div><div class="pg"><i style="width:${L.n / BOSS_MAX * 100}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div>
       <div class="bt">${BR.late ? '<button disabled>⏳ 난입 중…</button>' : L.n >= BOSS_MAX ? '<button disabled>꽉 찼어요</button>' : '<button class="pri" data-p="late">⚔️ 난입하기</button>'}<button data-p="spec">👀 관전</button><button data-p="minl">접기</button></div>`;
     el.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); b.blur(); if (b.dataset.p === 'late') lateJoin(); if (b.dataset.p === 'spec') startBossSpec(); if (b.dataset.p === 'minl') { BR.miniLive = true; renderParty(); } });
     return;
@@ -5360,7 +5362,7 @@ function renderParty() {
   el.onclick = null;
   const auto = host && full && BR.fullAt ? Math.max(0, Math.ceil((BR.fullAt + 15000 - Date.now()) / 1000)) : 0;
   const sub = full ? (n >= BOSS_MAX ? `${n}/${BOSS_MAX}명 꽉 참!` : `${n}명 (최대 ${BOSS_MAX}) · 더 와도 돼요! `) + (host ? (auto ? `${auto}초 뒤 자동 출발 확인` : '') : '곧 입장 확인 창이 떠요') : `${n}/${BOSS_MIN}명 · ${BOSS_MIN - n}명 더 모이면 출발 (최대 ${BOSS_MAX}명)`;
-  el.innerHTML = `<div class="t"><span style="font-size:24px">👹</span><b>${full ? '토벌대 준비 완료!' : '춘식대장 토벌대 모집 중'}<br><small>${esc(BR.nicks[BR.host] || '팀원')}님 파티 · ${sub}</small></b></div>
+  el.innerHTML = `<div class="t"><span style="font-size:24px">👹</span><b><span class="live" style="background:#f59e0b">📣 모집 중</span><br>${full ? '토벌대 준비 완료!' : '춘식대장 토벌대 모집 중'}<br><small>${esc(BR.nicks[BR.host] || '팀원')}님 파티 · ${sub}</small></b></div>
     <div class="ms">${BR.ids.map(id => `<span>${id === BR.host ? '👑' : '⚔️'} ${esc(BR.nicks[id] || '팀원')}${id === myPid() ? '(나)' : ''}</span>`).join('')}${Array.from({ length: Math.max(0, BOSS_MIN - n) }, () => '<span class="em">⌛ 빈자리</span>').join('')}</div>
     <div class="pg"><i style="width:${Math.min(100, full ? n / BOSS_MAX * 100 : n / BOSS_MIN * 100)}%;${full ? "background:linear-gradient(90deg,#22c55e,#facc15)" : ""}"></i></div>
     <div class="bt">${!mine ? (n >= BOSS_MAX ? '<button disabled>꽉 찼어요</button>' : '<button class="pri" data-p="join">⚔️ 참가하기</button>') + '<button data-p="min">접기</button>' : host ? `${full ? '<button class="go" data-p="go">✅ 지금 입장 확인 보내기</button>' : ''}<button data-p="room">파티 창</button><button data-p="leave">해산</button>` : '<button data-p="room">파티 창</button><button data-p="leave">나가기</button>'}</div>`;
@@ -5437,7 +5439,7 @@ setInterval(() => {
 setInterval(() => {   // 🏎️ 레이스 진행 중이면 오른쪽에 관전 알림
   const el = $('liveRace'); if (!el) return;
   const on = !!me && !RACE.on && !RAID.on && typeof liveAlive === 'function' && liveAlive();
-  el.classList.toggle('on', on); if (on) el.innerHTML = `🔴 레이스 진행 중 (${LIVE.ids.length}명)<br><b>👀 눌러서 관전하기</b>`;
+  el.classList.toggle('on', on); if (on) { el.innerHTML = `🔴 <b>레이스 진행 중</b> (${LIVE.ids.length}명)<br>🏎️ 눌러서 👀 관전하기`; const bp = $('bossParty'); el.style.top = (bp.classList.contains('on') ? bp.getBoundingClientRect().bottom + 8 : 96) + 'px'; }
 }, 1000);
 $('liveRace').onclick = () => { if (liveAlive()) startRace({ mode: 'spec', ids: LIVE.ids, at: LIVE.at, members: LIVE.members }); };
 function lateJoin() {
