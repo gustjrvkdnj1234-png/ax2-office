@@ -354,6 +354,21 @@ body.raiding #todoPanel, body.raiding #grabBtns, body.raiding #teamPanel, body.r
 #shopGrid .it .ic { font-size: 34px; } #shopGrid .it.fx { background: linear-gradient(160deg, #fff8ec, #f3e8ff); border-color: #c4b5fd; } #shopGrid .it b { display: block; font-size: 14px; } #shopGrid .it small { color: var(--brown2); font-size: 12px; }
 #shopGrid .it button { margin-top: 6px; width: 100%; border: 0; border-radius: 10px; padding: 6px; font-family: Jua, sans-serif; cursor: pointer; background: var(--orange); color: #fff; } #shopGrid .it button:disabled { background: #d6c7b0; cursor: default; }
 #scrProf .pf { text-align: left; margin: 6px 0; } #scrProf .pf label { font-size: 13px; color: var(--brown2); } #scrProf .pf input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 2.5px solid var(--line); border-radius: 10px; font: 15px Jua, sans-serif; background: #fffdf8; }
+#bossParty { display: none; position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 19; background: linear-gradient(135deg, #2b0f1f, #4c1024); color: #fff; border: 3px solid #f87171; border-radius: 16px; padding: 8px 12px; font-family: Jua, sans-serif; box-shadow: 0 0 24px rgba(239,68,68,.45); min-width: 300px; max-width: 92vw; }
+#bossParty.on { display: block; } #bossParty.ping { animation: bpPing .5s 3; } @keyframes bpPing { 50% { transform: translateX(-50%) scale(1.08); box-shadow: 0 0 40px #f87171; } }
+#bossParty .t { display: flex; align-items: center; gap: 8px; } #bossParty .t b { font-size: 16px; flex: 1; } #bossParty .t small { color: #fecaca; font-size: 12px; }
+#bossParty .ms { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; } #bossParty .ms span { background: rgba(255,255,255,.12); border-radius: 8px; padding: 2px 7px; font-size: 12px; } #bossParty .ms span.em { opacity: .45; }
+#bossParty .pg { height: 6px; background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden; } #bossParty .pg i { display: block; height: 100%; background: linear-gradient(90deg, #f97316, #facc15); transition: width .3s; }
+#bossParty .bt { display: flex; gap: 6px; margin-top: 7px; } #bossParty button { border: 0; border-radius: 10px; padding: 6px 10px; font: 13px Jua, sans-serif; cursor: pointer; background: rgba(255,255,255,.15); color: #fff; } #bossParty button.pri { background: #ef4444; flex: 1; } #bossParty button.go { background: #22c55e; flex: 1; }
+#bossParty.mini { min-width: 0; padding: 5px 12px; cursor: pointer; font-size: 14px; }
+#bossReady { display: none; position: fixed; inset: 0; z-index: 42; background: rgba(20,5,10,.55); place-items: center; font-family: Jua, sans-serif; }
+#bossReady.on { display: grid; animation: pcIn .2s ease-out; }
+#bossReady .br { background: #2a0f14; color: #fff; border: 3px solid #f87171; border-radius: 20px; padding: 20px 24px; text-align: center; width: min(380px, 92vw); box-shadow: 0 0 50px rgba(239,68,68,.55); }
+#bossReady h2 { margin: 4px 0; font-size: 24px; } #bossReady p { margin: 4px 0 10px; color: #fecaca; }
+#brList { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 10px; } #brList span { background: rgba(255,255,255,.1); border-radius: 9px; padding: 3px 9px; font-size: 13px; } #brList span.ok { background: #166534; }
+#bossReady .brBar { height: 8px; background: rgba(255,255,255,.15); border-radius: 5px; overflow: hidden; } #brBar { display: block; height: 100%; background: #f97316; }
+#bossReady small { display: block; margin: 6px 0 12px; color: #fde68a; } #bossReady .qb { display: flex; gap: 8px; } #bossReady .qb button { flex: 1; border: 0; border-radius: 12px; padding: 11px; font: 16px Jua, sans-serif; cursor: pointer; }
+#brYes { background: #22c55e; color: #fff; } #brNo { background: #4b2a30; color: #fecaca; }
 #quitAsk { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(20,5,10,.6); place-items: center; font-family: Jua, sans-serif; }
 #quitAsk.on { display: grid; animation: pcIn .18s ease-out; }
 #quitAsk .qa { background: #2a0f14; color: #fff; border: 3px solid #ef4444; border-radius: 20px; padding: 22px 26px; text-align: center; width: min(360px, 90vw); box-shadow: 0 0 40px rgba(239,68,68,.5); }
@@ -566,6 +581,8 @@ body.chatting.in-office #chatMode { display: block; }
   <div class="pf"><label>🍩 최애 간식</label><input id="pfFood" maxlength="20" placeholder="예) 붕어빵"></div>
   <button class="btn" id="btnPfSave">저장</button><a href="#" class="hint" id="btnPfClose" style="display:block;margin-top:10px">닫기</a></div></div>
 <div id="pcard"></div>
+<div id="bossParty"></div>
+<div id="bossReady"><div class="br"><div style="font-size:48px">👹</div><h2>토벌대가 다 모였어요!</h2><p>거인 춘식대장 토벌전에 입장할까요?</p><div id="brList"></div><div class="brBar"><i id="brBar"></i></div><small id="brLeft"></small><div class="qb"><button id="brNo">✕ 이번엔 빠질게요</button><button id="brYes">⚔️ 수락! 입장</button></div><b id="brWait" style="display:none">✅ 수락했어요! 다른 사람 기다리는 중…</b></div></div>
 <div id="quitAsk"><div class="qa"><div style="font-size:46px">👹</div><h2>그만두시겠습니까?</h2><p>춘식보스가 원하는 길입니다.</p><small>"역시 연봉은 안 올려줘도 되겠군… 크하하!"</small><div class="qb"><button id="qaNo">🔥 계속 싸운다</button><button id="qaYes">🏳️ 그만둘래요</button></div></div></div>
 <div id="scrKd" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">⚔️</div><h1>사업부 전적</h1><p class="sub">사무실 KO · 격투존 KO (스파링봇 제외)</p><table id="kdTable"><tbody id="kdBody"></tbody></table><button class="btn" id="btnKdClose">닫기</button></div></div>
 <div id="scrBye" class="screen">
@@ -1708,6 +1725,10 @@ const typing = e => TEXT_INPUT(e.target) || TEXT_INPUT(document.activeElement);
 // 드롭다운(업무 중 등)·버튼·체크박스를 누른 뒤 키보드 포커스가 남아서 방향키·스페이스·엔터가 설정을 바꾸는 문제 막기
 addEventListener('keydown', e => {
   const ae = document.activeElement;
+  // 채팅·할 일 칸에 커서가 있어도 방향키는 캐릭터 이동 (↑↓는 항상, ←→는 칸이 비었을 때)
+  if (ae && (ae.id === 'chatIn' || ae.id === 'todoIn') && /^Arrow/.test(e.code || '') && !e.isComposing && document.body.classList.contains('in-office')) {
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || !ae.value) { e.preventDefault(); e.stopImmediatePropagation(); ae.blur(); keys[e.code.toLowerCase()] = true; return; }
+  }
   if (!ae || ae === document.body || TEXT_INPUT(ae)) return;
   if ((!document.body.classList.contains('in-office') && !RACE.on) || (!RACE.on && document.querySelector('.screen.on')) || ae.closest('#quitAsk, #pcard')) return;   // 창(팝업) 안에서는 원래대로
   const tag = ae.tagName;
@@ -5104,7 +5125,7 @@ function setMusic(on) { MUSIC.on = on; store.set('music', on); $('btnMusic').tex
    최소 4명 · 한 사람당 부활 4번 · 10명 ≈ 2분, 5명 ≈ 3분
    방장(host)이 보스를 움직이고 공격을 정해서 Broadcast(bst/batk), 각자 자기가 맞았는지 판단
    ========================================================= */
-const BOSS_MIN = 4, BOSS_LIVES = 4, BOSS_TIME = 360, BOSS_SCALE = 10, BOSS_W = 1.35, BOSS_H = 0.68;   // 가로 1.35배, 키 0.68배
+const BOSS_MAX = 20, BOSS_MIN = 4, BOSS_LIVES = 4, BOSS_TIME = 360, BOSS_SCALE = 10, BOSS_W = 1.35, BOSS_H = 0.68;   // 가로 1.35배, 키 0.68배
 const bossHpFor = n => 4800 + 480 * n;   // 5명 7,200 · 10명 9,600 (1인 실전 딜 ≈ 7.5/초)
 const RAID_SPOT = { x: 0.6, z: 12.2 };
 const BR = { phase: 'idle', host: null, ids: [], nicks: {}, seen: 0, shut: 0, sentT: 0, chatted: false };
@@ -5233,7 +5254,7 @@ function openBoss() {
     Object.assign(BR, { phase: 'recruit', host: myPid(), ids: [myPid()], nicks: { [myPid()]: me.nick }, seen: Date.now(), chatted: false });
     brBroadcast(true);
     feed('👹 보스 레이드 파티를 만들었어요! 사무실 모두에게 초대 알림이 갔어요');
-  } else if (!brMine()) { BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick; room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } }); feed('⚔️ 토벌대에 합류했어요!'); }
+  } else if (!brMine()) { if (BR.ids.length >= BOSS_MAX) return feed(`👹 토벌대가 꽉 찼어요 (최대 ${BOSS_MAX}명)`); BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick; room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } }); feed('⚔️ 토벌대에 합류했어요!'); }
   hideInvite(); renderBoss(); show('scrBoss');
   try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
 }
@@ -5246,10 +5267,10 @@ function brBroadcast(first) {
 function renderBoss() {
   const host = BR.host === myPid(), n = BR.ids.length, need = BOSS_MIN;
   $('bossList').innerHTML = BR.ids.map(id => `<div class="bm">${id === BR.host ? '👑' : '⚔️'} ${esc(BR.nicks[id] || '팀원')}${id === myPid() ? ' (나)' : ''}</div>`).join('') + Array.from({ length: Math.max(0, BOSS_MIN - n) }, () => '<div class="bm empty">⌛ 기다리는 중…</div>').join('');
-  $('bossNote').textContent = n >= need ? (host ? `${n}명 모였어요! 보스 체력 ${bossHpFor(n).toLocaleString()} · 출발을 눌러요` : '방장이 출발하면 바로 시작해요!') : `최소 ${BOSS_MIN}명이 필요해요 (${n}/${BOSS_MIN}) · 사무실 모두에게 초대 알림이 갔어요 · 혼자라면 💀 1인 도전!`;
+  $('bossNote').textContent = n >= need ? (host ? `${n}명 모였어요 (최대 ${BOSS_MAX}명)! 보스 체력 ${bossHpFor(n).toLocaleString()} · 입장 확인을 보내요` : '방장이 출발하면 바로 시작해요!') : `최소 ${BOSS_MIN}명이 필요해요 (${n}/${BOSS_MIN}) · 사무실 모두에게 초대 알림이 갔어요 · 혼자라면 💀 1인 도전!`;
   $('btnBossStart').style.display = host ? '' : 'none';
   $('btnBossStart').disabled = n < need;
-  $('btnBossStart').textContent = n < need ? `🔒 ${need}명부터 출발` : `⚔️ 토벌 출발! (${n}명)`;
+  $('btnBossStart').textContent = n < need ? `🔒 ${need}명부터 출발` : `✅ 입장 확인 보내기 (${n}명)`;
   $('btnBossLeave').textContent = host ? '파티 해산하기' : '파티에서 나가기';
 }
 let blinkT = null;
@@ -5263,13 +5284,13 @@ function showInvite(ping) {
   if (Date.now() < BR.shut || brMine() || (RAID.on && !RAID.solo)) return;
   const n = BR.ids.length;
   $('biTxt').textContent = `${BR.nicks[BR.host] || '팀원'}님이 토벌대를 모으는 중 · ${n}명 모임 (최소 ${BOSS_MIN}명)`;
-  $('bossInvite').classList.add('on');
+  BR.mini = false; renderParty(); const bp = $('bossParty'); if (ping) { bp.classList.remove('ping'); void bp.offsetWidth; bp.classList.add('ping'); }
   if (ping) {
     chime(); feed(`👹 <b>${esc(BR.nicks[BR.host] || '팀원')}</b>님이 보스 레이드에 초대했어요! 화면 위 [⚔️ 참가]`);
     if (document.hidden) { blinkTitle('👹 보스 레이드 초대!'); try { if (window.Notification?.permission === 'granted') new Notification('👹 거인 춘식대장 출현!', { body: `${BR.nicks[BR.host] || '팀원'}님이 보스 레이드에 초대했어요` }); } catch (e) {} }
   }
 }
-function hideInvite() { $('bossInvite').classList.remove('on'); }
+function hideInvite() { $('bossInvite').classList.remove('on'); renderParty(); }
 $('biJoin').onclick = e => { e.currentTarget.blur(); openBoss(); };
 $('biNo').onclick = () => { BR.shut = Date.now() + 60000; hideInvite(); };
 $('btnBossClose').onclick = () => show(null);
@@ -5288,6 +5309,7 @@ $('btnBossSolo').onclick = () => {
 };
 $('btnBossStart').onclick = () => {
   if (BR.host !== myPid()) return;
+  show(null); startReady(); return;
   const ids = BR.ids.filter(id => id === myPid() || others.has(id)), need = BOSS_MIN;
   if (ids.length < need) { renderBoss(); return; }
   const o = { host: myPid(), ids, nicks: BR.nicks, hp: bossHpFor(ids.length) };
@@ -5297,7 +5319,119 @@ setInterval(() => {
   if (BR.phase === 'recruit' && BR.host !== myPid() && Date.now() - BR.seen > 7000) { BR.phase = 'idle'; hideInvite(); if ($('scrBoss').classList.contains('on')) { show(null); feed('👹 보스 레이드 모집이 끝났어요'); } }
   if (BR.phase === 'recruit' && BR.host === myPid() && Date.now() - BR.sentT > 2000) { BR.ids = BR.ids.filter(id => id === myPid() || others.has(id)); brBroadcast(); if ($('scrBoss').classList.contains('on')) renderBoss(); }
 }, 1000);
+
+/* ---------- 👹 토벌대 모집 상태창 (모두에게 보임) + 입장 수락 팝업 ---------- */
+function brJoin() {
+  if (!me || brMine() || BR.phase !== 'recruit') return;
+  if (BR.ids.length >= BOSS_MAX) return feed(`👹 토벌대가 꽉 찼어요 (최대 ${BOSS_MAX}명)`);
+  if (RACE.on) return feed('🏎️ 레이스 끝나고 참가해요');
+  if (me.outside) backToOffice();
+  BR.ids.push(myPid()); BR.nicks[myPid()] = me.nick;
+  room?.send({ type: 'broadcast', event: 'bjoin', payload: { id: myPid(), nick: me.nick } });
+  feed('⚔️ 토벌대에 합류했어요! 다 모이면 입장 확인 창이 떠요'); renderParty();
+}
+function renderParty() {
+  const el = $('bossParty'); if (!el) return;
+  const on = !!me && BR.phase === 'recruit' && !RAID.on && !LITE && !leaving && !BR.ready;
+  el.classList.toggle('on', on); if (!on) return;
+  const n = BR.ids.length, mine = brMine(), host = BR.host === myPid(), full = n >= BOSS_MIN;
+  const mini = !!BR.mini && !mine; el.classList.toggle('mini', mini);
+  if (mini) { el.innerHTML = `👹 토벌대 모집 ${n}/${BOSS_MIN}`; el.onclick = () => { BR.mini = false; renderParty(); }; return; }
+  el.onclick = null;
+  const auto = host && full && BR.fullAt ? Math.max(0, Math.ceil((BR.fullAt + 15000 - Date.now()) / 1000)) : 0;
+  const sub = full ? (n >= BOSS_MAX ? `${n}/${BOSS_MAX}명 꽉 참!` : `${n}명 (최대 ${BOSS_MAX}) · 더 와도 돼요! `) + (host ? (auto ? `${auto}초 뒤 자동 출발 확인` : '') : '곧 입장 확인 창이 떠요') : `${n}/${BOSS_MIN}명 · ${BOSS_MIN - n}명 더 모이면 출발 (최대 ${BOSS_MAX}명)`;
+  el.innerHTML = `<div class="t"><span style="font-size:24px">👹</span><b>${full ? '토벌대 준비 완료!' : '춘식대장 토벌대 모집 중'}<br><small>${esc(BR.nicks[BR.host] || '팀원')}님 파티 · ${sub}</small></b></div>
+    <div class="ms">${BR.ids.map(id => `<span>${id === BR.host ? '👑' : '⚔️'} ${esc(BR.nicks[id] || '팀원')}${id === myPid() ? '(나)' : ''}</span>`).join('')}${Array.from({ length: Math.max(0, BOSS_MIN - n) }, () => '<span class="em">⌛ 빈자리</span>').join('')}</div>
+    <div class="pg"><i style="width:${Math.min(100, full ? n / BOSS_MAX * 100 : n / BOSS_MIN * 100)}%;${full ? "background:linear-gradient(90deg,#22c55e,#facc15)" : ""}"></i></div>
+    <div class="bt">${!mine ? (n >= BOSS_MAX ? '<button disabled>꽉 찼어요</button>' : '<button class="pri" data-p="join">⚔️ 참가하기</button>') + '<button data-p="min">접기</button>' : host ? `${full ? '<button class="go" data-p="go">✅ 지금 입장 확인 보내기</button>' : ''}<button data-p="room">파티 창</button><button data-p="leave">해산</button>` : '<button data-p="room">파티 창</button><button data-p="leave">나가기</button>'}</div>`;
+  el.querySelectorAll('button').forEach(b => b.onclick = ev => {
+    ev.stopPropagation(); b.blur(); const c = b.dataset.p;
+    if (c === 'join') brJoin(); if (c === 'min') { BR.mini = true; renderParty(); }
+    if (c === 'room') { renderBoss(); show('scrBoss'); } if (c === 'go') startReady(); if (c === 'leave') $('btnBossLeave').click();
+  });
+}
+function startReady() {
+  if (BR.host !== myPid() || BR.phase !== 'recruit' || BR.ready) return;
+  const ids = BR.ids.filter(id => id === myPid() || others.has(id));
+  if (ids.length < BOSS_MIN) { feed(`👹 최소 ${BOSS_MIN}명이 있어야 해요`); renderParty(); return; }
+  BR.ready = { host: myPid(), ids, acc: [myPid()], until: Date.now() + 15000 };
+  readySend(); showReady(true); renderParty();
+}
+function readySend() { const R = BR.ready; if (!R || R.host !== myPid()) return; room?.send({ type: 'broadcast', event: 'bready', payload: { host: R.host, ids: R.ids, nicks: BR.nicks, acc: R.acc, left: Math.max(0, R.until - Date.now()) } }); }
+function showReady(ping) {
+  const R = BR.ready; if (!R) return hideReady();
+  if (show && $('scrBoss').classList.contains('on')) show(null);
+  $('bossReady').classList.add('on');
+  const mineOk = R.acc.includes(myPid());
+  $('brList').innerHTML = R.ids.map(id => `<span class="${R.acc.includes(id) ? 'ok' : ''}">${R.acc.includes(id) ? '✅' : '⌛'} ${esc(BR.nicks[id] || '팀원')}</span>`).join('');
+  const left = Math.max(0, R.until - Date.now());
+  $('brBar').style.width = (left / 15000 * 100) + '%';
+  $('brLeft').textContent = `${R.acc.length}/${R.ids.length}명 수락 · ${Math.ceil(left / 1000)}초 남음 (시간 안에 수락한 사람끼리 ${BOSS_MIN}명 이상이면 출발)`;
+  $('brYes').parentElement.style.display = mineOk ? 'none' : ''; $('brWait').style.display = mineOk ? '' : 'none';
+  if (ping) { chime(); if (document.hidden) { blinkTitle('👹 입장 수락하세요!'); try { if (window.Notification?.permission === 'granted') new Notification('👹 토벌대가 다 모였어요!', { body: '15초 안에 수락하면 같이 입장해요' }); } catch (e) {} } }
+}
+function hideReady() { $('bossReady').classList.remove('on'); }
+function readyGo(ids) {
+  BR.ready = null; hideReady();
+  const o = { host: myPid(), ids, nicks: BR.nicks, hp: bossHpFor(ids.length) };
+  room?.send({ type: 'broadcast', event: 'bgo', payload: o }); onBossGo(o);
+}
+function readyCheck() {   // 방장만: 다 수락하면 바로, 시간이 다 되면 수락한 사람끼리
+  const R = BR.ready; if (!R || R.host !== myPid()) return;
+  R.ids = R.ids.filter(id => id === myPid() || others.has(id)); R.acc = R.acc.filter(id => R.ids.includes(id));
+  if (R.ids.length && R.ids.every(id => R.acc.includes(id))) { if (R.acc.length >= BOSS_MIN) return readyGo(R.acc); }
+  if (Date.now() >= R.until || R.ids.length < BOSS_MIN) {
+    if (R.acc.length >= BOSS_MIN) return readyGo(R.acc);
+    BR.ready = null; hideReady(); BR.ids = BR.ids.filter(id => R.acc.includes(id) || !R.ids.includes(id)); BR.fullAt = 0;
+    room?.send({ type: 'broadcast', event: 'brcancel', payload: { host: myPid(), acc: R.acc } });
+    feed(`👹 수락한 사람이 ${BOSS_MIN}명이 안 돼서 다시 모집해요 (수락 ${R.acc.length}명)`); brBroadcast(); renderParty();
+  }
+}
+$('brYes').onclick = e => {
+  e.currentTarget.blur(); const R = BR.ready; if (!R) return;
+  if (!R.acc.includes(myPid())) R.acc.push(myPid());
+  if (R.host === myPid()) { readySend(); readyCheck(); } else room?.send({ type: 'broadcast', event: 'bacc', payload: { id: myPid() } });
+  showReady();
+};
+$('brNo').onclick = e => {
+  e.currentTarget.blur(); const R = BR.ready; if (!R) return;
+  BR.ready = null; hideReady();
+  if (R.host === myPid()) { room?.send({ type: 'broadcast', event: 'bcancel', payload: { host: myPid() } }); BR.phase = 'idle'; feed('👹 파티를 해산했어요'); }
+  else { room?.send({ type: 'broadcast', event: 'bdecl', payload: { id: myPid() } }); BR.ids = BR.ids.filter(i => i !== myPid()); BR.shut = Date.now() + 30000; feed('👹 이번 토벌은 빠졌어요'); }
+  renderParty();
+};
+setInterval(() => {
+  const now = Date.now();
+  if (BR.phase === 'recruit' && BR.host === myPid() && !BR.ready) {   // 4명 넘게 모인 채 15초 지나면 자동으로 입장 확인
+    const n = BR.ids.filter(id => id === myPid() || others.has(id)).length;
+    if (n >= BOSS_MAX) startReady();   // 20명 꽉 차면 바로
+    else if (n >= BOSS_MIN) { if (!BR.fullAt || BR.fullN !== n) { BR.fullAt = now; BR.fullN = n; } else if (now - BR.fullAt > 15000) startReady(); }   // 새로 올 때마다 15초 다시
+    else BR.fullAt = 0;
+  }
+  if (BR.ready) { readyCheck(); if (BR.ready) { if (BR.ready.host === myPid() && now - (BR.ready.sent || 0) > 1000) { BR.ready.sent = now; readySend(); } showReady(); if (BR.ready.host !== myPid() && now > BR.ready.until + 6000) { BR.ready = null; hideReady(); } } }
+  renderParty();
+}, 500);
+function setupPartyNet() {
+  room.on('broadcast', { event: 'bready' }, ({ payload: o }) => {
+    if (!o.ids.includes(myPid()) || RAID.on) return;
+    const first = !BR.ready;
+    BR.nicks = { ...BR.nicks, ...o.nicks };
+    BR.ready = { host: o.host, ids: o.ids, acc: [...new Set([...(o.acc || []), ...(BR.ready?.acc || []).filter(id => id === myPid())])], until: Date.now() + o.left };
+    showReady(first); renderParty();
+  });
+  room.on('broadcast', { event: 'bacc' }, ({ payload: o }) => { const R = BR.ready; if (!R || R.host !== myPid()) return; if (!R.acc.includes(o.id)) R.acc.push(o.id); readySend(); readyCheck(); });
+  room.on('broadcast', { event: 'bdecl' }, ({ payload: o }) => {
+    if (BR.host === myPid()) { BR.ids = BR.ids.filter(i => i !== o.id); if (BR.ready) { BR.ready.ids = BR.ready.ids.filter(i => i !== o.id); readySend(); readyCheck(); } brBroadcast(); renderParty(); }
+  });
+  room.on('broadcast', { event: 'brcancel' }, ({ payload: o }) => {
+    if (!BR.ready || BR.ready.host !== o.host) return;
+    const was = BR.ready.acc.includes(myPid()) || o.acc.includes(myPid()); BR.ready = null; hideReady();
+    feed(was ? '👹 수락한 사람이 모자라서 다시 모집해요' : '👹 시간 안에 수락하지 않아서 이번 토벌에서 빠졌어요');
+    renderParty();
+  });
+}
 function setupRaidNet() {
+  setupPartyNet();
   room.on('broadcast', { event: 'binv' }, ({ payload: o }) => {
     if (RAID.on) return;
     const was = BR.phase === 'recruit' && BR.host === o.host;
@@ -5305,7 +5439,7 @@ function setupRaidNet() {
     if (!brMine()) showInvite(!was || !!o.first); else hideInvite();
     if ($('scrBoss').classList.contains('on')) renderBoss();
   });
-  room.on('broadcast', { event: 'bjoin' }, ({ payload: o }) => { if (BR.host !== myPid() || BR.phase !== 'recruit') return; if (!BR.ids.includes(o.id)) { BR.ids.push(o.id); BR.nicks[o.id] = o.nick; feed(`👹 <b>${esc(o.nick)}</b>님이 토벌대에 합류! (${BR.ids.length}명)`); } brBroadcast(); renderBoss(); });
+  room.on('broadcast', { event: 'bjoin' }, ({ payload: o }) => { if (BR.host !== myPid() || BR.phase !== 'recruit' || BR.ids.length >= BOSS_MAX) return; if (!BR.ids.includes(o.id)) { BR.ids.push(o.id); BR.nicks[o.id] = o.nick; feed(`👹 <b>${esc(o.nick)}</b>님이 토벌대에 합류! (${BR.ids.length}명)`); } brBroadcast(); renderBoss(); });
   room.on('broadcast', { event: 'bleave' }, ({ payload: o }) => { if (BR.host !== myPid()) return; BR.ids = BR.ids.filter(i => i !== o.id); brBroadcast(); renderBoss(); });
   room.on('broadcast', { event: 'bcancel' }, ({ payload: o }) => { if (BR.host !== o.host) return; BR.phase = 'idle'; hideInvite(); if ($('scrBoss').classList.contains('on')) { show(null); feed('👹 방장이 보스 레이드 모집을 취소했어요'); } });
   room.on('broadcast', { event: 'bgo' }, ({ payload: o }) => onBossGo(o));
@@ -5316,7 +5450,7 @@ function setupRaidNet() {
   room.on('broadcast', { event: 'bend' }, ({ payload: o }) => onBossEnd(o));
 }
 function onBossGo(o) {
-  BR.phase = 'idle'; hideInvite();
+  BR.phase = 'idle'; BR.ready = null; hideReady(); hideInvite();
   if (!o.ids.includes(myPid())) { feed(`👹 토벌대 ${o.ids.length}명이 거인 춘식대장과 싸우러 갔어요! 응원해 주세요 📣`); RAID.live = { n: o.ids.length, seen: Date.now() }; if ($('scrBoss').classList.contains('on')) show(null); return; }
   enterRaid(o);
 }
@@ -6203,7 +6337,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
