@@ -254,6 +254,13 @@ body.lite.in-office #liteTip.hide { display: none !important; }
 @media (max-width: 760px) { #todoPanel { display: none !important; } #feed { top: 110px !important; } }
 #topRight { z-index: 20 !important; }
 #menu { box-shadow: 0 8px 24px rgba(90,60,30,.28); }
+#doomCount { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 25; display: none; flex-direction: column; align-items: center; pointer-events: none; color: #fff; text-shadow: 0 0 24px #ff3a00, 0 4px 0 #7a1000; }
+#doomCount.on { display: flex; }
+#doomCount small { font-size: 26px; letter-spacing: 2px; }
+#doomCount b { font-size: 150px; line-height: 1; font-weight: 400; animation: dcPulse 1s infinite; }
+@keyframes dcPulse { 0% { transform: scale(1.35); opacity: 1; } 80% { transform: scale(.95); opacity: .85; } 100% { transform: scale(.9); opacity: .6; } }
+body.doomEnd::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 4; box-shadow: inset 0 0 160px 40px rgba(255,40,0,.55); animation: vig 1.1s infinite alternate; }
+@keyframes vig { from { opacity: .35; } to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -304,6 +311,7 @@ body.lite.in-office #liteTip.hide { display: none !important; }
 </div>
 <div id="fightBtns" class="hud"><button class="pill" data-k="punch">👊 펀치 (F)</button><button class="pill" data-k="kick">🦶 발차기 (G)</button></div>
 <div id="flash"></div>
+<div id="doomCount"><small>☄️ 충돌까지</small><b></b></div>
 <div id="liteTip" class="hud"><b>지금은 2D 간단 모드예요</b><span>크롬 주소창에 <code>chrome://restart</code> 입력 → 엔터 (탭은 그대로 돌아와요) → 다시 열면 3D</span><button class="pill" id="liteCopy">주소 복사</button><button class="pill" id="liteClose">✕</button></div>
 <div id="scrBye" class="screen">
   <div class="card center">
@@ -317,7 +325,8 @@ body.lite.in-office #liteTip.hide { display: none !important; }
   <div class="card center">
     <div style="font-size:54px">☄️🌋</div>
     <h1>지구 멸망… 은 아니고 퇴근 시간!</h1>
-    <p class="sub">오늘 하루도 살아남았어요. 이제 집에 갈 시간 🎉</p>
+    <p class="sub">오늘 하루도 살아남았어요. 스트레스 다 풀렸나요? 🎉</p>
+    <p class="sub" id="doomStats" style="font-size:16px;color:var(--orange-d)"></p>
     <button class="btn" id="btnDoomHome">🛗 엘리베이터 타고 퇴근</button>
     <a href="#" class="hint" id="btnDoomStay" style="display:block;margin-top:10px">😭 조금만 더 일할게요</a>
   </div>
@@ -976,6 +985,7 @@ function collide(p, r = 0.35) {
 }
 function stepAgent(a, dt, t) {
   const p = a.mesh.position;
+  if (a.blown) { blowStep(a, dt, t); setTag(a); return; }
   let moving = false;
   if (a.path.length) {
     const [tx, tz] = a.path[0];
@@ -1038,7 +1048,7 @@ function stepAgent(a, dt, t) {
     a.lastZone = zn;
   }
   zoneMotion(a, t, moving, zn);
-  fightPose(a); activityPose(a, t);
+  fightPose(a); activityPose(a, t); panicPose(a, t);
   setTag(a);
 }
 function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
@@ -1557,7 +1567,7 @@ function standUp() {
   me.sitting = null; me.mesh.position.y = 0; lastPos = '';
   setMode(modeBeforeSit === 'seat' ? 'office' : modeBeforeSit);
 }
-function toggleSit() { if (!me) return; if (me.sitting) standUp(); else if (nearSit) sitDown(nearSit); }
+function toggleSit() { if (!me || mode === 'doom') return; if (me.sitting) standUp(); else if (nearSit) sitDown(nearSit); }
 sitBtn.onclick = toggleSit;
 function updateSitButton() {
   if (!me) return;
@@ -1852,7 +1862,7 @@ function attack(kind) {
   const tg = nearestOther();
   if (tg) { const q = tg[1].mesh.position, p = me.mesh.position; me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); lastPos = ''; }
   room?.send({ type: 'broadcast', event: 'hit', payload: { from: myId, to: null, kind } });   // 상대 화면에서도 같은 동작
-  if (!tg) return;
+  if (!tg) { if (doomK > 0.2 && !LITE) stressBlast(kind); return; }
   const [id, a] = tg;
   setTimeout(() => {   // 주먹·발이 닿는 순간에 맞게
     if (!others.has(id)) return;
@@ -1945,7 +1955,7 @@ function fightPose(a) {
 }
 function updateFightButtons() {
   const el = $('fightBtns');
-  const on = me && !leaving && !me.ko && !me.sitting && !!nearestOther();
+  const on = me && !leaving && !me.ko && !me.sitting && (!!nearestOther() || doomK > 0.2);
   el.style.display = on ? '' : 'none';
 }
 document.querySelectorAll('#fightBtns button').forEach(b => { b.onclick = () => { attack(b.dataset.k); b.blur(); }; });
@@ -2066,7 +2076,7 @@ function activityTick(dt) {   // 사용 중인 런닝머신 벨트 굴리기, �
    (테스트: 주소 뒤에 ?doom=0.7  또는  ?doom=end → 15초 뒤 멸망)
    ========================================================= */
 const DOOM_Q = new URLSearchParams(location.search).get('doom');
-const offOverride = DOOM_Q === 'end' ? Date.now() + 15000 : null;
+const offOverride = DOOM_Q === 'end' ? Date.now() + 25000 : null;
 function offInfo() {
   const now = new Date(); let off;
   if (offOverride) off = new Date(offOverride); else { off = new Date(now); off.setHours(CONFIG.offHour, 0, 0, 0); }
@@ -2134,6 +2144,15 @@ function spawnMeteor(big) {
   METEORS.push({ g, scene, dir, left: dist, speed: big ? 90 : rnd(70, 110), size, inside, big, target });
 }
 function impact(m) {
+  if (m.stress != null) {   // 스트레스 펀치 명중
+    const it = office.userData.cityItems[m.stress];
+    toppleCity(m.stress, 0); smashCount++;
+    const b = new THREE.Mesh(meteorGeo, new THREE.MeshBasicMaterial({ color: 0x9ff0ff, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+    b.position.set(it.x, GROUND_Y + it.h * 0.6, it.z); office.add(b); BLASTS.push({ b, scene: office, t: 0, size: Math.max(it.w, it.d) * 0.9 });
+    shake(0.25, 0.3);
+    if (smashCount === 1 || smashCount % 5 === 0) feed(`👊 스트레스 펀치!! 빌딩 <b>${smashCount}</b>개째 와르르~`);
+    return;
+  }
   const b = new THREE.Mesh(meteorGeo, new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.8, depthWrite: false }));
   b.position.copy(m.target); m.scene.add(b); BLASTS.push({ b, scene: m.scene, t: 0, size: m.size * (m.big ? 8 : 5) });
   if (m.big) return bigImpact();
@@ -2248,12 +2267,18 @@ function ruinAt(scene, x, z, r) {
   if (!ruinWarned) { ruinWarned = true; feed('🏚️ 건물이 무너지고 있어요!!'); }
 }
 // 마지막 대충돌: 세상이 다 무너짐
-function apocalypse() {
+function apocalypse(c = new THREE.Vector3()) {
   if (LITE) return;
-  feed('🌋 세상이 무너지고 있어요!!!');
-  // 창밖: 중심에서 바깥으로 파도처럼 전부 붕괴
-  (office.userData.cityItems || []).forEach((it, i) => toppleCity(i, Math.hypot(it.x, it.z) / 45 + rnd(0, 0.8)));
-  const tw = office.userData.twin; if (tw) topple(office, tw.obj, tw.h, 0.8);
+  setTimeout(() => feed('🌋 세상이 무너지고 있어요!!!'), 600);
+  const WS = 130;   // 충격파 속도
+  (office.userData.cityItems || []).forEach((it, i) => toppleCity(i, Math.hypot(it.x - c.x, it.z - c.z) / WS + rnd(0, 0.4)));
+  const tw = office.userData.twin; if (tw) topple(office, tw.obj, tw.h, Math.hypot(70 - c.x, -6 - c.z) / WS);
+  const hitOffice = Math.hypot(c.x, c.z) / WS * 1000;
+  setTimeout(() => officeHit(c), hitOffice);
+}
+function officeHit(c) {
+  shake(1.8, 2.5); document.body.classList.add('doom1'); setTimeout(() => document.body.classList.remove('doom1'), 60);
+  blowAll(c);
   // 전경: 쌍둥이 타워·저층부·주변 빌딩
   (campus.userData.ruins || []).forEach(rb => topple(campus, rb.obj, rb.h, Math.hypot(rb.obj.position.x, rb.obj.position.z) / 50 + rnd(0, 0.6), rb.extra || []));
   if (campus.userData.band) campus.userData.band.visible = false;
@@ -2279,19 +2304,166 @@ function apocalypse() {
   dust(office, 2, 0, 0, 10, 10, 0xb0a090);
 }
 
-let finaleRun = false;
+let finaleRun = false, smashCount = 0;
+/* ---------- 마지막 1분: 거대 운석이 하늘을 가로질러 다가옴 (모든 사람 시계 기준으로 같은 위치) ---------- */
+const BIG_T = new THREE.Vector3(110, GROUND_Y, -150), BIG_DIR = new THREE.Vector3(-0.3, -0.75, 0.6).normalize(), BIG_DIST = 700, BIG_SIZE = 34;
+let BIG = null;
+function spawnBig() {
+  const g = new THREE.Group(), M = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o >= 1, fog: false });
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(BIG_SIZE, 1), M(0x5a2a14, 1)); g.add(core);
+  const lava = new THREE.Mesh(new THREE.IcosahedronGeometry(BIG_SIZE * 1.03, 1), new THREE.MeshBasicMaterial({ color: 0xff6a1a, wireframe: true, fog: false })); g.add(lava);
+  const glow = new THREE.Mesh(meteorGeo, M(0xff7a2a, 0.45)); glow.scale.setScalar(BIG_SIZE * 1.6); g.add(glow);
+  const halo = new THREE.Mesh(meteorGeo, M(0xffc46a, 0.18)); halo.scale.setScalar(BIG_SIZE * 2.6); g.add(halo);
+  const trail = new THREE.Mesh(trailGeo, M(0xff8a3d, 0.5)); trail.scale.set(BIG_SIZE * 1.4, BIG_SIZE * 22, BIG_SIZE * 1.4); trail.position.y = BIG_SIZE * 11;
+  const tw = new THREE.Group(); tw.add(trail); tw.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), BIG_DIR.clone().negate()); g.add(tw);
+  office.add(g); BIG = { g, core, lava, glow, smokeT: 0 };
+}
+function bigTick(dt, ms) {
+  if (!BIG || BIG.hit) return;
+  const r = THREE.MathUtils.clamp(ms / 60000, 0, 1), remain = Math.pow(r, 1.5) * BIG_DIST;
+  BIG.g.position.copy(BIG_T).addScaledVector(BIG_DIR, -remain);
+  BIG.core.rotation.x += dt * 0.4; BIG.core.rotation.y += dt * 0.25; BIG.lava.rotation.copy(BIG.core.rotation);
+  BIG.glow.scale.setScalar(BIG_SIZE * (1.6 + Math.sin(performance.now() / 90) * 0.08));
+  BIG.smokeT -= dt; if (BIG.smokeT <= 0) { BIG.smokeT = 0.12; dust(office, BIG.g.position.x, BIG.g.position.y, BIG.g.position.z, BIG_SIZE * 1.2, 1, Math.random() < 0.5 ? 0xff7a2a : 0x4a2a1a); }
+  shake(Math.min(0.5, (1 - r) * 0.5), 0.2);   // 가까워질수록 땅이 흔들림
+  if (ms <= 12000 && !BIG.cam && !leaving) { BIG.cam = true; enterDoomCam(); }
+  if (ms <= 0) { BIG.hit = true; office.remove(BIG.g); bigImpact(); }
+}
 function finale() {
   finaleRun = true;
-  feed('☄️ 거대한 운석이 다가와요!!!');
-  if (LITE) setTimeout(bigImpact, 2500); else spawnMeteor(true);
+  document.body.classList.add('doomEnd');
+  feed('☄️ 하늘에 거대한 운석이 나타났어요!!! 1분 뒤 충돌!');
+  feed('👊 F·G로 창밖 빌딩에 스트레스 펀치를 날려보세요!');
+  if (LITE) setTimeout(bigImpact, Math.max(0, offInfo().ms)); else spawnBig();
+}
+// 멸망 카메라: 사무실 안에서 운석을 올려다보다가 → 충돌 후 하늘 높이 올라가 무너지는 도시를 빙 돌며 보여줌
+const DCAM = { t: 0 };
+function enterDoomCam() {
+  if (LITE || leaving) return;
+  if (me?.sitting) { me.sitting = null; me.mesh.position.y = 0; lastPos = ''; }
+  mode = 'doom'; DCAM.t = 0; controls.enabled = false; setFov(55);
+  document.querySelectorAll('#modes button').forEach(b => b.classList.remove('on'));
+  followLook.copy(BIG ? BIG.g.position : BIG_T);
+}
+function doomCam(dt) {
+  DCAM.t += dt;
+  const hitAt = BIG?.hitAt;
+  if (!hitAt) {
+    const p = me ? me.mesh.position : new THREE.Vector3();
+    camWant.set(p.x * 0.3 - 1, 2.1, Math.min(9, p.z * 0.3 + 6.5));
+    lookWant.copy(BIG ? BIG.g.position : BIG_T);
+    camera.position.lerp(camWant, 1 - Math.exp(-dt * 2));
+    followLook.lerp(lookWant, 1 - Math.exp(-dt * 4));
+  } else {
+    const e = (performance.now() - hitAt) / 1000;
+    if (e > 1.4) {
+      const c = new THREE.Vector3(55, GROUND_Y, -70), an = 1.9 - (e - 1.4) * 0.09;
+      camWant.set(c.x + Math.cos(an) * 190, 60 + Math.min(e - 1.4, 5) * 9, c.z + Math.sin(an) * 190);
+      lookWant.set(c.x, GROUND_Y + 12, c.z);
+      camera.position.lerp(camWant, 1 - Math.exp(-dt * 1.6));
+      followLook.lerp(lookWant, 1 - Math.exp(-dt * 1.6));
+    }
+  }
+  camera.lookAt(followLook); controls.target.copy(followLook);
 }
 function bigImpact() {
-  document.body.classList.add('doom1'); setTimeout(() => document.body.classList.remove('doom1'), 80);
-  shake(1.6, 2.5); feed('💥 쾅!!! 지구 멸망…?'); apocalypse(); setTimeout(() => shake(0.6, 6), 2400);
-  setTimeout(() => { if (!leaving) show('scrDoom'); }, 7000);   // 무너지는 장면을 좀 보여준 뒤
+  document.body.classList.remove('doomEnd'); $('doomCount').classList.remove('on');
+  document.body.classList.add('doom1'); setTimeout(() => document.body.classList.remove('doom1'), 120);
+  shake(2.4, 3.5); feed('💥💥💥 쾅!!!!! 지구 멸망…?');
+  if (BIG) BIG.hitAt = performance.now();
+  if (!LITE) {
+    if (mode !== 'doom' && !leaving) enterDoomCam();
+    if (BIG) BIG.hitAt = performance.now();
+    if (office.fog) { office.fog.near = 160; office.fog.far = 900; }
+    // 불덩이 + 충격파 고리
+    const fb = new THREE.Mesh(meteorGeo, new THREE.MeshBasicMaterial({ color: 0xffd080, transparent: true, opacity: 0.95, depthWrite: false, fog: false }));
+    fb.position.copy(BIG_T); office.add(fb); BLASTS.push({ b: fb, scene: office, t: 0, size: 110 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 96), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.copy(BIG_T).setY(GROUND_Y + 2); office.add(ring); WAVES.push({ m: ring, t: 0 });
+    dust(office, BIG_T.x, GROUND_Y, BIG_T.z, 90, 8, 0x5a3a2a);
+    for (let i = 0; i < 14; i++) fire(office, BIG_T.x + rnd(-60, 60), GROUND_Y + 2, BIG_T.z + rnd(-60, 60), rnd(8, 18));
+    apocalypse(BIG_T);
+  }
+  setTimeout(() => {
+    if (leaving) return;
+    $('doomStats').innerHTML = `🏚️ 무너진 빌딩 <b>${fallenCity.size}</b>개 · 👊 내가 부순 빌딩 <b>${smashCount}</b>개`;
+    show('scrDoom');
+  }, LITE ? 2300 : 11000);
+}
+const WAVES = [];
+function waveTick(dt) {
+  for (let i = WAVES.length - 1; i >= 0; i--) {
+    const w = WAVES[i]; w.t += dt / 5;
+    w.m.scale.setScalar(4 + 650 * (1 - Math.pow(1 - Math.min(w.t, 1), 2))); w.m.material.opacity = 0.9 * (1 - w.t);
+    if (w.t >= 1) { office.remove(w.m); WAVES.splice(i, 1); }
+  }
+}
+// 사람들이 충격파에 날아감
+function blowAll(from) {
+  agents.forEach(a => {
+    if (!a.mesh.visible) return;
+    if (a.isMe && leaving) return;
+    if (a.sitting) { a.sitting = null; a.mesh.position.y = 0; }
+    const p = a.mesh.position, dx = p.x - from.x, dz = p.z - from.z, d = Math.hypot(dx, dz) || 1, sp = rnd(3.5, 6.5);
+    a.path = []; a.atk = null;
+    a.blown = { t: 0, vx: dx / d * sp + rnd(-1.5, 1.5), vz: dz / d * sp + rnd(-1.5, 1.5), vy: rnd(7, 10), spin: rnd(7, 11) * (Math.random() < 0.5 ? -1 : 1), y: 0, land: 0 };
+    bubble(a, ['으아아아악!!!', '살려줘어어!!', '퇴근 시켜줘!!!', '엄마아아!!', '내 노트북!!!'][Math.floor(Math.random() * 5)], 2500, true);
+  });
+  if (me && !leaving) { setHP(me, me.hp - 10); saveCond(); }
+}
+function blowStep(a, dt, t) {
+  const B = a.blown, u = a.mesh.userData, p = a.mesh.position;
+  B.t += dt;
+  if (!B.land) {
+    B.vy -= 20 * dt; B.y += B.vy * dt; p.x += B.vx * dt; p.z += B.vz * dt;
+    if (a.isMe) collide(p);
+    a.mesh.rotation.x += B.spin * dt; p.y = Math.max(0, B.y);
+    u.arms.forEach((r, i) => { r.rotation.x = -2.5 + Math.sin(t * 25 + i) * 0.6; r.rotation.z = (i ? 1 : -1) * (1 + Math.sin(t * 20) * 0.3); });
+    u.legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 22 + i * 3) * 0.9; });
+    if (B.y <= 0 && B.vy < 0) { B.land = B.t; a.mesh.rotation.x = -Math.PI / 2; p.y = 0.3; shake(0.15, 0.2); }
+  } else {
+    const e = B.t - B.land;
+    u.arms.forEach(r => { r.rotation.x = -0.3; r.rotation.z = 0.9; }); u.legs.forEach(l => { l.rotation.x = 0; });
+    if (e < 2.2) { a.mesh.rotation.x = -Math.PI / 2; p.y = 0.3; if (e > 0.6 && !B.said) { B.said = true; bubble(a, ['😵‍💫', '…살았다?', '아이고 허리야', '😭'][Math.floor(Math.random() * 4)], 1800); } }
+    else if (e < 2.8) { const k = (e - 2.2) / 0.6; a.mesh.rotation.x = -Math.PI / 2 * (1 - k); p.y = 0.3 * (1 - k); }
+    else { a.mesh.rotation.x = 0; p.y = 0; a.blown = null; if (a.isMe) lastPos = ''; }
+  }
+}
+// 공포: 마지막 1분 동안 다들 두 팔 들고 허둥지둥
+const PANIC = ['으아아악!!', '저거 뭐야?!', '살려줘!!', '퇴근 시켜줘!!', '☄️☄️☄️', '엄마!!', '저장 안 했는데!!'];
+function panicPose(a, t) {
+  if (!finaleRun || BIG?.hit || a.sitting || a.ko || a.blown || LITE) return;
+  const u = a.mesh.userData, ph = t * 11 + a.nick.length;
+  u.arms[0].rotation.x = -2.7 + Math.sin(ph) * 0.45; u.arms[1].rotation.x = -2.7 + Math.sin(ph + 2) * 0.45;
+  u.arms[0].rotation.z = -0.5 - Math.sin(ph * 0.7) * 0.25; u.arms[1].rotation.z = 0.5 + Math.sin(ph * 0.8) * 0.25;
+  u.head.rotation.y = Math.sin(t * 7 + a.nick.length) * 0.4; u.head.rotation.x = -0.25;
+  u.body.position.x = Math.sin(t * 40) * 0.015;
+  const now = performance.now();
+  if (now > (a.panicT || 0)) { if (a.panicT) bubble(a, PANIC[Math.floor(Math.random() * PANIC.length)], 1600); a.panicT = now + 2500 + Math.random() * 4000; }
+}
+// 스트레스 펀치: 주먹에서 에너지 탄이 날아가 창밖 빌딩을 무너뜨림
+function stressBlast(kind) {
+  const items = office.userData.cityItems || [];
+  const alive = items.map((it, i) => i).filter(i => !fallenCity.has(i) && !items[i].aimed && Math.hypot(items[i].x, items[i].z) < 230);
+  if (!alive.length) return feed('🏚️ 더 부술 빌딩이 없어요… 스트레스 다 풀렸죠? 😆');
+  const n = kind === 'kick' ? 3 : 1;
+  for (let k = 0; k < n && alive.length; k++) {
+    const i = alive.splice(Math.floor(Math.random() * alive.length), 1)[0], it = items[i]; it.aimed = true;
+    const start = me.mesh.position.clone().setY(1.3), target = new THREE.Vector3(it.x, GROUND_Y + it.h * 0.6, it.z);
+    const dir = target.clone().sub(start), dist = dir.length(); dir.normalize();
+    const g = new THREE.Group(), size = kind === 'kick' ? 0.7 : 0.5;
+    const core = new THREE.Mesh(meteorGeo, new THREE.MeshBasicMaterial({ color: 0xe6fbff, fog: false })); core.scale.setScalar(size); g.add(core);
+    const glow = new THREE.Mesh(meteorGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); glow.scale.setScalar(size * 2); g.add(glow);
+    const trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+    trail.scale.set(size, size * 16, size); trail.position.y = size * 8; g.add(trail);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().negate());
+    g.position.copy(start); office.add(g);
+    METEORS.push({ g, scene: office, dir, left: dist, speed: 140 + k * 20, size, stress: i, target });
+  }
+  bubble(me, kind === 'kick' ? '🦶 슈퍼 킥!!!' : '👊 스트레스 펀치!!', 900, true);
 }
 $('btnDoomHome').onclick = () => { show(null); goHome(); };
-$('btnDoomStay').onclick = e => { e.preventDefault(); show(null); feed('야근 화이팅… 😭 운석 조심하세요'); };
+$('btnDoomStay').onclick = e => { e.preventDefault(); show(null); if (!LITE) setMode('follow'); feed('야근 화이팅… 😭 폐허에서 일하기'); };
 // 화면 흔들림
 let shakeT = 0, shakeAmp = 0;
 const SHV = new THREE.Vector3();
@@ -2332,10 +2504,14 @@ function funTick(dt, t) {
     }
   }
   const doneToday = store.get('doomDone') === todayKey();
-  if (!finaleRun && !leaving && ms <= 0 && ms > -10 * 60e3 && (offOverride || !doneToday)) {
+  if (!finaleRun && !leaving && ms <= 60e3 && ms > -10 * 60e3 && (offOverride || !doneToday)) {
     if (!offOverride) store.set('doomDone', todayKey());
     finale();
   }
+  if (!LITE) { bigTick(dt, ms); waveTick(dt); }
+  const dc = $('doomCount');
+  if (finaleRun && ms > 0 && ms <= 10500 && !leaving) { dc.classList.add('on'); const n = String(Math.ceil(ms / 1000)); if (dc.lastChild.textContent !== n) dc.lastChild.textContent = n; }
+  else dc.classList.remove('on');
 }
 
 
@@ -2467,6 +2643,8 @@ function tick() {
     camWant.set(followLook.x + sx * cd, followLook.y + 8.5 * followZoom * (k + (1 - k) * 1.3), followLook.z + sz * cd);
     camera.position.lerp(camWant, 1 - Math.exp(-dt * 5));
     camera.lookAt(followLook); controls.target.copy(followLook);
+  } else if (mode === 'doom') {
+    doomCam(dt);
   } else if (mode === 'leave' && me) {
     // 퇴근: 뒤에서 엘리베이터 쪽을 바라보며 → 안에 타면 앞에서 문 닫히는 모습
     const p = me.mesh.position, inside = p.z > 14.9;
