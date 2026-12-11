@@ -347,6 +347,7 @@ body.in-office #condPop.on { display: flex !important; }
 @media (max-width: 760px) { #modes { bottom: 92px !important; } #actDock button { padding: 4px 7px; font-size: 11px; } }
 @media (max-width: 1350px) { #help { display: none !important; } }
 #help { bottom: 132px !important; }
+#chatIn::placeholder { color: #b49a74; }
 </style>
 </head>
 <body>
@@ -1308,8 +1309,12 @@ function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math
 
 /* ---------- 키보드 ---------- */
 const keys = {};
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; keys[e.key.toLowerCase()] = true; const k = e.key.toLowerCase(); if (e.repeat) return; if (k === 'e') toggleSit(); if (k === 'f' || k === 'g') fgPress(k); if (k === 'r') grabOrDrop(); if (k === 't') throwProp(); });
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+// 한글 자판이 켜져 있어도(ㅈㅁㄴㅇ) 자리 기준(e.code)으로 읽어서 WASD가 항상 먹게
+function keyOf(e) { const c = e.code || ''; if (c.startsWith('Key')) return c.slice(3).toLowerCase(); if (c === 'Space') return ' '; if (c.startsWith('Shift')) return 'shift'; if (c.startsWith('Arrow')) return c.toLowerCase(); return (e.key || '').toLowerCase(); }
+const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });   // 창을 벗어나면 눌린 키 풀기
+addEventListener('keydown', e => { if (typing(e)) return; const k = keyOf(e); keys[k] = true; if (e.repeat) return; if (k === 'e') toggleSit(); if (k === 'f' || k === 'g') fgPress(k); if (k === 'r') grabOrDrop(); if (k === 't') throwProp(); });
+addEventListener('keyup', e => { keys[keyOf(e)] = false; keys[(e.key || '').toLowerCase()] = false; });
 function keyMove(a, dt) {
   let f = 0, r = 0;
   if (keys['w'] || keys['arrowup']) f += 1; if (keys['s'] || keys['arrowdown']) f -= 1;
@@ -1342,7 +1347,7 @@ function keyMove(a, dt) {
 /* ---------- 바닥 클릭 이동 ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let downAt = null;
-renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; const a = document.activeElement; if (a && a !== document.body && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'BUTTON' || a.tagName === 'SELECT')) a.blur(); });
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || !me || leaving || me.ko || mode === 'campus' || mode === 'board') return;
   if (Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
@@ -1952,8 +1957,8 @@ function clearUnread() { unread = 0; $('unread').textContent = ''; document.titl
 function setupTeamUI() {
   if (teamUIReady) return; teamUIReady = true;
   REACTS.forEach(e => { const b = document.createElement('button'); b.textContent = e; b.title = '반응 보내기'; b.onclick = () => sendReact(e); $('reacts').appendChild(b); });
-  $('chatSend').onclick = sendChat;
-  $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendChat(); } if (e.key === 'Escape') e.target.blur(); });
+  $('chatSend').onclick = () => { sendChat(); $('chatSend').blur(); };
+  $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) sendChat(); e.target.blur(); e.stopPropagation(); } if (e.key === 'Escape') e.target.blur(); });
   $('chatIn').addEventListener('focus', clearUnread);
   $('chatHead').onclick = () => { $('chatPanel').classList.toggle('min'); clearUnread(); };
   $('teamHead').onclick = () => $('teamPanel').classList.toggle('min');
@@ -2301,7 +2306,7 @@ function updateFightButtons() {
 document.querySelectorAll('#fightBtns button').forEach(b => { b.onclick = () => { attack(b.dataset.k); b.blur(); }; });
 $('btnGrab').onclick = e => { grabOrDrop(); e.target.blur(); }; $('btnThrow').onclick = e => { throwProp(); e.target.blur(); };
 addEventListener('keydown', e => {
-  if (e.key !== ' ' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+  if (keyOf(e) !== ' ' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
   if (!document.body.classList.contains('in-office')) return;
   e.preventDefault(); if (!e.repeat) jump();
 });
@@ -3096,7 +3101,7 @@ async function removeTodo(t) {
 function setupTodoUI() {
   if (todoUIReady) return; todoUIReady = true;
   $('todoAdd').onclick = addTodo;
-  $('todoIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTodo(); } if (e.key === 'Escape') e.target.blur(); });
+  $('todoIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) addTodo(); else { e.target.blur(); e.stopPropagation(); } } if (e.key === 'Escape') e.target.blur(); });
   $('todoHead').onclick = () => $('todoPanel').classList.toggle('min');
   loadTodos();
 }
@@ -3879,7 +3884,7 @@ $('rMute').textContent = engine.muted ? '🔇' : '🔊';
 // 레이스 중에는 사무실 단축키(앉기·펀치·잡기 등)를 막고 레이싱 키만
 addEventListener('keydown', e => {
   if (!RACE.on || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-  const k = e.key.toLowerCase(); keys[k] = true;
+  const k = keyOf(e); keys[k] = true;
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
   if (k === 'r' && !e.repeat && RACE.t0 && RACE.me.fin == null) {
     const r = RACE.me, p = TRK.pts[r.idx]; r.x = p.x; r.z = p.z; r.y = p.y + 1; r.vy = 0; r.v = 0; r.drift = 0; r.h = Math.atan2(TRK.tan[r.idx].x, TRK.tan[r.idx].z); raceMsg('🔄 코스 복귀', 600);
@@ -4119,7 +4124,7 @@ function setupRingNet() {
 $('btnBot').onclick = e => { toggleBot(); e.target.blur(); };
 $('btnSuper').onclick = e => { superMove(); e.target.blur(); };
 $('btnGuard').onpointerdown = () => { RING.guardBtn = true; }; $('btnGuard').onpointerup = $('btnGuard').onpointerleave = () => { RING.guardBtn = false; };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.repeat || RACE.on) return; if (e.key.toLowerCase() === 'h') superMove(); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.repeat || RACE.on) return; if (keyOf(e) === 'h') superMove(); });
 /* ---------- 링 꾸미기 ---------- */
 {
   const z = ZONES.ring, cx = (z.x1 + z.x2) / 2, cz = (z.z1 + z.z2) / 2, w = z.x2 - z.x1 - 0.4, d = z.z2 - z.z1 - 0.4;
