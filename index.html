@@ -7021,14 +7021,15 @@ function tick() {
     const busy = me.blown || me.ko || (me.atk && now - me.atk.t0 < (ATK[me.atk.kind]?.dur || 700) + 120);
     // 앞으로 걸을 때(또는 클릭 이동)만 천천히 등 뒤로 돎. 옆·뒤로 걸을 땐 화면 고정 → 안 어지러움
     let d = 0, kk = 0;
-    if (moving && !busy && now - lastYawDrag > 600 && !backKey && (me.path.length || (fwdKey && !sideKey))) {
+    if (moving && !busy && now - lastYawDrag > 600 && !backKey && (me.path.length || fwdKey || sideKey)) {
       d = me.mesh.rotation.y - followYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       if (Math.abs(d) > 2.2) d = 0;                                                   // 거의 반대로 걸으면 안 돎
-      kk = me.path.length ? 2.2 : 3;
+      kk = me.path.length ? 2.4 : fwdKey && !sideKey ? 3.2 : fwdKey ? 2.2 : 1.1;      // 옆으로 걸어도 천천히 등 뒤로 따라 돎 (자연스러운 곡선)
     }
     const cc = 2 * Math.sqrt(Math.max(kk, 1));
     followYawVel += (kk * d - cc * followYawVel) * Math.min(dt, 0.05);
-    followYawVel = THREE.MathUtils.clamp(followYawVel, -1.6, 1.6);
+    const vmax = sideKey && !fwdKey && !me.path.length ? 1.0 : 1.8;
+    followYawVel = THREE.MathUtils.clamp(followYawVel, -vmax, vmax);
     followYaw += followYawVel * Math.min(dt, 0.05);
     backK += ((backKey && moving ? 1 : 0) - backK) * (1 - Math.exp(-dt * 2.5));     // 뒤로 걸으면 살짝 물러나고 높아짐 (가는 쪽이 보이게)
     const full = 6.2 * followZoom * (1 + 0.45 * backK), sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
