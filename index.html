@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>AX컨설팅2팀 사무실</title>
+<title>AX사업부 사무실</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,9 @@
   .tag .dot { width: 20px; height: 20px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 11px;
     display: flex; align-items: center; justify-content: center; }
   .tag b { font-weight: 700; font-size: 13px; }
+  .tag .rk { font-style: normal; font-size: 10.5px; color: #fff; border-radius: 8px; padding: 1px 6px; margin: 0 2px; white-space: nowrap; }
+  .tag.far > span, .tag.far > .hp { display: none; }
+  .tag.far { opacity: .85; transform: scale(.88); }
   .tag span { color: #6b7380; }
   .tag.me { outline: 2px solid #ff7a1a; }
   .floor-tag { background: #ff7a1a; color: #fff; padding: 6px 12px; border-radius: 10px; font-weight: 700; font-size: 13px;
@@ -176,6 +179,9 @@
   .mem { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 14px; cursor: pointer; }
   .mem:hover { background: var(--cream2); }
   .mem.off { opacity: .55; }
+  .grp { display: flex; align-items: center; gap: 6px; margin: 6px 2px 2px; padding: 4px 8px; border-radius: 10px; background: var(--cream2); font-size: 12.5px; cursor: pointer; user-select: none; position: sticky; top: 0; z-index: 1; }
+  .grp i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .grp b { margin-left: auto; font-weight: 400; color: var(--brown2); font-size: 11.5px; }
+  .grp em { font-style: normal; color: var(--brown2); transition: transform .2s; } .grp.shut em { transform: rotate(-90deg); }
   .av { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--line); position: relative; flex: none; }
   .av::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-radius: 50%; background: #c9c3bd; border: 2px solid var(--cream); }
   .mem.on .av::after { background: var(--mint); }
@@ -188,6 +194,9 @@
   .msg { font-size: 13.5px; line-height: 1.35; word-break: break-all; }
   .msg b { color: var(--orange-d); font-weight: 400; margin-right: 4px; } .msg time { color: #c4ad86; font-size: 10.5px; margin-left: 4px; }
   .msg.mine b { color: var(--mint-d); }
+  .msg .rk { font-style: normal; font-size: 10px; color: #fff; border-radius: 7px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
+  #chatNew { display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: 96px; border: 0; border-radius: 999px; background: var(--orange); color: #fff; font-family: inherit; font-size: 12px; padding: 3px 12px; cursor: pointer; box-shadow: 0 2px 0 var(--orange-d); }
+  #chatNew.on { display: block; } #chatPanel { position: absolute; }
   #reacts { display: flex; gap: 2px; padding: 4px 8px 0; }
   #reacts button { border: 0; background: none; font-size: 20px; cursor: pointer; border-radius: 10px; padding: 2px 4px; transition: transform .1s; }
   #reacts button:hover { transform: scale(1.25); background: var(--cream2); }
@@ -293,6 +302,14 @@ body.racing #rLines { display: block; }
 #rHelp { position: absolute; left: 18px; bottom: 16px; color: #fff; background: rgba(17,24,39,.55); padding: 6px 12px; border-radius: 12px; font-size: 13px; max-width: 52vw; }
 body.rBoost #raceHud::after { content: ''; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 140px rgba(96,165,250,.55); }
 #rKarts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 6px 0; }
+#rPrevWrap { display: flex; align-items: center; gap: 12px; background: linear-gradient(#cfe8ff, #fff4e0); border: 2.5px solid var(--line); border-radius: 16px; padding: 6px 12px; margin: 6px 0 8px; }
+#rPrev { width: 200px; height: 120px; flex: none; }
+#rPrevTxt b { display: block; font-size: 19px; color: var(--brown); } #rPrevTxt small { color: var(--brown2); font-size: 12.5px; }
+#btnRaceSingle small, #btnRaceMulti small { display: block; font-size: 11.5px; opacity: .9; margin-top: 2px; }
+#rLobbyList > div { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--cream2); margin-bottom: 4px; font-size: 14px; }
+#rLobbyList > div small { color: var(--brown2); } #rLobbyList .rd { margin-left: auto; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #e5e7eb; color: #6b7280; }
+#rLobbyList .rd.ok { background: #22c55e; color: #fff; }
+#btnRaceStart:disabled { opacity: .55; filter: grayscale(.4); cursor: not-allowed; }
 .kpick { border: 2.5px solid var(--line); background: var(--cream); border-radius: 14px; padding: 8px; text-align: left; font-family: inherit; cursor: pointer; color: var(--brown); }
 .kpick.on { border-color: #ff7a1a; background: #fff1e0; box-shadow: 0 3px 0 #ff9b45; }
 .kpick b { display: block; font-size: 15px; } .kpick small { display: block; font-size: 11px; color: var(--brown2); margin: 2px 0 6px; }
@@ -356,7 +373,7 @@ body.in-office #condPop.on { display: flex !important; }
 <div id="labels"></div>
 
 <!-- HUD -->
-<div id="brand" class="hud"><div class="logo">AX</div><div>AX컨설팅2팀 사무실<br><small id="bldName"></small></div></div>
+<div id="brand" class="hud"><div class="logo">AX</div><div>AX사업부 사무실<br><small id="bldName"></small></div></div>
 <div id="topRight" class="hud">
   <div class="row">
     <div id="count"><span class="live"></span>지금 출근 <b id="countNum">0</b><em id="countMax">/ 0</em></div>
@@ -377,7 +394,7 @@ body.in-office #condPop.on { display: flex !important; }
   <div class="ph" id="chatHead">💬 팀 채팅 <span id="unread"></span><i>▾</i></div>
   <div id="chatList"><div class="empty">아직 대화가 없어요. 먼저 인사해볼까요? 👋</div></div>
   <div id="reacts"></div>
-  <div id="chatBar"><input id="chatIn" maxlength="300" placeholder="Enter 눌러 메시지 쓰기" autocomplete="off"><button id="chatSend">보내기</button></div>
+  <button id="chatNew">⬇ 새 메시지</button><div id="chatBar"><input id="chatIn" maxlength="300" placeholder="Enter 눌러 메시지 쓰기" autocomplete="off"><button id="chatSend">보내기</button></div>
 </div>
 <div id="todoPanel" class="hud panel">
   <div class="ph" id="todoHead">📋 내 할 일 <span id="todoCount"></span><i>▾</i></div>
@@ -434,16 +451,19 @@ body.in-office #condPop.on { display: flex !important; }
 <div id="scrRace" class="screen"><div class="card" style="width:min(560px,94vw)">
   <h1>🏎️ 상암 그랑프리</h1>
   <p class="sub">누리꿈스퀘어 앞 출발 → 월드컵경기장 → 불광천 다리 점프 → 공원 S자 · 3바퀴</p>
+  <div id="rPrevWrap"><canvas id="rPrev"></canvas><div id="rPrevTxt"><b id="rPrevName"></b><small>🧑 내 캐릭터 그대로 운전해요</small></div></div>
   <label>카트 고르기 <small style="color:var(--brown2)">(속도 · 가속 · 핸들)</small></label>
   <div id="rKarts"></div>
   <div id="rMenuMain">
-    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="btnRaceSingle" style="flex:1">🤖 싱글 (AI 3대)</button><button class="btn" id="btnRaceMulti" style="flex:1;background:#6366f1">👥 멀티 (팀원과)</button></div>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="btnRaceSingle" style="flex:1">🏁 바로 출발!<small>혼자 · AI 3대랑 (Enter)</small></button><button class="btn" id="btnRaceMulti" style="flex:1;background:#6366f1">👥 팀원이랑 달리기<small>대기실 열고 준비되면 출발</small></button></div>
+    <p class="sub" id="rMultiNote" style="text-align:center;margin:6px 0 0;display:none">👥 멀티는 로그인해서 들어온 사무실에서만 돼요</p>
     <p class="sub" id="rBest" style="text-align:center;margin-top:8px"></p>
   </div>
   <div id="rMenuLobby" style="display:none">
-    <h3 style="margin:12px 0 6px">👥 레이싱 대기실</h3><div id="rLobbyList"></div><p class="sub" id="rLobbyCount"></p>
-    <button class="btn" id="btnRaceStart">🚦 출발</button><p class="sub" id="rLobbyWait">👑 방장이 출발 버튼을 누르면 시작해요 (모두 모이면 자동 출발)</p>
-    <a href="#" class="hint" id="btnLobbyLeave">대기실 나가기</a>
+    <h3 style="margin:12px 0 6px">👥 레이싱 대기실 <small id="rLobbyNum" style="color:var(--brown2);font-size:13px"></small></h3><div id="rLobbyList"></div><p class="sub" id="rLobbyCount"></p>
+    <div style="display:flex;gap:8px"><button class="btn" id="btnReady" style="flex:1;background:#22c55e">✅ 준비 완료</button><button class="btn" id="btnRaceStart" style="flex:1">🚦 출발!</button></div>
+    <p class="sub" id="rLobbyWait"></p>
+    <div style="display:flex;justify-content:space-between;margin-top:4px"><a href="#" class="hint" id="btnLobbyInvite">📣 팀원 다시 부르기</a><a href="#" class="hint" id="btnLobbySolo">🤖 혼자 먼저 달리기</a><a href="#" class="hint" id="btnLobbyLeave">대기실 나가기</a></div>
   </div>
   <a href="#" class="hint" id="btnRaceClose" style="display:block;margin-top:10px;text-align:center">닫기</a>
 </div></div>
@@ -472,7 +492,7 @@ body.in-office #condPop.on { display: flex !important; }
 <!-- 1. 로그인 -->
 <div id="scrLogin" class="screen">
   <div class="card">
-    <h1>AX컨설팅2팀 출근하기</h1>
+    <h1>AX사업부 출근하기</h1>
     <p class="sub" id="loginSub">이름과 팀 코드를 입력하면 팀장 승인 후 사무실에 들어갈 수 있어요.</p>
     <div id="fName"><label>이름</label><input id="inName" placeholder="이름" maxlength="10" autocomplete="username"></div>
     <div id="fCode"><label>팀 코드</label><input id="inCode" placeholder="팀에서 받은 코드"></div>
@@ -569,11 +589,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
    설정 — 여기만 바꾸면 우리 팀 버전으로 바뀜
    ========================================================= */
 const CONFIG = {
-  team: 'AX컨설팅2팀',
+  team: 'AX사업부',
+  division: 'AX사업부',
+  // 팀 (0 = 사업부장)
+  teams: { 0: { name: 'AX사업부', short: '사업부', color: '#8b5cf6' }, 1: { name: 'AX컨설팅1팀', short: '1팀', color: '#3b82f6' }, 2: { name: 'AX컨설팅2팀', short: '2팀', color: '#ff7a1a' } },
+  // 사람마다 [직급, 팀]. 새 사람이 오면 여기 한 줄 + [멤버 관리]에서 이름 등록
+  people: {
+    '윤희우': ['상무', 0],
+    '박재훈': ['팀장', 1], '이수빈': ['선임', 1], '진소영': ['선임', 1], '장승일': ['선임', 1], '함동호': ['사원', 1], '최지혁': ['사원', 1], '강정민': ['사원', 1], '김유경': ['사원', 1], '이수현': ['사원', 1],
+    '노승진': ['팀장', 2], '정지은': ['책임', 2], '송현석': ['사원', 2], '문주원': ['사원', 2], '강태욱': ['사원', 2],
+  },
+  rankOrder: ['상무', '팀장', '책임', '선임', '사원'],
   building: '누리꿈스퀘어',
   tower: 'R&D타워',        // 실제 동 이름으로 수정
   floor: 8,                // 우리 층 (지상 22층 건물)
-  teamSize: 5,             // 팀 인원 (출근 인원 분모)
+  teamSize: 15,            // 사업부 전체 인원
   teamCode: 'AX2',         // 데모 모드에서만 쓰는 팀 코드
   // Supabase 연결 정보 (대시보드 → Project Settings → API)
   // ⚠️ anon(public) 키만 넣기! service_role 키는 절대 넣지 말 것.
@@ -589,6 +619,18 @@ const CONFIG = {
   faces: [['round', '동글'], ['oval', '갸름'], ['wide', '넙적'], ['square', '네모']],
   offHour: 18,   // 퇴근 시간 (18시)
 };
+
+/* ---------- 사람 · 팀 · 직급 ---------- */
+function personOf(name) { const v = CONFIG.people[(name || '').trim()]; return v ? { rank: v[0], team: v[1] } : { rank: '', team: null }; }
+const teamInfo = t => (t == null ? null : CONFIG.teams[t]);
+const rankIdx = r => { const i = CONFIG.rankOrder.indexOf(r); return i < 0 ? 99 : i; };
+function badgeOf(name) {   // 예) '2팀 사원', 'AX사업부장'
+  const pr = personOf(name), t = teamInfo(pr.team);
+  if (pr.team === 0) return `${t.name}장`;
+  return [t?.short, pr.rank].filter(Boolean).join(' ');
+}
+const teamColor = name => teamInfo(personOf(name).team)?.color || '#a3845a';
+function teamMates(t) { return Object.entries(CONFIG.people).filter(([, v]) => v[1] === t).sort((a, b) => rankIdx(a[1][0]) - rankIdx(b[1][0])).map(e => e[0]); }
 
 /* ---------- 저장 (브라우저 localStorage, 실패해도 동작) ---------- */
 const store = {
@@ -825,13 +867,15 @@ const ZONES = {
   meeting: { name: '회의실', x1: 8, x2: 18, z1: -11, z2: -3, door: [8, -5], status: '회의 중', floor: 0xcfd8e3 },
   pantry:  { name: '탕비실', x1: 10, x2: 18, z1: 4, z2: 11, door: [10, 6], status: '커피 타는 중', floor: 0xeadfce },
   lounge:  { name: '창가 라운지', x1: -18, x2: -10, z1: 4, z2: 11, door: null, status: '창가에서 쉬는 중', floor: 0xe3ecd9 },
-  lead:    { name: '팀장석', x1: -18, x2: -11, z1: -11, z2: -5, door: null, status: null, floor: 0xece6f3 },
+  lead:    { name: '사업부장실', x1: -18, x2: -11, z1: -11, z2: -5, door: null, status: null, floor: 0xece6f3 },
   tea:     { name: '티 라운지', x1: 10.5, x2: 16, z1: -2.5, z2: 3.5, door: null, status: '티타임 중 🍵', floor: 0xf3e6d8 },
   smoke:   { name: '흡연 테라스', x1: 18, x2: 24, z1: -3, z2: 3, door: [18, 0], status: '담타 중 🚬', floor: 0xb89370 },
   massage: { name: '안마의자', x1: -18, x2: -12.5, z1: -4.6, z2: 3.6, door: null, status: '안마 받는 중 💆', floor: 0xf3e1e8 },
   print:   { name: '인쇄실', x1: -9.6, x2: -3.6, z1: 4.6, z2: 10.6, door: null, status: '인쇄 중 🖨️', floor: 0xe6e4f0 },
   kart:    { name: '카트존', x1: 4.0, x2: 9.6, z1: 4.6, z2: 10.6, door: null, status: '카트 레이싱 🏎️', floor: 0xe5e7eb },
   ring:    { name: '격투존', x1: 5.4, x2: 10.0, z1: -2.4, z2: 2.4, door: null, status: '격투 중 🥊', floor: 0xdbeafe },
+  team1:   { name: 'AX컨설팅1팀', x1: -11, x2: -4.6, z1: -8.8, z2: 3.3, door: null, status: null, floor: 0xdde8f7 },
+  team2:   { name: 'AX컨설팅2팀', x1: -3.3, x2: 3.3, z1: -10.4, z2: -5.2, door: null, status: null, floor: 0xfbe6d2 },
   plaza:   { name: '모임 광장', x1: -2.9, x2: 4.0, z1: -3.0, z2: 3.6, door: null, status: '광장에서 수다 중 💬', floor: 0xf3dcc0, rug: true },
   gym:     { name: '헬스존', x1: 3.4, x2: 8, z1: -11, z2: -6.4, door: null, status: '운동 중 🏃', floor: 0xdbe9e1 },
 };
@@ -892,17 +936,24 @@ for (let i = 0; i < 4; i++) {   // 회의실 의자
   const a = i * Math.PI / 2 + Math.PI / 4, x = 13.2 + Math.cos(a) * 1.55, z = 0.5 + Math.sin(a) * 1.55;
   SITS.push({ x, z, ry: Math.atan2(13.2 - x, 0.5 - z), h: 0.4 });
 });
-[[-6, -6], [-6, 1.5], [0, -7.4]].forEach(([cx, cz]) => {
-  box(4.4, 0.08, 2.4, 0xd9c3a0, cx, 0.76, cz, office);
-  box(4.4, 0.45, 0.05, 0xc8d4de, cx, 1.02, cz, office);                   // 칸막이
-  [[-1.1, -1], [1.1, -1], [-1.1, 1], [1.1, 1]].forEach(([dx, dz]) => {
+const DESKS = [{ cx: -7.9, cz: -6.4, team: 1 }, { cx: -7.9, cz: 1.2, team: 1 }, { cx: 0, cz: -7.4, team: 2 }];
+const DESK_DX = [-1.9, 0, 1.9];
+const TEAM_SEATS = { 0: [[-14.5, -7.1]], 1: [], 2: [] };
+DESKS.forEach(({ cx, cz, team }) => {
+  box(6.0, 0.08, 2.4, 0xd9c3a0, cx, 0.76, cz, office);
+  box(6.0, 0.45, 0.05, 0xc8d4de, cx, 1.02, cz, office);                   // 칸막이
+  const tc = team === 1 ? 0x3b82f6 : 0xff7a1a;
+  [-1.21, 1.21].forEach(e => box(6.02, 0.05, 0.05, tc, cx, 0.75, cz + e, office));   // 팀 색 띠
+  [-1, 1].forEach(dz => DESK_DX.forEach(dx => {
     const mon = box(0.8, 0.5, 0.05, 0x111111, cx + dx, 1.08, cz + dz * 0.45, office);
     mon.material = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x2c4a6e, emissiveIntensity: 0.4 });
     SITS.push({ x: cx + dx, z: cz + dz * 1.65, ry: dz > 0 ? Math.PI : 0, h: 0.6, desk: [cx + dx, cz + dz * 0.45] });
-    SEATS.push([cx + dx, cz + dz * 2.1]);
-  });
-  walls.push({ x1: cx - 2.3, x2: cx + 2.3, z1: cz - 1.3, z2: cz + 1.3 });
+    SEATS.push([cx + dx, cz + dz * 2.1]); TEAM_SEATS[team].push([cx + dx, cz + dz * 2.1]);
+  }));
+  walls.push({ x1: cx - 3.1, x2: cx + 3.1, z1: cz - 1.3, z2: cz + 1.3 });
 });
+[[1, -7.9, -2.4], [2, 0, -4.7]].forEach(([t, x, z]) => { const l = label(`${t === 1 ? '🔵' : '🟠'} ${CONFIG.teams[t].name}`, 'bld-tag'); l.position.set(x, 2.3, z); office.add(l); });
+{ const l = label('👔 AX사업부장실', 'bld-tag'); l.position.set(-14.5, 2.3, -8); office.add(l); }
 
 /* ---------- 🛋️ 모임 광장 (가운데) — 소파 3개 + 커피 테이블 + 팀 화면. 다같이 모이는 곳 ---------- */
 {
@@ -1028,7 +1079,7 @@ doorTick(0);
    ========================================================= */
 const PROPS = [];
 const SURFACES = [
-  ...[[-6, -6], [-6, 1.5], [0, -7.4]].map(([cx, cz]) => ({ x1: cx - 2.2, x2: cx + 2.2, z1: cz - 1.2, z2: cz + 1.2, h: 0.8 })),
+  ...DESKS.map(({ cx, cz }) => ({ x1: cx - 2.95, x2: cx + 2.95, z1: cz - 1.2, z2: cz + 1.2, h: 0.8 })),
   { x1: 10.5, x2: 15.5, z1: -8.2, z2: -5.8, h: 0.84 },     // 회의 테이블
   { x1: 11.5, x2: 17.5, z1: 9.8, z2: 10.8, h: 0.96 },      // 탕비실 카운터
   { x1: 12.7, x2: 14.3, z1: 5.8, z2: 7.4, h: 0.75 },       // 탕비실 테이블
@@ -1096,12 +1147,12 @@ SITS.forEach(st => {
   pr.sit = st; st.prop = pr; st.home = { x: st.x, z: st.z, ry: st.ry, desk: st.desk };
 });
 // 책상 위 물건
-[[-6, -6], [-6, 1.5], [0, -7.4]].forEach(([cx, cz], gi) => [[-1.1, -1], [1.1, -1], [-1.1, 1], [1.1, 1]].forEach(([dx, dz], i) => {
-  const k = gi * 4 + i;
-  if (k % 3 === 0) addProp('laptop', cx + dx * 0.95 - 0.3, cz + dz * 0.9, dz > 0 ? Math.PI : 0);
-  if (k % 2 === 0) addProp('mug', cx + dx * 1.45 + 0.2, cz + dz * 0.95, 0, [0xf97316, 0x38bdf8, 0xa78bfa, 0x34d399][k % 4]);
-  else addProp('paper', cx + dx * 0.55, cz + dz * 0.95, rnd0(k));
-}));
+DESKS.forEach(({ cx, cz }, gi) => [-1, 1].forEach((dz, si) => DESK_DX.forEach((dx, j) => {
+  const k = gi * 6 + si * 3 + j;
+  if (k % 3 === 0) addProp('laptop', cx + dx - 0.35, cz + dz * 0.9, dz > 0 ? Math.PI : 0);
+  if (k % 2 === 0) addProp('mug', cx + dx + 0.6, cz + dz * 0.95, 0, [0xf97316, 0x38bdf8, 0xa78bfa, 0x34d399][k % 4]);
+  else addProp('paper', cx + dx + 0.15, cz + dz * 0.95, rnd0(k));
+})));
 function rnd0(k) { return ((k * 9301 + 49297) % 233280) / 233280 - 0.5; }   // 모두에게 같은 값
 // 회의실
 [[11.4, -7.75, 0], [13.6, -7.75, 0], [12.5, -6.25, Math.PI], [14.7, -6.25, Math.PI]].forEach(([x, z, ry]) => addProp('laptop', x, z, ry));
@@ -1335,14 +1386,15 @@ function pathTo(from, to) {
 /* ---------- 에이전트 (나 + 접속한 팀원) ---------- */
 const agents = [];
 function initial(n) { return n ? [...n][0] : '?'; }
-function makeAgent({ nick, color, hat, hair, skin, hairstyle, face, status, isMe }) {
+function makeAgent({ nick, name, color, hat, hair, skin, hairstyle, face, status, isMe }) {
   const mesh = makeCharacter({ color, hat, hair, skin, hairstyle, face });
   const tagEl = document.createElement('div');
   tagEl.className = 'tag' + (isMe ? ' me' : '');
-  tagEl.innerHTML = `<div class="dot" style="background:${color}">${initial(nick)}</div><b></b><span></span><i class="hp" title="오늘 컨디션"><i></i></i>`;
+  tagEl.innerHTML = `<div class="dot" style="background:${color}">${initial(nick)}</div><b></b><em class="rk"></em><span></span><i class="hp" title="오늘 컨디션"><i></i></i>`;
   const tag = new CSS2DObject(tagEl); tag.position.y = 2.25; mesh.add(tag);
   office.add(mesh);
-  const a = { nick, color, hat, hair, skin, hairstyle, face, status, isMe, mesh, tagEl, path: [], speed: 4.2, seat: null, shown: '', hp: 100 };
+  const a = { nick, realName: name || nick, color, hat, hair, skin, hairstyle, face, status, isMe, mesh, tagEl, path: [], speed: 4.2, seat: null, shown: '', hp: 100 };
+  setRank(a);
   setTag(a);
   agents.push(a);
   return a;
@@ -1353,6 +1405,10 @@ function currentStatus(a) {
   const z = zoneAt(a.mesh.position.x, a.mesh.position.z);
   if (z && ZONES[z].status) return ZONES[z].status;
   return a.status;
+}
+function setRank(a) {
+  const rk = a.tagEl.querySelector('.rk'); if (!rk) return;
+  const b = badgeOf(a.realName); rk.textContent = b; rk.style.display = b ? '' : 'none'; rk.style.background = teamColor(a.realName);
 }
 function setTag(a) {
   const s = currentStatus(a);
@@ -1593,20 +1649,25 @@ function drawPreview2D() {
 /* =========================================================
    전광판 & 피드 & 카운트
    ========================================================= */
+function myTeamId() { return me ? personOf(me.realName).team ?? 2 : 2; }
+function inMyTeam(name) { const t = myTeamId(); if (t === 0) return true; const pt = personOf(name).team; return pt === t || (pt == null && name === me?.realName); }
 function drawBoard() {
   const { canvas: c, tex } = office.userData.board; const x = c.getContext('2d');
   x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#ff7a1a'; x.font = '40px Jua, sans-serif'; x.fillText(`${CONFIG.team} 전광판`, 40, 64);
+  const myT = myTeamId(), tinfo = teamInfo(myT) || CONFIG.teams[0];
+  x.fillStyle = tinfo.color; x.font = '40px Jua, sans-serif'; x.fillText(`${tinfo.name} 전광판`, 40, 64);
   const now = new Date();
   x.fillStyle = '#9aa4b2'; x.font = '28px sans-serif';
   x.fillText(now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }) + '  ' + now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }), 40, 108);
-  x.fillStyle = '#fff'; x.font = '120px Jua, sans-serif'; x.fillText(String(agents.length), 40, 250);
-  x.fillStyle = '#9aa4b2'; x.font = '30px sans-serif'; x.fillText(`/ ${team.length || CONFIG.teamSize}명 출근`, 40 + x.measureText(String(agents.length)).width * 4.2 + 10, 250);
+  const tRows = teamRows().filter(m => inMyTeam(m.name)), onN = tRows.filter(m => m.on).length, allN = myT ? teamMates(myT).length : Object.keys(CONFIG.people).length;
+  x.fillStyle = '#fff'; x.font = '120px Jua, sans-serif'; x.fillText(String(onN), 40, 250);
+  const nw = x.measureText(String(onN)).width;
+  x.fillStyle = '#9aa4b2'; x.font = '30px sans-serif'; x.fillText(`/ ${Math.max(allN, tRows.length)}명 출근`, 40 + nw + 14, 250);
   x.font = '26px sans-serif';
-  if (!drawTodoBoard(x)) teamRows().slice(0, 8).forEach((m, i) => {   // 팀원 전체 상태 (연차·재택 포함)
+  if (!drawTodoBoard(x)) tRows.slice(0, 8).forEach((m, i) => {   // 팀원 전체 상태 (연차·재택 포함)
     const col = i < 4 ? 0 : 1, row = i % 4, px = 470 + col * 280, py = 170 + row * 70;
     x.fillStyle = m.on ? '#2ecc71' : '#5b6470'; x.beginPath(); x.arc(px, py - 9, 12, 0, Math.PI * 2); x.fill();
-    x.fillStyle = m.on ? '#fff' : '#9aa4b2'; x.fillText(m.label, px + 22, py);
+    x.fillStyle = m.on ? '#fff' : '#9aa4b2'; x.fillText(m.label + (m.rank ? ` ${m.rank}` : ''), px + 22, py);
     x.fillStyle = '#7d8794'; x.font = '20px sans-serif'; x.fillText(m.status, px + 22, py + 26); x.font = '26px sans-serif';
   });
   const ms = offInfo().ms;
@@ -1938,9 +1999,13 @@ function enterOffice(profile) {
   document.body.classList.add('in-office');
   ensureStatus($('myStatus'), profile.status);
   // 나: 엘리베이터 홀에서 등장 → 내 자리로 (자리는 사람마다 고정)
-  me = makeAgent({ ...profile, isMe: true });
+  me = makeAgent({ ...profile, name: meRow?.name || store.get('account')?.name || profile.nick, isMe: true });
   const seed = [...(myId || profile.nick)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  me.seat = SEATS[seed % SEATS.length];
+  {   // 내 자리: 우리 팀 책상에서 사람마다 고정 (팀장이 먼저)
+    const pr = personOf(me.realName), list = pr.team != null && TEAM_SEATS[pr.team].length ? TEAM_SEATS[pr.team] : SEATS;
+    const idx = pr.team != null ? teamMates(pr.team).indexOf(me.realName) : seed;
+    me.seat = list[(idx < 0 ? seed : idx) % list.length];
+  }
   me.mesh.position.set(0, 0, 15.6); me.mesh.rotation.y = Math.PI; me.noClip = true;   // 엘리베이터 안에서 시작
   me.path = [[0, 13.2], ...pathTo([0, 12.5], me.seat)];
   setHP(me, loadCond());
@@ -2038,23 +2103,38 @@ async function loadTeam() {
 }
 // 패널·전광판에서 쓰는 팀원 목록 (접속한 사람 먼저)
 function teamRows() {
-  const base = SB_ON && team.length ? team : (me ? [{ name: me.nick, nick: me.nick, user_id: myId || 'me', status: me.status, hair: me.hair, skin: me.skin, color: me.color }] : []);
+  const base = SB_ON && team.length ? team : (me ? [{ name: me.realName, nick: me.nick, user_id: myId || 'me', status: me.status, hair: me.hair, skin: me.skin, color: me.color }] : []);
   return base.map(m => {
     const ag = m.user_id && (agentById(m.user_id) || (m.user_id === 'me' ? me : null));
     const on = !!ag;
     const status = !m.user_id ? '아직 첫 출근 전' : ag ? (ag.shown || ag.status) : (m.status || '오프라인');
-    return { ...m, ag, on, status, label: m.nick || m.name, hair: ag?.hair || m.hair, skin: ag?.skin || m.skin };
-  }).sort((a, b) => b.on - a.on);
+    const pr = personOf(m.name), mt = myTeamId();
+    const grp = pr.team === 0 ? 0 : pr.team === mt ? 1 : pr.team == null ? 3 : 2;
+    return { ...m, ag, on, status, label: m.nick || m.name, rank: pr.rank, teamId: pr.team, grp, hair: ag?.hair || m.hair, skin: ag?.skin || m.skin };
+  }).sort((a, b) => a.grp - b.grp || (a.teamId ?? 9) - (b.teamId ?? 9) || b.on - a.on || rankIdx(a.rank) - rankIdx(b.rank));
 }
 function renderTeam() {
   const el = $('teamList'); if (!el) return;
   const rows = teamRows(); el.innerHTML = '';
+  const shut = store.get('grpShut') || {};
+  let lastKey = null;
   rows.forEach(m => {
+    const key = m.teamId == null ? 'etc' : String(m.teamId);
+    if (key !== lastKey) {
+      lastKey = key;
+      const ti = teamInfo(m.teamId), g = rows.filter(r => (r.teamId == null ? 'etc' : String(r.teamId)) === key);
+      const h = document.createElement('div'); h.className = 'grp' + (shut[key] ? ' shut' : '');
+      h.innerHTML = `<i style="background:${ti?.color || '#c9c3bd'}"></i><span></span><b>${g.filter(r => r.on).length}/${g.length}</b><em>▾</em>`;
+      h.querySelector('span').textContent = (ti ? (m.teamId === 0 ? 'AX사업부장' : ti.name) : '기타') + (m.grp === 1 ? ' · 우리 팀' : '');
+      h.onclick = () => { shut[key] = !shut[key]; store.set('grpShut', shut); renderTeam(); };
+      el.appendChild(h);
+    }
+    if (shut[key]) return;
     const d = document.createElement('div'); d.className = 'mem ' + (m.on ? 'on' : 'off');
     d.innerHTML = `<div class="av"></div><div class="nm"><span></span> <small></small><br><span class="chip"></span></div>`;
     d.querySelector('.av').style.background = `linear-gradient(to bottom, ${m.hair || '#5a3825'} 0 42%, ${m.skin || '#ffe0c7'} 42%)`;
     d.querySelector('.nm span').textContent = m.label + (m.ag === me ? ' (나)' : '');
-    d.querySelector('small').textContent = m.nick && m.nick !== m.name ? m.name : '';
+    d.querySelector('small').textContent = [m.rank, m.nick && m.nick !== m.name ? m.name : ''].filter(Boolean).join(' · ');
     const chip = d.querySelector('.chip'); chip.textContent = m.on ? m.status : (m.user_id ? `오프라인 · ${m.status}` : m.status);
     chip.style.background = statusColor(m.on ? m.status : (/연차|반차|병가/.test(m.status) ? m.status : '오프라인'));
     d.title = m.on ? '클릭하면 이 사람에게 화면 이동' : '지금은 접속하지 않았어요';
@@ -2083,15 +2163,19 @@ function bubble(ag, text, ms = 6000, emo = false) {
 function onChat(m, live) {
   const list = $('chatList'); list.querySelector('.empty')?.remove();
   const d = document.createElement('div'); d.className = 'msg' + (m.user_id === myId ? ' mine' : '');
-  d.innerHTML = '<b></b><span></span><time></time>';
+  d.innerHTML = '<b></b><em class="rk"></em><span></span><time></time>';
   d.querySelector('b').textContent = m.nick; d.querySelector('span').textContent = m.body;
+  const who = (team.find(t => t.user_id === m.user_id)?.name) || agentById(m.user_id)?.realName || (m.user_id === myId ? me?.realName : '');
+  const rk = d.querySelector('.rk'), bg = who ? badgeOf(who) : ''; rk.textContent = bg; rk.style.display = bg ? '' : 'none'; if (bg) rk.style.background = teamColor(who);
+  const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
   d.querySelector('time').textContent = new Date(m.created_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-  list.appendChild(d); while (list.children.length > 80) list.firstChild.remove();
-  list.scrollTop = list.scrollHeight;
+  list.appendChild(d); while (list.children.length > 120) list.firstChild.remove();
+  if (nearBottom || m.user_id === myId || !live) list.scrollTop = list.scrollHeight;
+  else $('chatNew').classList.add('on');
   if (!live) return;
   bubble(agentById(m.user_id), m.body);
   if (m.user_id !== myId && ($('chatPanel').classList.contains('min') || document.hidden)) {
-    unread++; $('unread').textContent = unread; document.title = `(${unread}) AX컨설팅2팀 사무실`;
+    unread++; $('unread').textContent = unread; document.title = `(${unread}) AX사업부 사무실`;
   }
 }
 async function loadChat() {
@@ -2112,13 +2196,15 @@ function sendReact(e) {
   bubble(me, e, 2500, true);
   room?.send({ type: 'broadcast', event: 'react', payload: { id: myId, e } });
 }
-function clearUnread() { unread = 0; $('unread').textContent = ''; document.title = 'AX컨설팅2팀 사무실'; }
+function clearUnread() { unread = 0; $('unread').textContent = ''; document.title = 'AX사업부 사무실'; }
 function setupTeamUI() {
   if (teamUIReady) return; teamUIReady = true;
   REACTS.forEach(e => { const b = document.createElement('button'); b.textContent = e; b.title = '반응 보내기'; b.onclick = () => sendReact(e); $('reacts').appendChild(b); });
   $('chatSend').onclick = () => { sendChat(); $('chatSend').blur(); };
   $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) sendChat(); e.target.blur(); e.stopPropagation(); } if (e.key === 'Escape') e.target.blur(); });
   $('chatIn').addEventListener('focus', clearUnread);
+  $('chatNew').onclick = () => { const l = $('chatList'); l.scrollTop = l.scrollHeight; $('chatNew').classList.remove('on'); $('chatNew').blur(); };
+  $('chatList').addEventListener('scroll', e => { const l = e.target; if (l.scrollHeight - l.scrollTop - l.clientHeight < 40) $('chatNew').classList.remove('on'); });
   $('chatHead').onclick = () => { $('chatPanel').classList.toggle('min'); clearUnread(); };
   $('teamHead').onclick = () => $('teamPanel').classList.toggle('min');
   $('menuBtn').onclick = e => { e.stopPropagation(); const m = $('menu'); m.style.display = m.style.display === 'none' ? 'flex' : 'none'; };
@@ -2137,7 +2223,7 @@ function setupTeamUI() {
 const others = new Map();   // 팀원 id → agent
 let room = null, lastSent = 0, lastPos = '', roomJoinedAt = 0;
 function myState() {
-  return { nick: me.nick, color: me.color, hat: me.hat, hair: me.hair, skin: me.skin, hairstyle: me.hairstyle, face: me.face, status: me.status, hp: Math.round(me.hp), ko: me.ko ? 1 : 0,
+  return { nick: me.nick, name: me.realName, color: me.color, hat: me.hat, hair: me.hair, skin: me.skin, hairstyle: me.hairstyle, face: me.face, status: me.status, hp: Math.round(me.hp), ko: me.ko ? 1 : 0,
     x: +(me.outside ? WALK_SPOT.x : me.mesh.position.x).toFixed(2), z: +(me.outside ? WALK_SPOT.z : me.mesh.position.z).toFixed(2) };
 }
 function addOther(id, st) {
@@ -2162,6 +2248,7 @@ function joinRoom() {
       const st = metas[metas.length - 1], a = others.get(id);
       if (!a) addOther(id, st);
       else if (a.status !== st.status) { a.status = st.status; a.shown = ''; }
+      if (st.name && a.realName !== st.name) { a.realName = st.name; setRank(a); }
     }
     for (const id of [...others.keys()]) if (!all[id]) removeOther(id);
     updateCount();
@@ -3266,7 +3353,7 @@ function setupTodoUI() {
 }
 // 전광판: 할 일이 있는 사람만 3초씩 돌아가며
 function drawTodoBoard(x) {
-  const people = SB_ON && team.length ? team.filter(m => m.user_id).map(m => ({ id: m.user_id, name: m.nick || m.name }))
+  const people = SB_ON && team.length ? team.filter(m => m.user_id && inMyTeam(m.name)).map(m => ({ id: m.user_id, name: m.nick || m.name }))
     : (me ? [{ id: myTodoId(), name: me.nick }] : []);
   const ps = people.map(p => ({ ...p, items: todos.filter(t => t.user_id === p.id) })).filter(p => p.items.length);
   if (!ps.length) return false;
@@ -3573,7 +3660,8 @@ function makeKart(look, typeId, num = 1) {
   add(rb(W + 0.1, 0.12, L + 0.1, 0.05), dark, 0, 0.3, 0);
   add(rb(W, H, L * 0.78), paint, 0, by, -0.1);
   add(new THREE.SphereGeometry(0.5, 18, 12), paint, 0, by - 0.02, L * 0.38, 0, 0, 0, W * 0.72, H * 1.4, 1.5);   // 둥근 앞코
-  add(rb(0.22, 0.03, L * 0.95, 0.01), white, 0, by + H / 2 + 0.01, 0);                                         // 가운데 줄무늬
+  const stripeM = look && look.color != null ? mat(look.color, { roughness: 0.35 }) : white;
+  add(rb(0.22, 0.03, L * 0.95, 0.01), stripeM, 0, by + H / 2 + 0.01, 0); [-0.34, 0.34].forEach(x => add(rb(0.08, 0.03, L * 0.95, 0.01), stripeM, x, by + H / 2 + 0.005, 0));                                         // 가운데 줄무늬
   [-1, 1].forEach(s => { add(rb(0.34, H * 0.8, L * 0.5), accM, s * (W / 2 + 0.05), by - 0.06, -0.15); });       // 옆 포드
   // 앞 날개
   add(rb(W + 0.5, 0.07, 0.42, 0.03), dark, 0, 0.34, L * 0.55);
@@ -3966,38 +4054,46 @@ const engine = {
   stop() { try { this.osc?.stop(); } catch {} this.osc = null; },
 };
 /* ---------- 멀티 대기실 ---------- */
-const LOBBY = { on: false, members: {}, hb: null, autoAt: 0 };
+const LOBBY = { on: false, members: {}, hb: null, autoAt: 0, ready: false };
 const lobbyHost = () => Object.keys(LOBBY.members).sort()[0];
-function lobbyBeat() { room?.send({ type: 'broadcast', event: 'rlobby', payload: { id: myPid(), nick: me.nick, look: myLook(), kart: myKart } }); }
+function lobbyBeat() { if (LOBBY.members[myPid()]) Object.assign(LOBBY.members[myPid()], { kart: myKart, ready: LOBBY.ready, t: Date.now() }); room?.send({ type: 'broadcast', event: 'rlobby', payload: { id: myPid(), nick: me.nick, look: myLook(), kart: myKart, ready: LOBBY.ready } }); }
 function joinLobby() {
   if (!room) return feed('👥 멀티 모드는 진짜 로그인한 사무실에서만 돼요 (지금은 데모 모드)');
-  LOBBY.on = true; LOBBY.autoAt = 0; LOBBY.members = { [myPid()]: { nick: me.nick, look: myLook(), kart: myKart, t: Date.now() } };
+  LOBBY.on = true; LOBBY.autoAt = 0; LOBBY.ready = false; LOBBY.members = { [myPid()]: { nick: me.nick, look: myLook(), kart: myKart, t: Date.now(), ready: false } };
   lobbyBeat(); clearInterval(LOBBY.hb);
+  clearInterval(LOBBY.tk); LOBBY.tk = setInterval(renderLobby, 500);
   LOBBY.hb = setInterval(() => { lobbyBeat(); const now = Date.now(); for (const [id, m] of Object.entries(LOBBY.members)) if (id !== myPid() && now - m.t > 7000) delete LOBBY.members[id]; renderLobby(); }, 2000);
   renderLobby(); $('rMenuMain').style.display = 'none'; $('rMenuLobby').style.display = '';
   room.send({ type: 'broadcast', event: 'rinvite', payload: { nick: me.nick } });
 }
 function leaveLobby(silent) {
-  if (!LOBBY.on) return; LOBBY.on = false; clearInterval(LOBBY.hb);
+  if (!LOBBY.on) return; LOBBY.on = false; LOBBY.ready = false; clearInterval(LOBBY.hb); clearInterval(LOBBY.tk);
   if (!silent) room?.send({ type: 'broadcast', event: 'rleave', payload: { id: myPid() } });
   $('rMenuMain').style.display = ''; $('rMenuLobby').style.display = 'none';
 }
 function renderLobby() {
   if (!LOBBY.on) return;
   const ids = Object.keys(LOBBY.members).sort(), host = lobbyHost(), iAmHost = host === myPid();
-  $('rLobbyList').innerHTML = ids.map(id => `<div>${id === host ? '👑' : '🏎️'} ${esc(LOBBY.members[id].nick)}${id === myPid() ? ' (나)' : ''} <small>${kartType(LOBBY.members[id].kart).name}</small></div>`).join('');
-  const online = others.size + 1, all = ids.length >= 2 && ids.length >= Math.min(8, online);
-  if (iAmHost && all && !LOBBY.autoAt) LOBBY.autoAt = Date.now() + 8000;
-  if (!all) LOBBY.autoAt = 0;
+  const readyN = ids.filter(id => LOBBY.members[id].ready).length, allReady = ids.length >= 2 && readyN === ids.length;
+  $('rLobbyList').innerHTML = ids.map(id => { const m = LOBBY.members[id]; return `<div>${id === host ? '👑' : '🏎️'} <b>${esc(m.nick)}${id === myPid() ? ' (나)' : ''}</b> <small>${kartType(m.kart).name}</small><span class="rd ${m.ready ? 'ok' : ''}">${m.ready ? '✅ 준비 완료' : '⏳ 고르는 중'}</span></div>`; }).join('');
+  $('rLobbyNum').textContent = `${ids.length}명 · 준비 ${readyN}/${ids.length}`;
+  if (allReady && !LOBBY.autoAt) LOBBY.autoAt = Date.now() + 3000;
+  if (!allReady) LOBBY.autoAt = 0;
   const autoLeft = LOBBY.autoAt ? Math.max(0, Math.ceil((LOBBY.autoAt - Date.now()) / 1000)) : 0;
-  $('rLobbyCount').textContent = `${ids.length}명 참가 (접속 ${online}명) · 2명부터 출발 가능` + (LOBBY.autoAt ? ` · 다 모였어요! ${autoLeft}초 뒤 자동 출발` : '');
+  $('rLobbyCount').textContent = ids.length < 2 ? '📣 팀원을 기다리는 중… 카트존에서 [팀원이랑 달리기]를 누르면 들어와요' : allReady ? `🚦 모두 준비 완료! ${autoLeft}초 뒤 출발` : '카트를 고르고 [준비 완료]를 눌러주세요. 모두 준비되면 자동으로 출발해요';
+  const rb = $('btnReady'); rb.textContent = LOBBY.ready ? '↩ 준비 취소' : '✅ 준비 완료'; rb.style.background = LOBBY.ready ? '#9ca3af' : '#22c55e';
   const b = $('btnRaceStart');
-  b.style.display = iAmHost ? '' : 'none'; b.disabled = ids.length < 2; b.textContent = ids.length < 2 ? '🚦 2명 이상 모이면 출발 가능' : `🚦 ${ids.length}명 바로 출발!`;
-  $('rLobbyWait').style.display = iAmHost ? 'none' : '';
+  b.style.display = iAmHost ? '' : 'none';
+  b.disabled = ids.length < 2 || readyN < 2;
+  b.textContent = ids.length < 2 ? '🚦 2명부터 출발' : allReady ? `🚦 ${ids.length}명 지금 출발!` : readyN < 2 ? '🚦 2명 이상 준비하면 출발' : `🚦 준비한 ${readyN}명만 출발`;
+  $('rLobbyWait').textContent = iAmHost ? '👑 내가 방장이에요. 모두 준비되면 자동 출발, 기다리기 싫으면 [출발] 눌러도 돼요' : '👑 방장: ' + (LOBBY.members[host]?.nick || '') + ' · 모두 준비되면 자동으로 출발해요';
+  $('btnLobbySolo').style.display = ids.length < 2 ? '' : 'none';
   if (iAmHost && LOBBY.autoAt && Date.now() >= LOBBY.autoAt) hostStart();
 }
 function hostStart() {
-  const ids = Object.keys(LOBBY.members).sort().slice(0, 8); if (ids.length < 2) return;
+  const all = Object.keys(LOBBY.members).sort(), rd = all.filter(id => LOBBY.members[id].ready);
+  const ids = (rd.length >= 2 ? rd : all).slice(0, 8); if (ids.length < 2) return;
+  LOBBY.autoAt = 0;
   const at = Date.now() + 5000, members = { ...LOBBY.members };
   room.send({ type: 'broadcast', event: 'rstart', payload: { ids, at, members } });
   startRace({ mode: 'multi', ids, at, members });
@@ -4005,13 +4101,13 @@ function hostStart() {
 function setupRaceNet() {
   room.on('broadcast', { event: 'rlobby' }, ({ payload: o }) => {
     if (!LOBBY.on) return; const isNew = !LOBBY.members[o.id];
-    LOBBY.members[o.id] = { nick: o.nick, look: o.look, kart: o.kart, t: Date.now() };
+    LOBBY.members[o.id] = { nick: o.nick, look: o.look, kart: o.kart, ready: !!o.ready, t: Date.now() };
     if (isNew) lobbyBeat();
     renderLobby();
   });
   room.on('broadcast', { event: 'rinvite' }, ({ payload: o }) => { if (!RACE.on && !LOBBY.on) feed(`🏎️ <b>${esc(o.nick)}</b>님이 카트 레이싱 대기실을 열었어요! 카트존으로 오세요`); });
   room.on('broadcast', { event: 'rleave' }, ({ payload: o }) => { delete LOBBY.members[o.id]; renderLobby(); });
-  room.on('broadcast', { event: 'rstart' }, ({ payload: o }) => { if (LOBBY.on && o.ids.includes(myPid()) && !RACE.on) startRace({ mode: 'multi', ids: o.ids, at: o.at, members: o.members }); });
+  room.on('broadcast', { event: 'rstart' }, ({ payload: o }) => { if (LOBBY.on && !o.ids.includes(myPid()) && !RACE.on) feed('🏁 준비한 팀원들이 먼저 출발했어요. 다음 판에 같이 달려요!'); if (LOBBY.on && o.ids.includes(myPid()) && !RACE.on) startRace({ mode: 'multi', ids: o.ids, at: o.at, members: o.members }); });
   room.on('broadcast', { event: 'rkart' }, ({ payload: o }) => { if (!RACE.on || RACE.mode !== 'multi') return; const r = RACE.racers.find(q => q.id === o.id); if (r) r.target = o; });
   room.on('broadcast', { event: 'rfin' }, ({ payload: o }) => { if (!RACE.on) return; const r = RACE.racers.find(q => q.id === o.id); if (r && r.fin == null) { r.fin = o.t; raceMsg(`🏁 ${r.name} 완주!`, 1200); } });
   room.on('broadcast', { event: 'rquit' }, ({ payload: o }) => { if (!RACE.on) return; const r = RACE.racers.find(q => q.id === o.id); if (r) r.quit = true; });
@@ -4027,12 +4123,42 @@ function openRaceMenu() {
   renderKartPick();
   $('rMenuMain').style.display = LOBBY.on ? 'none' : ''; $('rMenuLobby').style.display = LOBBY.on ? '' : 'none';
   const best = store.get('raceBest'); $('rBest').textContent = best ? `⭐ 내 최고 기록 ${fmtT(best)}` : '첫 기록에 도전해보세요!';
-  $('btnRaceMulti').disabled = !room;
+  $('btnRaceMulti').disabled = !room; $('rMultiNote').style.display = room ? 'none' : '';
+  KP.key = '';
   show('scrRace');
 }
 $('btnRaceSingle').onclick = () => startRace({ mode: 'single' });
 $('btnRaceMulti').onclick = () => joinLobby();
 $('btnRaceStart').onclick = () => hostStart();
+$('btnReady').onclick = () => { LOBBY.ready = !LOBBY.ready; lobbyBeat(); renderLobby(); };
+$('btnLobbyInvite').onclick = e => { e.preventDefault(); room?.send({ type: 'broadcast', event: 'rinvite', payload: { nick: me.nick } }); feed('📣 팀원들에게 레이싱 초대를 다시 보냈어요'); };
+$('btnLobbySolo').onclick = e => { e.preventDefault(); leaveLobby(); startRace({ mode: 'single' }); };
+addEventListener('keydown', e => {   // 카트 메뉴에서 Enter = 바로 출발 (싱글) / 대기실에선 준비 완료
+  if (!$('scrRace').classList.contains('on') || e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (LOBBY.on) $('btnReady').click(); else $('btnRaceSingle').click();
+}, true);
+/* 카트 미리보기: 내 캐릭터가 고른 카트에 타고 빙글빙글 */
+const KP = { r: null, scene: null, cam: null, kart: null, key: '' };
+function kartPreview() {
+  if (LITE || !$('scrRace').classList.contains('on') || !me) return;
+  const cv = $('rPrev');
+  if (!KP.r) {
+    try { KP.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { KP.r = false; }
+    if (!KP.r) return;
+    KP.r.setPixelRatio(Math.min(devicePixelRatio, 2)); KP.r.setSize(200, 120, false); KP.r.outputColorSpace = THREE.SRGBColorSpace;
+    KP.scene = new THREE.Scene();
+    KP.scene.add(new THREE.HemisphereLight(0xffffff, 0x99aabb, 1.7));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(3, 5, 4); KP.scene.add(dl);
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshStandardMaterial({ color: 0x9ca3af })); fl.rotation.x = -Math.PI / 2; KP.scene.add(fl);
+    KP.cam = new THREE.PerspectiveCamera(30, 200 / 120, 0.1, 50); KP.cam.position.set(0, 2.6, 7.2); KP.cam.lookAt(0, 0.7, 0);
+  }
+  const key = myKart + JSON.stringify(myLook());
+  if (KP.key !== key) { if (KP.kart) KP.scene.remove(KP.kart); KP.kart = makeKart(myLook(), myKart, 1); KP.scene.add(KP.kart); KP.key = key; $('rPrevName').textContent = `${me.nick} · ${kartType(myKart).name}`; }
+  KP.kart.rotation.y = performance.now() / 1400;
+  KP.r.render(KP.scene, KP.cam);
+}
+setInterval(kartPreview, 1000 / 30);
 $('btnLobbyLeave').onclick = () => leaveLobby();
 $('btnRaceClose').onclick = () => { leaveLobby(); show(null); };
 $('btnRaceAgain').onclick = () => { endRace(); startRace({ mode: 'single' }); };
@@ -4553,6 +4679,11 @@ document.querySelectorAll('#actDock button, #condPop button').forEach(b => { b.o
 $('condBox').onclick = e => { e.stopPropagation(); const el = $('condPop'); el.classList.toggle('on'); if (me) { $('cpNum').textContent = `${Math.round(me.hp)} / 100`; const bar = $('cpBar'); bar.style.width = me.hp + '%'; bar.style.background = hpColor(me.hp); } };
 document.addEventListener('click', e => { if (!$('condPop').contains(e.target)) $('condPop').classList.remove('on'); });
 setInterval(() => { const w = document.querySelector('#actDock [data-act="walk"]'); if (w && me) w.innerHTML = me.outside ? '<span>🏢</span>사무실 복귀' : '<span>🌲</span>산책(외출)'; }, 500);
+setInterval(() => {
+  if (!me || LITE) return;
+  const many = agents.length > 6;
+  for (const a of agents) { const far = many && !a.isMe && camera.position.distanceTo(a.mesh.position) > 15; a.tagEl.classList.toggle('far', far); }
+}, 400);
 let followCd = null;
 const clock = new THREE.Clock();
 let lastScene = null;
@@ -4660,7 +4791,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
