@@ -489,8 +489,10 @@ labelRenderer.setSize(innerWidth, innerHeight);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 900);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.46;
+controls.enableDamping = true; controls.dampingFactor = 0.09;          // 부드럽게 멈춤
+controls.maxPolarAngle = Math.PI * 0.46; controls.minPolarAngle = 0.15;
+controls.rotateSpeed = 0.55; controls.panSpeed = 0.7; controls.zoomSpeed = 0.8;
+controls.addEventListener('start', () => { camGoal.active = false; });   // 내가 잡으면 자동 이동은 멈춤 (서로 당기며 떨리던 문제)
 
 function addLights(scene, size) {
   scene.add(new THREE.HemisphereLight(0xfff7ea, 0xb9a98a, 1.3));
@@ -1062,6 +1064,16 @@ function keyMove(a, dt) {
   if (keys['w'] || keys['arrowup']) f += 1; if (keys['s'] || keys['arrowdown']) f -= 1;
   if (keys['d'] || keys['arrowright']) r += 1; if (keys['a'] || keys['arrowleft']) r -= 1;
   const v = a.vel || (a.vel = new THREE.Vector3()), want = new THREE.Vector3();
+  if (mode === 'follow') {   // 등 뒤 시점: W·S 앞뒤, A·D 몸 돌리기 (카메라가 항상 등 뒤로 따라옴)
+    if (f || r) { if (a.sitting) standUp(); a.path = []; followYawOff *= Math.exp(-dt * 6); }
+    a.mesh.rotation.y -= r * dt * 2.6 * (f < 0 ? -1 : 1) * (f || r ? 1 : 0);
+    const h = a.mesh.rotation.y;
+    if (f) want.set(Math.sin(h), 0, Math.cos(h)).multiplyScalar(f * a.speed * (f > 0 && keys['shift'] ? 1.7 : f < 0 ? 0.6 : 1));
+    v.lerp(want, 1 - Math.exp(-dt * (f ? 9 : 14)));
+    if (v.lengthSq() < 0.02) { v.set(0, 0, 0); return !!r; }
+    a.mesh.position.addScaledVector(v, dt);
+    return true;
+  }
   if (f || r) {
     if (a.sitting) standUp();
     a.path = [];
@@ -1213,9 +1225,9 @@ function setMode(m) {
   controls.enabled = m !== 'follow' && m !== 'leave';
   controls.enableRotate = true; controls.enablePan = true; controls.screenSpacePanning = false;   // 왼쪽 드래그 = 돌리기, 오른쪽 드래그 = 끌어서 이동, 휠 = 확대
   controls.autoRotate = m === 'campus'; controls.autoRotateSpeed = 0.6;
-  setFov(m === 'follow' ? (camera.aspect < 1 ? 55 : 44) : m === 'office' ? 34 : m === 'leave' ? 38 : 45);
+  setFov(m === 'follow' ? (camera.aspect < 1 ? 62 : 52) : m === 'office' ? 34 : m === 'leave' ? 38 : 45);
   if (me) { followLook.copy(me.mesh.position).setY(1); lastFollowP.copy(me.mesh.position); }
-  if (m === 'follow' && me) followYaw = me.mesh.position.z > D / 2 - 1.5 ? Math.PI : me.mesh.rotation.y;   // 등 뒤에서 시작 (입구면 사무실 안쪽을 보게)
+  if (m === 'follow' && me) { followYawOff = 0; followYaw = me.mesh.rotation.y; }   // 등 뒤에서 시작 (입구면 사무실 안쪽을 보게)
   if (m === 'campus') { flyTo([70, 60, 80], [0, 15, -6]); controls.maxDistance = 220; controls.minDistance = 30; }
   if (m === 'office') {   // 화면 비율에 맞춰 층 전체(테라스 포함)가 보이도록
     const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
@@ -1228,14 +1240,14 @@ function setMode(m) {
 }
 function setFov(f) { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } }
 const followLook = new THREE.Vector3(), lastFollowP = new THREE.Vector3(), camWant = new THREE.Vector3(), lookWant = new THREE.Vector3(), followVel = new THREE.Vector3();
-let followZoom = 1, followYaw = Math.PI, yawDrag = null, lastYawDrag = 0;   // followYaw = 카메라가 바라보는 방향
+let followYawOff = 0, followZoom = 1, followYaw = Math.PI, yawDrag = null, lastYawDrag = 0;   // followYaw = 카메라가 바라보는 방향
 // 따라가기: 화면 드래그로 시야 돌리기 (짧게 누르면 기존처럼 바닥 클릭 이동)
 let pitchDrag = null, followPitch = 1;
 renderer.domElement.addEventListener('pointerdown', e => { if (mode === 'follow') { yawDrag = e.clientX; pitchDrag = e.clientY; } });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());   // 오른쪽 드래그로 이동할 때 메뉴 안 뜨게
 addEventListener('pointermove', e => {
   if (yawDrag == null || mode !== 'follow') return;
-  followYaw -= (e.clientX - yawDrag) * 0.006; yawDrag = e.clientX;
+  followYawOff -= (e.clientX - yawDrag) * 0.006; yawDrag = e.clientX;
   followPitch = THREE.MathUtils.clamp(followPitch + (e.clientY - pitchDrag) * 0.004, 0.3, 1.9); pitchDrag = e.clientY;   // 위아래 드래그 = 높이
   lastYawDrag = performance.now();
 });
@@ -2683,21 +2695,19 @@ function tick() {
     const p = me.mesh.position;
     if (dt > 0) followVel.lerp(camWant.copy(p).sub(lastFollowP).divideScalar(dt), 1 - Math.exp(-dt * 4));
     lastFollowP.copy(p);
-    lookWant.set(p.x + followVel.x * 0.28 + Math.sin(followYaw) * 2.2, 1, p.z + followVel.z * 0.28 + Math.cos(followYaw) * 2.2);   // 캐릭터를 화면 아래쪽에 두고 앞을 더 넓게
+    lookWant.set(p.x + Math.sin(followYaw) * 3, 1.3, p.z + Math.cos(followYaw) * 3);   // 캐릭터를 화면 아래쪽에 두고 앞을 더 넓게
     followLook.lerp(lookWant, 1 - Math.exp(-dt * 5));
     // 움직이는 방향으로 카메라가 천천히 등 뒤로 돌아감 (뒤로 걷기·방금 드래그한 경우는 제외)
-    const sp = Math.hypot(followVel.x, followVel.z);
-    if (sp > 0.6 && performance.now() - lastYawDrag > 1200 && !me.sitting) {
-      const head = Math.atan2(followVel.x, followVel.z);
-      let d = head - followYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-      if (Math.abs(d) < 2.0) followYaw += d * (1 - Math.exp(-dt * 1.6));
-    }
+    // 항상 캐릭터 등 뒤 (마우스로 돌려본 만큼은 잠깐 유지, 움직이면 다시 등 뒤로)
+    if (Math.hypot(followVel.x, followVel.z) > 0.3 && performance.now() - lastYawDrag > 400) followYawOff *= Math.exp(-dt * 3);
+    let d = (me.mesh.rotation.y + followYawOff) - followYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    followYaw += d * (1 - Math.exp(-dt * 7));
     // 벽 밖으로 나가면 가려지니까, 캐릭터 쪽으로 당겨옴 (게임 카메라처럼)
-    const full = 11 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
+    const full = 6.5 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
     const inside = (x, z) => x > -W / 2 - 5 && x < W / 2 + 5 && z > -D / 2 - 5 && z < D / 2 + 7;   // 위에서 내려다보니 벽 너머까지 괜찮음
-    let cd = 2.5; while (cd < full && inside(followLook.x + sx * (cd + 0.25), followLook.z + sz * (cd + 0.25))) cd += 0.25;
+    let cd = 2.2; while (cd < full && inside(followLook.x + sx * (cd + 0.25), followLook.z + sz * (cd + 0.25))) cd += 0.25;
     const k = cd / full;   // 가까워질수록 위에서 내려다봄
-    camWant.set(followLook.x + sx * cd, followLook.y + 8.5 * followZoom * followPitch * (k + (1 - k) * 1.3), followLook.z + sz * cd);
+    camWant.set(followLook.x + sx * cd, followLook.y + 3.6 * followZoom * followPitch * (k + (1 - k) * 1.6), followLook.z + sz * cd);
     camera.position.lerp(camWant, 1 - Math.exp(-dt * 5));
     camera.lookAt(followLook); controls.target.copy(followLook);
   } else if (mode === 'doom') {
@@ -2710,6 +2720,11 @@ function tick() {
     camera.position.lerp(camWant, 1 - Math.exp(-dt * 2.6));
     followLook.lerp(lookWant, 1 - Math.exp(-dt * 3.5));
     camera.lookAt(followLook); controls.target.copy(followLook);
+  } else if (mode === 'office' && !camGoal.active) {
+    const tg = controls.target, ox = tg.x, oz = tg.z;
+    tg.x = THREE.MathUtils.clamp(tg.x, -20, 25); tg.z = THREE.MathUtils.clamp(tg.z, -13, 15); tg.y = THREE.MathUtils.clamp(tg.y, 0, 3);
+    camera.position.x += tg.x - ox; camera.position.z += tg.z - oz;
+    controls.update();
   } else if (camGoal.active) {
     camera.position.lerp(camGoal.pos, 0.07); controls.target.lerp(camGoal.target, 0.09);
     if (camera.position.distanceTo(camGoal.pos) < 0.3) camGoal.active = false;
