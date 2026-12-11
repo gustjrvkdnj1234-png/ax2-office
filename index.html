@@ -370,6 +370,7 @@ body.in-office #condPop.on { display: flex !important; }
 @media (max-width: 1350px) { #help { display: none !important; } }
 #help { bottom: 132px !important; }
 #chatIn::placeholder { color: #b49a74; }
+#modes .mlabel { align-self: center; font-family: Jua, sans-serif; font-size: 12.5px; color: var(--brown); padding: 0 6px 0 4px; border-right: 2px solid var(--line); margin-right: 2px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -406,7 +407,7 @@ body.in-office #condPop.on { display: flex !important; }
   <div id="todoBar"><input id="todoIn" maxlength="100" placeholder="할 일 쓰고 Enter" autocomplete="off"><button id="todoAdd">추가</button></div>
 </div>
 <div id="feed" class="hud"></div>
-<div id="modes" class="hud">
+<div id="modes" class="hud"><span class="mlabel">📷 시점</span>
   <button data-mode="campus">전경</button>
   <button data-mode="office" class="on">사무실</button>
   <button data-mode="follow">따라가기</button>
@@ -1539,7 +1540,7 @@ function keyMove(a, dt) {
   const v = a.vel || (a.vel = new THREE.Vector3()), want = new THREE.Vector3();
   if (mode === 'follow' && !RING.cam) {   // 등 뒤 시점: W·S 앞뒤, A·D 몸 돌리기 (카메라가 항상 등 뒤로 따라옴)
     if (f || r) { if (a.sitting) standUp(); a.path = []; followYawOff *= Math.exp(-dt * 6); }
-    const tv = -r * (f ? 2.6 : 2.9) * (f < 0 ? -1 : 1);
+    const tv = -r * (f ? 2.6 : 2.9);   // 뒤로 갈 때도 A·←는 항상 왼쪽으로
     a.turnV = (a.turnV || 0) + (tv - (a.turnV || 0)) * (1 - Math.exp(-dt * 14));
     if (Math.abs(a.turnV) < 0.01 && !r) a.turnV = 0;
     a.mesh.rotation.y += a.turnV * dt;
@@ -4731,8 +4732,10 @@ function tick() {
     // 움직이는 방향으로 카메라가 천천히 등 뒤로 돌아감 (뒤로 걷기·방금 드래그한 경우는 제외)
     // 항상 캐릭터 등 뒤 (마우스로 돌려본 만큼은 잠깐 유지, 움직이면 다시 등 뒤로)
     if (Math.hypot(followVel.x, followVel.z) > 0.3 && performance.now() - lastYawDrag > 400) followYawOff *= Math.exp(-dt * 3);
-    let d = (me.mesh.rotation.y + followYawOff) - followYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-    followYaw += d * (1 - Math.exp(-dt * 7));
+    const busy = me.blown || me.ko || (me.atk && performance.now() - me.atk.t0 < (ATK[me.atk.kind]?.dur || 700) + 120);
+    if (!busy) me.camH = me.mesh.rotation.y; else if (me.camH == null) me.camH = me.atk?.ry ?? me.mesh.rotation.y;
+    let d = (me.camH + followYawOff) - followYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    followYaw += THREE.MathUtils.clamp(d * (1 - Math.exp(-dt * 6)), -dt * 3.2, dt * 3.2);   // 너무 휙 돌지 않게 최대 회전 속도 제한
     // 벽 밖으로 나가면 가려지니까, 캐릭터 쪽으로 당겨옴 (게임 카메라처럼)
     const full = 6.5 * followZoom, sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
     const inside = (x, z) => me.outside || x > -W / 2 - 5 && x < W / 2 + 5 && z > -D / 2 - 5 && z < D / 2 + 2.4;   // 위에서 내려다보니 벽 너머까지 괜찮음
