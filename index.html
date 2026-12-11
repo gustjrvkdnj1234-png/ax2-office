@@ -345,6 +345,9 @@ body:not(.raiding) .mobTag, body:not(.raiding) .dropTag { display: none !importa
 .mobTag .mhp { display: block; width: 44px; height: 5px; margin: 1px auto 0; background: rgba(0,0,0,.6); border-radius: 3px; overflow: hidden; } .mobTag .mhp i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); }
 .dropTag { pointer-events: none; font-size: 26px; text-shadow: 0 0 8px #fde047; animation: dropBob 1.2s ease-in-out infinite alternate; } .dropTag small { font-size: 12px; color: #fde047; vertical-align: top; }
 @keyframes dropBob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+#autoBtn { display: none; position: fixed; left: 50%; top: 128px; transform: translateX(-50%); z-index: 9; border: 3px solid #fff; border-radius: 999px; padding: 6px 16px; font: 15px Jua, sans-serif; color: #fff; background: rgba(75,85,99,.9); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+#autoBtn small { display: block; font-size: 11px; opacity: .9; } #autoBtn.on { background: linear-gradient(90deg, #16a34a, #0d9488); animation: autoGlow 1.6s infinite; } @keyframes autoGlow { 50% { box-shadow: 0 0 18px #4ade80; } }
+body.raidhunt #autoBtn { display: block; } body.touch.raidhunt #autoBtn { top: 186px; font-size: 13px; }
 #wpBar { position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 9; display: flex; gap: 6px; }
 #wpBar button { position: relative; width: 64px; padding: 4px 0 3px; border-radius: 12px; border: 2.5px solid #57534e; background: rgba(28,22,36,.82); color: #fff; font: 12px Jua, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 #wpBar button span { font-size: 22px; } #wpBar button em { position: absolute; left: 5px; top: 2px; font-style: normal; font-size: 10px; color: #a8a29e; } #wpBar button small { font-size: 10px; color: #fde68a; }
@@ -561,6 +564,7 @@ body.touch.racing #actDock, body.touch.racing #chatPanel { display: none !import
   <div id="bhHelp">F 펀치/발사 · G 발차기 · F+G 돌려차기 · 1·2·3 무기 바꾸기 · Space 점프(파란 충격파는 점프!) · 등 뒤 크리티컬 💥</div>
   <button class="pill" id="bhQuit">🏳️ 나가기 (Esc)</button>
   <div id="wpBar"></div>
+  <button id="autoBtn"></button>
   <div id="bhSpec"><span id="bhSpecWho">👀 관전 중</span><button id="bhSpecJoin">⚔️ 난입하기</button></div>
 </div>
 <div id="liveRace"></div>
@@ -5341,6 +5345,7 @@ $('btnBossLeave').onclick = e => {
   BR.want = null; show(null);
 };
 $('btnHunt').onclick = () => { show(null); startHunt(); };
+$('autoBtn').onclick = e => { e.currentTarget.blur(); if (AUTO.on) autoStop('🤖 자동사냥 껐어요'); else autoStart(); };
 $('bhSpecJoin').onclick = async e => { e.currentTarget.blur(); await exitRaid(); lateJoin(); };
 $('btnBossSolo').onclick = () => {
   if (!me) return;
@@ -5600,7 +5605,7 @@ async function enterRaid(o) {
   equipWeapon(); renderWeap();
   await fadeTo(0);
   if (o.spec) { bossBig('👀 관전 모드', 1400); feed('👀 보스전 관전 중! ←→ 로 볼 사람 바꾸기 · Esc 나가기'); return; }
-  if (RAID.mode === 'hunt') { bossBig('🐺 누리 사냥터', 1600); feed('🐺 사냥터! 늑대·좀비·늑대인간이 계속 나와요. 🏹 활·💣 대포를 주우면 보스전에서도 써요 · Esc 나가기'); return; }
+  if (RAID.mode === 'hunt') { autoStart(); bossBig('🐺 누리 사냥터', 1600); feed('🐺 사냥터! 늑대·좀비·늑대인간이 계속 나와요. 🏹 활·💣 대포를 주우면 보스전에서도 써요 · Esc 나가기'); return; }
   if (o.late) { bossBig('⚔️ 난입!!', 1400); feed('⚔️ 토벌전에 난입했어요! 붉은 원은 피하고, 파란 충격파는 Space로 점프!'); return; }
   if (RAID.stage === 'hunt') { bossBig('🐺 1차 · 사냥터!', 1600); setTimeout(() => bossBig(`몬스터 ${RAID.goal}점 잡으면 보스 등장!`, 2000), 1700); feed(`🐺 1차 사냥터! 다 같이 몬스터 ${RAID.goal}점을 잡으면 (늑대인간 3점) 2차로 춘식대장이 나와요. 무기를 주워 두세요!`); return; }
   bossBig('⚠️ WARNING ⚠️', 1400); setTimeout(() => bossBig('거인 춘식대장 등장!!', 1500), 1500); setTimeout(() => bossBig('FIGHT!', 1000), 3300);
@@ -5615,6 +5620,7 @@ async function exitRaid(why) {
   if (me.weapM) { me.weapM.removeFromParent(); me.weapM = null; }
   if (RAID.spec) { me.mesh.visible = true; me.tagEl.style.visibility = ''; RAID.spec = false; }
   document.body.classList.remove('raidspec', 'raidhunt');
+  AUTO.on = false; AUTO.hidAt = 0;
   if (RAID.mode === 'hunt' && !why) why = `🐺 사냥 끝! 몬스터 ${RAID.myKills || 0}마리 · 🌰 +${RAID.gain || 0}`;
   me.raid = false; me.outside = false; me.ko = false; me.status = me.prevStatus || CONFIG.statuses?.[0] || '근무 중'; me.shown = ''; me.path = []; me.kb = null;
   office.add(me.mesh); me.mesh.position.set(RAID_SPOT.x, 0, RAID_SPOT.z - 1.2); me.mesh.rotation.set(0, Math.PI, 0);
@@ -6382,6 +6388,75 @@ function startHunt() {
   enterRaid({ host: myPid(), ids: [myPid()], nicks: { [myPid()]: me.nick }, hp: 1, solo: true, hunt: true });
 }
 
+
+/* ---------- 🤖 자동사냥 (혼자 사냥터, 최대 4시간) ---------- */
+const AUTO = { on: false, until: 0, MAX: 4 * 3600e3, hidAt: 0 };
+function autoStart() { AUTO.on = true; AUTO.until = Date.now() + AUTO.MAX; renderAuto(); bubble(me, '🤖 자동사냥 시작! (최대 4시간)', 1500, true); }
+function autoStop(why) { if (!AUTO.on) return; AUTO.on = false; renderAuto(); if (why) feed(why); }
+function renderAuto() {
+  const b = $('autoBtn'); if (!b) return;
+  const left = Math.max(0, AUTO.until - Date.now()), h = Math.floor(left / 3600e3), m = Math.floor(left / 60e3) % 60, sc = Math.floor(left / 1000) % 60;
+  b.classList.toggle('on', AUTO.on);
+  b.innerHTML = AUTO.on ? `🤖 자동사냥 ON <small>${h}:${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')} 남음 · 눌러서 끄기</small>` : '🤖 자동사냥 OFF <small>눌러서 켜기 (최대 4시간)</small>';
+}
+function autoTick(dt, now) {
+  const R = RAID;
+  if (!AUTO.on || R.mode !== 'hunt' || R.over) return;
+  if (Date.now() > AUTO.until) { autoStop(`🤖 자동사냥 4시간이 끝났어요! 몬스터 ${R.myKills || 0}마리 · 🌰 +${R.gain || 0}`); return; }
+  if (now - (AUTO.hudT || 0) > 1000) { AUTO.hudT = now; renderAuto(); }
+  if (R.dead || me.skT) return;
+  const p = me.mesh.position, manual = keys['w'] || keys['a'] || keys['s'] || keys['d'] || keys['arrowup'] || keys['arrowdown'] || keys['arrowleft'] || keys['arrowright'];
+  // 1) 가까운 전리품 먼저 줍기
+  let goal = null, gd = 12;
+  (R.drops || []).forEach(d => { const dd = Math.hypot(d.x - p.x, d.z - p.z); if (dd < gd) { gd = dd; goal = { x: d.x, z: d.z, drop: true }; } });
+  const mob = nearestMob(p, 60);
+  if (!goal && mob) goal = { x: mob.x, z: mob.z };
+  if (!goal) return;
+  const W = WEAP.cur !== 'fist' && WEAP[WEAP.cur] > 0 ? WEAP_T[WEAP.cur] : null;
+  const md = mob ? Math.hypot(mob.x - p.x, mob.z - p.z) : 99;
+  // 2) 필살 빔: 게이지 꽉 차고 몬스터 2마리 이상 가까우면
+  if ((R.sk || 0) >= 100 && mob && md < 12) { let n = 0; MOBS.forEach(m => { if (!m.dieT && Math.hypot(m.x - p.x, m.z - p.z) < 14) n++; }); if (n >= 2) { raidSkill(); return; } }
+  // 3) 무기가 있으면 떨어져서 쏘고, 없으면 붙어서 때리기
+  const want = goal.drop ? 0.2 : W ? 9 : 1.5;
+  const gx = goal.x - p.x, gz = goal.z - p.z, gl = Math.hypot(gx, gz);
+  if (!manual && gl > want) {
+    const sp = (me.speed || 3.2) * 1.15 * dt, st = Math.min(sp, gl - want);
+    p.x += gx / gl * st; p.z += gz / gl * st; raidCollide(p);
+    me.mesh.rotation.y = lerpAngle(me.mesh.rotation.y, Math.atan2(gx, gz), 1 - Math.exp(-dt * 10)); me.walkT = now; lastPos = '';
+  }
+  if (!mob) return;
+  if (W && md < 16) { fireWeapon(); return; }
+  if (md < 2.4) {
+    let near = 0; MOBS.forEach(m => { if (!m.dieT && Math.hypot(m.x - p.x, m.z - p.z) < 3) near++; });
+    if (near >= 3 && now > spinReady) raidAttack('spin');
+    else raidAttack(Math.random() < 0.35 ? 'kick' : 'punch');
+  }
+}
+document.addEventListener('visibilitychange', () => {   // 창을 내려도 자동사냥은 계속 (돌아오면 그동안 잡은 만큼 한 번에 정산)
+  if (!AUTO.on || !RAID.on || RAID.mode !== 'hunt') return;
+  if (document.hidden) { AUTO.hidAt = Date.now(); return; }
+  if (!AUTO.hidAt) return;
+  const end = Math.min(Date.now(), AUTO.until), sec = Math.max(0, (end - AUTO.hidAt) / 1000); AUTO.hidAt = 0;
+  if (sec < 20) return;
+  const n = Math.floor(sec / 10), g0 = RAID.gain || 0, ow0 = [...WEAP.own], ac0 = [...ACORN.owned];
+  for (let i = 0; i < n; i++) { const t = Math.random() < 0.15 ? 'were' : Math.random() < 0.55 ? 'wolf' : 'zombie'; RAID.myKills = (RAID.myKills || 0) + 1; autoDrops(t); }
+  const newW = WEAP.own.filter(w => !ow0.includes(w)).map(w => WEAP_T[w].ic + WEAP_T[w].n), newO = ACORN.owned.filter(o => !ac0.includes(o)).map(o => OUTFITS.find(x => x[0] === o)?.[2]);
+  const mins = Math.round(sec / 60);
+  bossBig(`🤖 자리 비운 ${mins}분 동안 ${n}마리 사냥!`, 3000);
+  feed(`🤖 자동사냥 정산: ${mins}분 동안 몬스터 ${n}마리 · 🌰 +${(RAID.gain || 0) - g0}${newW.length ? ' · 새 무기 ' + newW.join(', ') : ''}${newO.length ? ' · 🎁 ' + newO.join(', ') : ''} · 🏹 ${WEAP.bow} 💣 ${WEAP.cannon}`);
+  if (Date.now() >= AUTO.until) autoStop('🤖 자동사냥 4시간이 끝났어요!');
+  renderWeap(); renderAuto();
+});
+function autoDrops(t) {   // 화면 밖 정산용: 전리품 바로 받기 (rollDrop과 같은 확률)
+  const r = Math.random, got = [];
+  if (r() < (t === 'were' ? 0.5 : 0.15)) got.push('acorn');   // 자리 비움 정산은 직접 사냥보다 조금 덜 줌
+  if (!WEAP.own.includes('bow')) { if (r() < 0.18) got.push('bow'); } else if (r() < 0.18) got.push('arrows');
+  if (!WEAP.own.includes('cannon')) { if (r() < (t === 'were' ? 0.45 : 0.12)) got.push('cannon'); } else if (r() < (t === 'were' ? 0.4 : 0.12)) got.push('balls');
+  if ((t === 'wolf' || t === 'were') && !ACORN.owned.includes('wolfears') && r() < (t === 'were' ? 0.1 : 0.025)) got.push('wolfears');
+  if (t === 'zombie' && !ACORN.owned.includes('bandage') && r() < 0.035) got.push('bandage');
+  got.forEach(k => { if (k === 'bow' || k === 'cannon') { if (!WEAP.own.includes(k)) WEAP.own.push(k); WEAP[k] += WEAP_T[k].pack * 2; weapSave(); } else pickDrop(k, true); });
+}
+
 /* ---------- 👀 관전 ---------- */
 function startBossSpec() {
   const L = RAID.live; if (!me || RAID.on || !L || !L.host || Date.now() - L.seen > 4000) { feed('👀 지금 진행 중인 보스전이 없어요'); return; }
@@ -6411,7 +6486,7 @@ function raidTick(dt, t) {
   if (R.spec) specTick(dt);
   if (R.stage === 'hunt') mobTick(dt, now, t);
   else { if (R.host === myPid() && !R.over && !R.spec) bossAI(dt, now); bossAnim(dt, t, now); }
-  shotTick(dt); dropTick(now);
+  shotTick(dt); dropTick(now); autoTick(dt, now);
   teleTick(dt, now);
   if (R.dead && R.reviveAt && now > R.reviveAt) revive();
   const left = Math.max(0, BOSS_TIME - Math.max(0, (Date.now() - R.start) / 1000));
@@ -7182,7 +7257,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
