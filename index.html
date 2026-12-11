@@ -6766,7 +6766,7 @@ setInterval(() => {   // 날개 파닥 · 불꽃 일렁
    🏝️ 반차 휴양지: 반차·반반차인 사람은 회사 옆 하늘에 떠 있는 섬에서 자동으로 쉼 (부럽게)
    ========================================================= */
 const RESORT = { x: 6, y: 2.6, z: -21, spots: [] };
-const onHalf = a => /반차/.test(a?.status || '') && !a.outside && !a.inRaid && !(a.isMe && (me?.raid || me?.outside));
+const onHalf = a => /반차|연차/.test(a?.status || '') && !a.outside && !a.inRaid && !(a.isMe && (me?.raid || me?.outside));
 function buildResort() {
   const G = new THREE.Group(); G.position.set(RESORT.x, RESORT.y, RESORT.z); office.add(G); RESORT.g = G;
   const top = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7, 0.6, 40), mat(0xf5deb3)); top.position.y = -0.3; top.receiveShadow = true; G.add(top);
@@ -6796,7 +6796,7 @@ function buildResort() {
   // 해먹
   [[-4.6, -0.4], [-2.4, -2.2]].forEach(([x, z]) => { const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), mat(0x8b5a2b)); p2.position.set(x, 0.9, z); G.add(p2); });
   const ham = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 2.6, 14, 1, true, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: 0xfde68a, side: THREE.DoubleSide })); ham.rotation.set(0, -0.68, Math.PI / 2); ham.position.set(-3.5, 1.0, -1.3); G.add(ham); RESORT.ham = ham;
-  const sign = label('🏝️ 반차 휴양지<small>부럽지?</small>', 'resortTag'); sign.position.set(0, 4.6, 0); G.add(sign);
+  const sign = label('🏝️ 휴가 휴양지<small>연차·반차·반반차 · 부럽지?</small>', 'resortTag'); sign.position.set(0, 4.6, 0); G.add(sign);
   // 쉬는 자리: 수영 2 · 튜브 1 · 선베드 3 · 해먹 1
   RESORT.spots = [{ k: 'swim', x: -1.6, z: 1.2 }, { k: 'tube', x: -0.4, z: 1.8 }, { k: 'bed', x: 1.6, z: -1.6 }, { k: 'bed', x: 3.0, z: -1.0 }, { k: 'swim', x: -2.4, z: 0.8 }, { k: 'ham', x: -3.5, z: -1.3 }, { k: 'bed', x: 4.4, z: -0.4 }];
   G.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -6810,7 +6810,7 @@ function resortTick(dt, t) {
   agents.forEach(a => { if (a.resort && !list.includes(a)) { a.resort = false; a.mesh.rotation.x = 0; a.mesh.position.y = 0; if (a.isMe) { a.mesh.position.set(0, 0, 7); a.path = []; feed('🏢 휴가 끝! 사무실로 복귀했어요'); } } });
   list.forEach((a, i) => {
     const sp = R.spots[i % R.spots.length], extra = Math.floor(i / R.spots.length), gp = R.g.position, u = a.mesh.userData;
-    if (!a.resort) { a.resort = true; if (a.isMe) feed('🏝️ 반차! 하늘 휴양지에서 푹 쉬어요 (상태를 바꾸면 사무실로 돌아와요)'); }
+    if (!a.resort) { a.resort = true; if (a.isMe) feed(`🏝️ ${/연차/.test(a.status) ? '연차' : '반차'}! 하늘 휴양지에서 푹 쉬어요 (상태를 바꾸면 사무실로 돌아와요)`); }
     a.path = []; a.sitting = null; a.kb = null; if (a.remote) a.target = { x: gp.x + sp.x, z: gp.z + sp.z, ry: null };
     let x = gp.x + sp.x + extra * 0.7, y = gp.y, z = gp.z + sp.z, rx = 0, ry = 0;
     const arm = (l, r) => { if (u.arms) { u.arms[0].rotation.x = l; u.arms[1].rotation.x = r; } }, leg = (l, r) => { if (u.legs) { u.legs[0].rotation.x = l; u.legs[1].rotation.x = r; } };
