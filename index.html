@@ -304,7 +304,7 @@ body.doomEnd::after { content: ''; position: fixed; inset: 0; pointer-events: no
   <button data-mode="board">전광판</button>
 </div>
 <button id="sitBtn" class="pill" style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;display:none;font-size:14px;font-weight:700;padding:10px 20px">🪑 앉기 (E)</button>
-<div id="help" class="hud">WASD·방향키 이동 · 바닥 클릭 이동 · E 앉기 · F 펀치 · G 발차기 · F+G 돌려차기<br>드래그 회전 · 휠 확대</div>
+<div id="help" class="hud">WASD·방향키 이동 · 바닥 클릭 이동 · E 앉기 · F 펀치 · G 발차기 · F+G 돌려차기<br>왼쪽 드래그 돌리기 · 오른쪽 드래그 이동 · 휠 확대</div>
 <div id="dayBar" class="hud">
   <div id="condBox" title="오늘 컨디션: 티타임으로 올라가고, 맞으면 내려가요">💪 컨디션 <b id="condNum">80</b><i class="hp big"><i></i></i></div>
   <div id="offClock">🏃 퇴근까지 <b>--:--:--</b></div>
@@ -1211,7 +1211,7 @@ function setMode(m) {
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   // 생활 게임처럼: 사무실·따라가기는 각도 고정(안 돌아감), 휠로 확대만
   controls.enabled = m !== 'follow' && m !== 'leave';
-  controls.enableRotate = m === 'campus' || m === 'board';
+  controls.enableRotate = true; controls.enablePan = true; controls.screenSpacePanning = false;   // 왼쪽 드래그 = 돌리기, 오른쪽 드래그 = 끌어서 이동, 휠 = 확대
   controls.autoRotate = m === 'campus'; controls.autoRotateSpeed = 0.6;
   setFov(m === 'follow' ? (camera.aspect < 1 ? 55 : 44) : m === 'office' ? 34 : m === 'leave' ? 38 : 45);
   if (me) { followLook.copy(me.mesh.position).setY(1); lastFollowP.copy(me.mesh.position); }
@@ -1230,10 +1230,14 @@ function setFov(f) { if (camera.fov !== f) { camera.fov = f; camera.updateProjec
 const followLook = new THREE.Vector3(), lastFollowP = new THREE.Vector3(), camWant = new THREE.Vector3(), lookWant = new THREE.Vector3(), followVel = new THREE.Vector3();
 let followZoom = 1, followYaw = Math.PI, yawDrag = null, lastYawDrag = 0;   // followYaw = 카메라가 바라보는 방향
 // 따라가기: 화면 드래그로 시야 돌리기 (짧게 누르면 기존처럼 바닥 클릭 이동)
-renderer.domElement.addEventListener('pointerdown', e => { if (mode === 'follow') yawDrag = e.clientX; });
+let pitchDrag = null, followPitch = 1;
+renderer.domElement.addEventListener('pointerdown', e => { if (mode === 'follow') { yawDrag = e.clientX; pitchDrag = e.clientY; } });
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());   // 오른쪽 드래그로 이동할 때 메뉴 안 뜨게
 addEventListener('pointermove', e => {
   if (yawDrag == null || mode !== 'follow') return;
-  followYaw -= (e.clientX - yawDrag) * 0.006; yawDrag = e.clientX; lastYawDrag = performance.now();
+  followYaw -= (e.clientX - yawDrag) * 0.006; yawDrag = e.clientX;
+  followPitch = THREE.MathUtils.clamp(followPitch + (e.clientY - pitchDrag) * 0.004, 0.3, 1.9); pitchDrag = e.clientY;   // 위아래 드래그 = 높이
+  lastYawDrag = performance.now();
 });
 addEventListener('pointerup', () => { yawDrag = null; });
 renderer.domElement.addEventListener('wheel', e => {
@@ -2693,7 +2697,7 @@ function tick() {
     const inside = (x, z) => x > -W / 2 - 5 && x < W / 2 + 5 && z > -D / 2 - 5 && z < D / 2 + 7;   // 위에서 내려다보니 벽 너머까지 괜찮음
     let cd = 2.5; while (cd < full && inside(followLook.x + sx * (cd + 0.25), followLook.z + sz * (cd + 0.25))) cd += 0.25;
     const k = cd / full;   // 가까워질수록 위에서 내려다봄
-    camWant.set(followLook.x + sx * cd, followLook.y + 8.5 * followZoom * (k + (1 - k) * 1.3), followLook.z + sz * cd);
+    camWant.set(followLook.x + sx * cd, followLook.y + 8.5 * followZoom * followPitch * (k + (1 - k) * 1.3), followLook.z + sz * cd);
     camera.position.lerp(camWant, 1 - Math.exp(-dt * 5));
     camera.lookAt(followLook); controls.target.copy(followLook);
   } else if (mode === 'doom') {
