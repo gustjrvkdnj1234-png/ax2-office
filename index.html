@@ -6570,7 +6570,7 @@ function rollDrop(o) {
   if (o.t === 'were' || r() < 0.3) drops.push('acorn');
   if (!WEAP.own.includes('bow')) { if (r() < 0.18) drops.push('bow'); } else if (r() < 0.18) drops.push('arrows');
   if (!WEAP.own.includes('cannon')) { if (r() < (o.t === 'were' ? 0.45 : 0.12)) drops.push('cannon'); } else if (r() < (o.t === 'were' ? 0.4 : 0.12)) drops.push('balls');
-  if (!WEAP.own.includes('sword') && r() < (MOB_T[o.t]?.score >= 3 ? 0.1 : 0.03)) drops.push('sword');   // 🗡️ 전사의 대검 (영구)
+  if (!WEAP.own.includes('sword') && r() < 0.02) drops.push('sword');   // 🗡️ 전사의 대검 (영구)
   if (r() < 0.08) drops.push('heal');
   if ((o.t === 'wolf' || o.t === 'were') && !ACORN.owned.includes('wolfears') && r() < (o.t === 'were' ? 0.1 : 0.025)) drops.push('wolfears');
   if (o.t === 'zombie' && !ACORN.owned.includes('bandage') && r() < 0.035) drops.push('bandage');
@@ -6950,7 +6950,7 @@ function autoDrops(t) {   // 화면 밖 정산용: 전리품 바로 받기 (roll
   if (!WEAP.own.includes('cannon')) { if (r() < (t === 'were' ? 0.45 : 0.12)) got.push('cannon'); } else if (r() < (t === 'were' ? 0.4 : 0.12)) got.push('balls');
   if ((t === 'wolf' || t === 'were') && !ACORN.owned.includes('wolfears') && r() < (t === 'were' ? 0.1 : 0.025)) got.push('wolfears');
   if (t === 'zombie' && !ACORN.owned.includes('bandage') && r() < 0.035) got.push('bandage');
-  if (!WEAP.own.includes('sword') && r() < (t === 'were' ? 0.1 : 0.03)) got.push('sword');
+  if (!WEAP.own.includes('sword') && r() < 0.02) got.push('sword');
   got.forEach(k => { hrecDrop(k === 'wolfears' || k === 'bandage' ? 'outfit' : k); if (k === 'sword') { WEAP.own.push('sword'); weapSave(); } else if (k === 'bow' || k === 'cannon') { if (!WEAP.own.includes(k)) WEAP.own.push(k); WEAP[k] += WEAP_T[k].pack * 2; weapSave(); } else pickDrop(k, true); });
 }
 
