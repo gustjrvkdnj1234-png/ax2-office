@@ -516,6 +516,7 @@ body.touch.racing #actDock, body.touch.racing #chatPanel { display: none !import
 .arStat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .arStat div { background: #fff8ec; border-radius: 12px; padding: 8px; font-size: 13px; color: #8a6d4a; } .arStat b { display: block; font-size: 20px; color: #5b3a1a; }
 .arTs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; justify-content: center; } .arT { background: #f3e8d6; border-radius: 10px; padding: 3px 8px; font-size: 13px; }
 @media (max-width: 560px) { .arGrid { grid-template-columns: repeat(3, 1fr); } }
+.arCarry { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; } .arCarry button { font: inherit; border: 2px solid #ead7b5; background: #fff8ec; border-radius: 12px; padding: 5px 12px; cursor: pointer; } .arCarry button.on { background: #f59e0b; color: #fff; border-color: #d97706; }
 </style>
 </head>
 <body>
@@ -2281,7 +2282,7 @@ function enterOffice(profile) {
   ensureStatus($('myStatus'), profile.status);
   // 나: 엘리베이터 홀에서 등장 → 내 자리로 (자리는 사람마다 고정)
   me = makeAgent({ ...profile, name: meRow?.name || store.get('account')?.name || profile.nick, isMe: true });
-  kdLoad(meRow); me.kd = [KD.k, KD.d]; setKdTag(me); acornLoad(meRow); try { weapLoad(meRow); } catch (e) { console.warn(e); } wearOutfit(me, ACORN.wear); profLoad(meRow); me.prof = PROF; me.smk = store.get('smk') || 'cig';
+  kdLoad(meRow); me.kd = [KD.k, KD.d]; setKdTag(me); acornLoad(meRow); try { weapLoad(meRow); equipWeapon(); } catch (e) { console.warn(e); } wearOutfit(me, ACORN.wear); profLoad(meRow); me.prof = PROF; me.smk = store.get('smk') || 'cig';
   const seed = [...(myId || profile.nick)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   {   // 내 자리: 우리 팀 책상에서 사람마다 고정 (팀장이 먼저)
     const pr = personOf(me.realName), list = pr.team != null && TEAM_SEATS[pr.team].length ? TEAM_SEATS[pr.team] : SEATS;
@@ -2516,7 +2517,7 @@ function setupTeamUI() {
 const others = new Map();   // 팀원 id → agent
 let room = null, lastSent = 0, lastPos = '', roomJoinedAt = 0;
 function myState() {
-  return { nick: me.nick, name: me.realName, kd: [KD.k, KD.d], outfit: ACORN.wear || '', prof: PROF, smk: me.smk || 'cig', color: me.color, hat: me.hat, hair: me.hair, skin: me.skin, hairstyle: me.hairstyle, face: me.face, status: me.status, hp: Math.round(me.hp), ko: me.ko ? 1 : 0,
+  return { wpn: carryKind(), nick: me.nick, name: me.realName, kd: [KD.k, KD.d], outfit: ACORN.wear || '', prof: PROF, smk: me.smk || 'cig', color: me.color, hat: me.hat, hair: me.hair, skin: me.skin, hairstyle: me.hairstyle, face: me.face, status: me.status, hp: Math.round(me.hp), ko: me.ko ? 1 : 0,
     x: +(offSite() ? WALK_SPOT.x : me.mesh.position.x).toFixed(2), z: +(offSite() ? WALK_SPOT.z : me.mesh.position.z).toFixed(2) };
 }
 function offSite() { return me.outside && (!me.raid || RAID.mode === 'hunt' || RAID.spec); }
@@ -2524,7 +2525,7 @@ function _unused() {
 }
 function addOther(id, st) {
   const a = makeAgent({ ...st, isMe: false });
-  a.remote = true; a.target = { x: st.x ?? 0, z: st.z ?? 12.5, ry: null }; if (st.kd) { a.kd = st.kd; setKdTag(a); } a.smk = st.smk || 'cig'; wearOutfit(a, st.outfit || ''); a.prof = st.prof || null;
+  a.remote = true; a.target = { x: st.x ?? 0, z: st.z ?? 12.5, ry: null }; if (st.kd) { a.kd = st.kd; setKdTag(a); } a.smk = st.smk || 'cig'; wearOutfit(a, st.outfit || ''); setHeld(a, st.wpn || '', true); a.prof = st.prof || null;
   a.mesh.position.set(a.target.x, 0, a.target.z);
   setHP(a, st.hp ?? 100); a.ko = !!st.ko;
   others.set(id, a);
@@ -2555,6 +2556,7 @@ function joinRoom() {
       if (st.smk) a.smk = st.smk;
       if (st.prof) a.prof = st.prof;
       if ((st.outfit || '') !== (a.outfit || '')) wearOutfit(a, st.outfit || '');
+      if (!a.inRaid || !me?.raid) setHeld(a, st.wpn || '', true);
     }
     // 잠깐 끊겼다 붙는 경우(상태 변경·와이파이 흔들림)엔 바로 지우지 않음: 6초 넘게 없을 때만
     const now = Date.now();
@@ -5833,12 +5835,13 @@ async function exitRaid(why) {
   RAID.on = false; clearTele();
   await fadeTo(1);
   mobsClear(); dropsClear(RAID.mode === 'hunt'); (RAID.shots || []).forEach(s => s.m.removeFromParent()); RAID.shots = [];
-  if (me.weapM) { me.weapM.removeFromParent(); me.weapM = null; }
+  if (me.weapM) { rmObj(me.weapM); me.weapM = null; me.heldK = null; }
   if (RAID.spec) { me.mesh.visible = true; me.tagEl.style.visibility = ''; RAID.spec = false; }
   document.body.classList.remove('raidspec', 'raidhunt');
   if (RAID.breathG) RAID.breathG.visible = false;
   AUTO.on = false; AUTO.hidAt = 0;
   if (RAID.mode === 'hunt' && !why) why = `🐺 사냥 끝! 몬스터 ${RAID.myKills || 0}마리 · 🌰 +${RAID.gain || 0}`;
+  setTimeout(equipWeapon, 0);
   me.raid = false; me.outside = false; me.ko = false; me.status = me.prevStatus || CONFIG.statuses?.[0] || '근무 중'; me.shown = ''; me.path = []; me.kb = null;
   office.add(me.mesh); me.mesh.position.set(RAID_SPOT.x, 0, RAID_SPOT.z - 1.2); me.mesh.rotation.set(0, Math.PI, 0);
   if (camera.fov !== 45) { camera.fov = 45; camera.updateProjectionMatrix(); }
@@ -5954,7 +5957,7 @@ function onBossEnd(o) {
   if (RAID.spec) { RAID.over = true; RAID.win = !!o.win; RAID.endT = performance.now(); clearTele(); bossBig(o.win ? '🎉 토벌 성공!! (관전)' : '😵 토벌 실패…', 3000); setTimeout(() => { if (RAID.on && RAID.spec) exitRaid('👀 관전 끝!'); }, 5000); return; }
   RAID.over = true; RAID.win = !!o.win; RAID.endT = performance.now(); RAID.result = o; RAID.act = null;
   clearTele();
-  if (o.win) { const dg = RAID.boss === 'dragon'; bossSay(dg ? '크르르… 제법이군… 내 창을 가져가라…' : '크윽… 연봉… 검토해 보겠다…'); setTimeout(() => bossBig(dg ? (WEAP.own.includes('spear') ? '🌰 용의 보물 상자!' : '🔱 보스 무기 경해 용창 등장!!') : '💰 연봉 인상 가능성 30% 획득!', 3200), 3000); if (!RAID.solo) spawnLoot(); bossBig(`🎉 ${BK().s} 토벌 성공!!`, 3200); shake(0.9, 1.4); flashScreen('rgba(255,255,255,.85)'); for (let k = 0; k < 5; k++) setTimeout(() => impactFx(RAID.bx + rnd(-4, 4), RAID.bz + rnd(-4, 4), 7), k * 250); confettiFx(); }
+  if (o.win) { const dg = RAID.boss === 'dragon'; bossSay(dg ? '크르르… 제법이군… 내 창을 가져가라…' : '크윽… 연봉… 검토해 보겠다…'); setTimeout(() => bossBig(dg ? (RAID.lootId === 'spear' ? '🔱 보스 무기 경해 용창 당첨!!' : '🌰 용의 보물 상자! (용창은 다음 기회에)') : '💰 연봉 인상 가능성 30% 획득!', 3200), 3000); if (!RAID.solo) spawnLoot(); bossBig(`🎉 ${BK().s} 토벌 성공!!`, 3200); shake(0.9, 1.4); flashScreen('rgba(255,255,255,.85)'); for (let k = 0; k < 5; k++) setTimeout(() => impactFx(RAID.bx + rnd(-4, 4), RAID.bz + rnd(-4, 4), 7), k * 250); confettiFx(); }
   else bossBig(`😵 토벌 실패… ${BK().s}이(가) 너무 강했다`, 3200);
   if (!o.win || RAID.solo) setTimeout(() => { if (RAID.on) showBossRes(o); }, 4500);
   else setTimeout(() => { if (RAID.on && !RAID.resShown) pickLoot(true); }, 15000);   // 안 주우면 15초 뒤 자동
@@ -5988,7 +5991,7 @@ const LOOT = ['boss', 'shades', 'tie', 'chain', 'badge', 'mug'];
 function spawnLoot() {
   const R = RAID, mp = me.mesh.position;
   R.lootGot = null; R.resShown = false;
-  R.lootId = R.boss === 'dragon' ? (WEAP.own.includes('spear') ? 'acorn' : 'spear') : LOOT.find(id => id === 'boss' && !ACORN.owned.includes(id)) || (() => { const left = LOOT.filter(id => !ACORN.owned.includes(id)); return left.length ? left[Math.floor(Math.random() * left.length)] : 'acorn'; })();
+  R.lootId = R.boss === 'dragon' ? (!WEAP.own.includes('spear') && Math.random() < 1 / Math.max(1, R.ids.length) ? 'spear' : 'acorn') : LOOT.find(id => id === 'boss' && !ACORN.owned.includes(id)) || (() => { const left = LOOT.filter(id => !ACORN.owned.includes(id)); return left.length ? left[Math.floor(Math.random() * left.length)] : 'acorn'; })();
   const it = OUTFITS.find(x => x[0] === R.lootId);
   const g = new THREE.Group();
   const chest = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xd4a017, metalness: 0.7, roughness: 0.3, emissive: 0x7c4a03, emissiveIntensity: 0.6 })); chest.position.y = 0.4; g.add(chest);
@@ -6186,10 +6189,12 @@ function openArmory() {   // 🎒 무기 보관함 · 사냥 기록
   const dr = HREC.drops || {}, dl = [['bow', '🏹 활'], ['arrows', '🏹 화살 묶음'], ['cannon', '💣 대포'], ['balls', '💣 대포알'], ['sword', '🗡️ 대검'], ['heal', '💚 회복약'], ['outfit', '🎁 코디']].filter(([k]) => dr[k]).map(([k, n]) => `${n} ×${dr[k]}`).join(' · ') || '아직 없어요';
   $('armBody').innerHTML = `<div class="arSum">📦 무기 <b>${got} / ${W.length}</b> 모음</div>
     <div class="arGrid">${W.map(([k, ic, n, how, cnt]) => { const own = k === 'fist' || WEAP.own.includes(k); return `<div class="arIt ${own ? 'own' : 'lock'} ${WEAP.cur === k ? 'cur' : ''}" data-w="${k}"><div class="ic">${own ? ic : '🔒'}</div><b>${own ? n : '???'}</b><small>${own ? cnt : how}</small>${own ? `<button>${WEAP.cur === k ? '✅ 들고 있음' : '들기'}</button>` : ''}</div>`; }).join('')}</div>
+    ${WEAP.own.includes('sword') || WEAP.own.includes('spear') ? `<h3>🏢 사무실에서 들고 다닐 무기</h3><div class="arCarry">${[['auto', '✨ 자동'], ['sword', '🗡️ 대검'], ['spear', '🔱 용창'], ['none', '🙅 안 들기']].filter(([k]) => k === 'auto' || k === 'none' || WEAP.own.includes(k)).map(([k, n]) => `<button data-c="${k}" class="${CARRY.pick === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     <h3>🐾 누적 사냥 기록</h3>
     <div class="arStat"><div>⚔️ 잡은 몬스터<b>${(HREC.kills || 0).toLocaleString()}</b></div><div>🤖 자동사냥 시간<b>${hrs}시간 ${mins}분</b></div><div>🌰 사냥으로 번 도토리<b>${(HREC.acorn || 0).toLocaleString()}</b></div></div>
     <div class="arTs">${byT}</div><p class="sub" style="margin:8px 0 0">🎁 주운 것: ${dl}</p>
     <p class="sub" style="margin:6px 0 0">${SB_ON ? '☁️ 서버에 저장돼서 다른 컴퓨터로 들어와도 그대로 이어져요' : '💾 데모 모드라 이 브라우저에만 저장돼요'}</p>`;
+  $('armBody').querySelectorAll('.arCarry button').forEach(b => b.onclick = () => { CARRY.pick = b.dataset.c; store.set('carry', CARRY.pick); equipWeapon(); openArmory(); });
   $('armBody').querySelectorAll('.arIt.own button').forEach(b => b.onclick = () => { const k = b.closest('.arIt').dataset.w; if (me.raid) setWeapon(k); else { WEAP.cur = k; weapSave(); } openArmory(); });
   show('scrArmory');
 }
@@ -6570,7 +6575,7 @@ function rollDrop(o) {
   if (o.t === 'were' || r() < 0.3) drops.push('acorn');
   if (!WEAP.own.includes('bow')) { if (r() < 0.18) drops.push('bow'); } else if (r() < 0.18) drops.push('arrows');
   if (!WEAP.own.includes('cannon')) { if (r() < (o.t === 'were' ? 0.45 : 0.12)) drops.push('cannon'); } else if (r() < (o.t === 'were' ? 0.4 : 0.12)) drops.push('balls');
-  if (!WEAP.own.includes('sword') && r() < 0.02) drops.push('sword');   // 🗡️ 전사의 대검 (영구)
+  if (!WEAP.own.includes('sword') && r() < 0.01) drops.push('sword');   // 🗡️ 전사의 대검 (영구)
   if (r() < 0.08) drops.push('heal');
   if ((o.t === 'wolf' || o.t === 'were') && !ACORN.owned.includes('wolfears') && r() < (o.t === 'were' ? 0.1 : 0.025)) drops.push('wolfears');
   if (o.t === 'zombie' && !ACORN.owned.includes('bandage') && r() < 0.035) drops.push('bandage');
@@ -6620,35 +6625,76 @@ function pickDrop(k, quiet) {
 }
 
 /* ---------- 무기: 활 · 대포 ---------- */
-function equipWeapon() {
-  if (me?.weapM) { rmObj(me.weapM); me.weapM = null; }
-  if (!me?.raid || RAID.spec || WEAP.cur === 'fist') return;
-  const arm = me.mesh.userData.arms?.[1]; if (!arm) return;
+let weapGlowTex = null;
+function weaponMesh(kind, office) {   // 무기 모양 (보스전 손 · 사무실에서 들고 다니기 공용)
   const g = new THREE.Group();
-  if (WEAP.cur === 'bow') {
+  if (kind === 'bow') {
     const bow = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 6, 20, Math.PI), mat(0x92400e)); bow.rotation.set(0, Math.PI / 2, Math.PI / 2); g.add(bow);
     const str = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.56, 4), mat(0xffffff)); g.add(str);
     g.position.set(0, -0.32, 0.1);
-  } else if (WEAP.cur === 'cannon') {
+  } else if (kind === 'cannon') {
     const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.6, 12), mat(0x1f2937, { metalness: 0.7, roughness: 0.35 })); tube.rotation.x = Math.PI / 2; tube.position.z = 0.15; g.add(tube);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 14), mat(0xfacc15, { metalness: 0.8 })); rim.position.z = 0.45; g.add(rim);
     g.position.set(0, -0.3, 0.05);
-  } else if (WEAP.cur === 'sword') {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 1.0), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.95, roughness: 0.15, emissive: 0xfacc15, emissiveIntensity: 0.18 })); blade.position.z = 0.66; g.add(blade);
+  } else if (kind === 'sword') {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 1.0), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.45, roughness: 0.2, emissive: 0xe0f2fe, emissiveIntensity: 0.35 })); blade.position.z = 0.66; g.add(blade);
     const tipS = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 4), blade.material); tipS.rotation.x = Math.PI / 2; tipS.position.z = 1.24; g.add(tipS);
     const guard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.07), mat(0xd4a017, { metalness: 0.85, roughness: 0.25 })); guard.position.z = 0.14; g.add(guard);
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 8), mat(0x3f1d0b)); grip.rotation.x = Math.PI / 2; g.add(grip);
     const gem = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0xef4444, emissiveIntensity: 0.8 })); gem.position.z = -0.13; g.add(gem);
     g.position.set(0, -0.32, 0.05);
-  } else if (WEAP.cur === 'spear') {
+  } else if (kind === 'spear') {
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.7, 8), mat(0x1e3a8a, { metalness: 0.7, roughness: 0.3 })); shaft.rotation.x = Math.PI / 2; shaft.position.z = 0.35; g.add(shaft);
-    const hm = new THREE.MeshStandardMaterial({ color: 0xbae6fd, metalness: 0.9, roughness: 0.15, emissive: 0x38bdf8, emissiveIntensity: 0.7 });
+    const hm = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 0.45, roughness: 0.15, emissive: 0x38bdf8, emissiveIntensity: 0.8 });
     const c0 = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.42, 6), hm); c0.rotation.x = Math.PI / 2; c0.position.z = 1.38; g.add(c0);
     [-1, 1].forEach(sd => { const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.28, 5), hm); c1.rotation.x = Math.PI / 2; c1.position.set(sd * 0.12, 0, 1.28); g.add(c1); const br = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.03), hm); br.position.z = 1.15; g.add(br); });
     const orb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0x7dd3fc })); orb.position.z = 1.08; g.add(orb);
     g.position.set(0, -0.3, 0);
   }
-  arm.add(g); me.weapM = g;
+  if (office && (kind === 'sword' || kind === 'spear')) {   // 사무실: 멋있게 세워 들기 + 은은한 빛
+    if (!weapGlowTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gg = x.createRadialGradient(32, 32, 0, 32, 32, 32); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.25, 'rgba(255,255,255,.5)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gg; x.fillRect(0, 0, 64, 64); weapGlowTex = new THREE.CanvasTexture(cv); }
+    g.position.set(0, 0, 0);
+    const glowM = c => new THREE.MeshBasicMaterial({ map: weapGlowTex, color: c, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    if (kind === 'sword') {
+      const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 1.05), glowM(0xfde68a)); edge.rotation.x = -Math.PI / 2; edge.position.z = 0.7; edge.userData.glow = 1; g.add(edge);
+      const tw = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), glowM(0xffffff)); tw.position.z = 1.3; tw.userData.glow = 2; g.add(tw);
+      const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), glowM(0xef4444)); gm.position.z = -0.13; gm.userData.glow = 1; g.add(gm);
+    } else {
+      const og = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), glowM(0x38bdf8)); og.position.z = 1.08; og.userData.glow = 2; og.userData.bill = 1; g.add(og);
+      const tg = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.6), glowM(0x7dd3fc)); tg.position.z = 1.38; tg.rotation.x = Math.PI / 2; tg.userData.glow = 1; g.add(tg);
+      const rg = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.012, 6, 28), new THREE.MeshBasicMaterial({ color: 0xbae6fd })); rg.position.z = 1.08; rg.userData.spinW = 1; g.add(rg);
+    }
+  }
+  g.traverse(o => { if (o.isMesh && !o.material.blending) o.castShadow = true; });
+  return g;
+}
+function setHeld(a, kind, office) {   // a(누구든)의 오른손에 무기 들리기
+  const key = (kind || '') + (office ? ':o' : '');
+  if (a.heldK === key && (a.weapM || !kind)) return;
+  if (a.weapM) { rmObj(a.weapM); a.weapM = null; }
+  a.heldK = key;
+  const u = a.mesh?.userData, arm = u?.arms?.[1]; if (!kind || !arm) return;
+  const g = weaponMesh(kind, office);
+  if (office && (kind === 'sword' || kind === 'spear') && u.body) {   // 사무실: 등에 비스듬히 메기 (대검은 손잡이가 어깨 위, 창은 창끝이 위)
+    const back = new THREE.Group(); back.position.set(0, kind === 'sword' ? 0.78 : 0.82, -0.27); back.rotation.z = kind === 'sword' ? 0.78 : -0.6;
+    const mid = new THREE.Group(); mid.rotation.x = kind === 'sword' ? Math.PI / 2 : -Math.PI / 2; mid.scale.setScalar(kind === 'sword' ? 0.8 : 0.78); back.add(mid);
+    g.position.z = kind === 'sword' ? -0.6 : -0.5; mid.add(g);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.018, 6, 28), mat(0x5b3a1a)); strap.rotation.set(0, Math.PI / 2, kind === 'sword' ? 0.62 : -0.55); strap.position.set(0, 0.6, 0); strap.scale.set(1, 1.25, 1);   // 어깨끈
+    const holder = new THREE.Group(); holder.add(back, strap); u.body.add(holder); a.weapM = holder; return;
+  }
+  arm.add(g); a.weapM = g;
+}
+const CARRY = { pick: store.get('carry') || 'auto' };   // 사무실에서 들 무기: auto(가진 것 중 좋은 것) · sword · spear · none
+function carryKind() {
+  const own = k => WEAP.own.includes(k);
+  if (CARRY.pick === 'none') return '';
+  if ((CARRY.pick === 'sword' || CARRY.pick === 'spear') && own(CARRY.pick)) return CARRY.pick;
+  return own('spear') ? 'spear' : own('sword') ? 'sword' : '';
+}
+function equipWeapon() {
+  if (!me) return;
+  if (me.raid) setHeld(me, RAID.spec || WEAP.cur === 'fist' ? '' : WEAP.cur, false);
+  else { const k = carryKind(), prev = me.heldK; setHeld(me, k, true); if (prev !== me.heldK) room?.track(myState()); }
 }
 function setWeapon(w, sys) {
   if (!me?.raid || RAID.spec) return;
@@ -6950,7 +6996,7 @@ function autoDrops(t) {   // 화면 밖 정산용: 전리품 바로 받기 (roll
   if (!WEAP.own.includes('cannon')) { if (r() < (t === 'were' ? 0.45 : 0.12)) got.push('cannon'); } else if (r() < (t === 'were' ? 0.4 : 0.12)) got.push('balls');
   if ((t === 'wolf' || t === 'were') && !ACORN.owned.includes('wolfears') && r() < (t === 'were' ? 0.1 : 0.025)) got.push('wolfears');
   if (t === 'zombie' && !ACORN.owned.includes('bandage') && r() < 0.035) got.push('bandage');
-  if (!WEAP.own.includes('sword') && r() < 0.02) got.push('sword');
+  if (!WEAP.own.includes('sword') && r() < 0.01) got.push('sword');
   got.forEach(k => { hrecDrop(k === 'wolfears' || k === 'bandage' ? 'outfit' : k); if (k === 'sword') { WEAP.own.push('sword'); weapSave(); } else if (k === 'bow' || k === 'cannon') { if (!WEAP.own.includes(k)) WEAP.own.push(k); WEAP[k] += WEAP_T[k].pack * 2; weapSave(); } else pickDrop(k, true); });
 }
 
@@ -7507,6 +7553,7 @@ function wearOutfit(a, id) {
 const FLAPPY = new Set(['wing', 'flame']);
 setInterval(() => {   // 날개 파닥 · 불꽃 일렁
   const t = performance.now() / 1000;
+  for (const a of agents) if (a.weapM && a.heldK?.endsWith(':o')) (a.weapM.children[0]?.children[0]?.children[0] || a.weapM).children.forEach((o, i) => { const d = o.userData; if (d.glow) { o.material.opacity = d.glow === 2 ? 0.55 + Math.sin(t * 4 + i) * 0.35 : 0.6 + Math.sin(t * 2.5) * 0.2; if (d.glow === 2) o.scale.setScalar(0.85 + Math.sin(t * 4 + i) * 0.2); } if (d.spinW) o.rotation.y = t * 2; if (d.bill) o.lookAt(camera.position); });
   for (const a of agents) if (a.outfitG && FLAPPY.has(a.outfit)) a.outfitG.forEach(o => { if (o.userData.wing) o.rotation.z = -o.userData.wing * (0.6 + Math.sin(t * 8) * 0.25); if (o.userData.flame != null) o.scale.y = 0.8 + Math.sin(t * 14 + o.userData.flame) * 0.3; });
 }, 50);
 
