@@ -517,6 +517,7 @@ body.touch.racing #actDock, body.touch.racing #chatPanel { display: none !import
 .arTs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; justify-content: center; } .arT { background: #f3e8d6; border-radius: 10px; padding: 3px 8px; font-size: 13px; }
 @media (max-width: 560px) { .arGrid { grid-template-columns: repeat(3, 1fr); } }
 .arCarry { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; } .arCarry button { font: inherit; border: 2px solid #ead7b5; background: #fff8ec; border-radius: 12px; padding: 5px 12px; cursor: pointer; } .arCarry button.on { background: #f59e0b; color: #fff; border-color: #d97706; }
+body.raiding #doomCount { display: none !important; } body.raiding.doom1 #flash { opacity: 0; }
 </style>
 </head>
 <body>
@@ -3487,7 +3488,7 @@ function finale() {
 // 멸망 카메라: 사무실 안에서 운석을 올려다보다가 → 충돌 후 하늘 높이 올라가 무너지는 도시를 빙 돌며 보여줌
 const DCAM = { t: 0 };
 function enterDoomCam() {
-  if (LITE || leaving) return;
+  if (LITE || leaving || me?.raid) return;   // 보스전·사냥터 중엔 안 끌려 나옴
   if (me?.sitting) { me.sitting = null; me.mesh.position.y = 0; lastPos = ''; }
   mode = 'doom'; DCAM.t = 0; controls.enabled = false; setFov(55);
   document.querySelectorAll('#modes button').forEach(b => b.classList.remove('on'));
@@ -3517,7 +3518,7 @@ function doomCam(dt) {
 function bigImpact() {
   document.body.classList.remove('doomEnd'); $('doomCount').classList.remove('on');
   document.body.classList.add('doom1'); setTimeout(() => document.body.classList.remove('doom1'), 120);
-  shake(2.4, 3.5); feed('💥💥💥 쾅!!!!! 지구 멸망…?');
+  if (!me?.raid) shake(2.4, 3.5); feed(me?.raid ? '💥 사무실 쪽에 운석이 떨어졌대요… (보스전은 계속!)' : '💥💥💥 쾅!!!!! 지구 멸망…?');
   if (BIG) BIG.hitAt = performance.now();
   if (!LITE) {
     if (mode !== 'doom' && !leaving) enterDoomCam();
@@ -3533,7 +3534,7 @@ function bigImpact() {
     apocalypse(BIG_T);
   }
   setTimeout(() => {
-    if (leaving) return;
+    if (leaving || me?.raid) return;
     $('doomStats').innerHTML = `🏚️ 무너진 빌딩 <b>${fallenCity.size}</b>개 · 👊 내가 부순 빌딩 <b>${smashCount}</b>개`;
     show('scrDoom');
   }, LITE ? 2300 : 11000);
@@ -7021,7 +7022,6 @@ function specTick(dt) {
 function raidTick(dt, t) {
   if (!RAID.on || !me?.raid || !BOSSM) return;
   const now = performance.now(), R = RAID;
-  if (doomK > 0.2) { exitRaid('☄️ 하늘이 붉어져서 레이드가 중단됐어요!'); return; }
   if (!R.over && !R.spec && R.host !== myPid() && Date.now() - R.lastSt > 3000 && (now > R.t0 || R.stage === 'hunt')) {   // 방장이 나가면 이어받기
     const alive = R.ids.filter(id => id === myPid() || (others.get(id)?.inRaid)).sort();
     if (alive[0] === myPid()) { R.host = myPid(); R.nextAtk = now + 1500; feed('👹 방장이 나가서 내가 보스 진행을 이어받았어요'); }
