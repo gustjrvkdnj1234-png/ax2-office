@@ -6650,10 +6650,12 @@ function equipWeapon() {
   }
   arm.add(g); me.weapM = g;
 }
-function setWeapon(w) {
+function setWeapon(w, sys) {
   if (!me?.raid || RAID.spec) return;
   if (w !== 'fist' && !WEAP.own.includes(w)) { bubble(me, w === 'sword' ? '🗡️ 전사의 대검은 사냥터 몬스터가 아주 가끔 떨어뜨려요 (자동사냥으로 노려 봐요)' : w === 'spear' ? '🔱 경해 용창은 🐉 경해전을 깨면 얻어요' : `${WEAP_T[w].ic} ${WEAP_T[w].n}은 사냥터에서 몬스터가 떨어뜨려요`, 1600, true); return; }
+  if (!sys && RAID.mode === 'hunt') { AUTO.wp = w; store.set('autoWp', w); renderAuto(); }   // 내가 고른 무기 = 자동사냥 무기
   WEAP.cur = w; weapSave(); equipWeapon(); renderWeap();
+  if (sys) return;
   bubble(me, w === 'fist' ? '👊 맨주먹!' : w === 'sword' ? '🗡️ 전사 모드! F로 크게 베기' : `${WEAP_T[w].ic} ${WEAP_T[w].n} 장착! F로 발사`, 900, true);
 }
 function renderWeap() {
@@ -6667,7 +6669,7 @@ function renderWeap() {
 function fireWeapon() {
   const R = RAID, now = performance.now(), w = WEAP.cur, W = WEAP_T[w];
   if (!W || R.spec || R.dead || R.over || now < weapReady) return;
-  if (!W.perm && WEAP[w] <= 0) { bubble(me, `${W.ic} ${w === 'bow' ? '화살' : '대포알'}이 없어요! 사냥터에서 모아요`, 1200, true); setWeapon('fist'); return; }
+  if (!W.perm && WEAP[w] <= 0) { bubble(me, `${W.ic} ${w === 'bow' ? '화살' : '대포알'}이 없어요! 사냥터에서 모아요`, 1200, true); setWeapon('fist', true); return; }
   const p = me.mesh.position; let tx, tz;
   if (R.stage === 'hunt') { const m = nearestMob(p, W.melee ? 6 : 34); if (m) { tx = m.x; tz = m.z; } }
   else if (BOSSM && BOSSM.position.y < 4 && now > R.t0) { tx = R.bx; tz = R.bz; }
@@ -6879,14 +6881,16 @@ function startHunt() {
 
 
 /* ---------- 🤖 자동사냥 (혼자 사냥터, 최대 4시간) ---------- */
-const AUTO = { on: false, until: 0, MAX: 4 * 3600e3, hidAt: 0 };
-function autoStart() { AUTO.on = true; AUTO.until = Date.now() + AUTO.MAX; renderAuto(); bubble(me, '🤖 자동사냥 시작! (최대 4시간)', 1500, true); }
+const AUTO = { on: false, until: 0, MAX: 4 * 3600e3, hidAt: 0, wp: store.get('autoWp') || 'fist' };   // wp = 자동사냥에 쓸 무기 (기본 주먹)
+const autoUsable = w => w === 'fist' || (WEAP.own.includes(w) && (WEAP_T[w]?.perm || WEAP[w] > 0));
+function autoStart() { AUTO.on = true; AUTO.until = Date.now() + AUTO.MAX; setWeapon(autoUsable(AUTO.wp) ? AUTO.wp : 'fist', true); renderAuto(); bubble(me, '🤖 자동사냥 시작! (최대 4시간)', 1500, true); }
 function autoStop(why) { if (!AUTO.on) return; AUTO.on = false; renderAuto(); if (why) feed(why); }
 function renderAuto() {
   const b = $('autoBtn'); if (!b) return;
   const left = Math.max(0, AUTO.until - Date.now()), h = Math.floor(left / 3600e3), m = Math.floor(left / 60e3) % 60, sc = Math.floor(left / 1000) % 60;
   b.classList.toggle('on', AUTO.on);
-  b.innerHTML = AUTO.on ? `🤖 자동사냥 ON <small>${h}:${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')} 남음 · 눌러서 끄기</small>` : '🤖 자동사냥 OFF <small>눌러서 켜기 (최대 4시간)</small>';
+  const wi = AUTO.wp === 'fist' ? '👊 주먹' : `${WEAP_T[AUTO.wp]?.ic || ''} ${WEAP_T[AUTO.wp]?.n || ''}${autoUsable(AUTO.wp) ? '' : ' (탄 없음 → 주먹)'}`;
+  b.innerHTML = AUTO.on ? `🤖 자동사냥 ON <small>${h}:${String(m).padStart(2, '0')}:${String(sc).padStart(2, '0')} 남음 · 눌러서 끄기</small><small>무기: ${wi} · 숫자 1~5로 바꾸기</small>` : '🤖 자동사냥 OFF <small>눌러서 켜기 (최대 4시간)</small>';
 }
 function autoTick(dt, now) {
   const R = RAID;
@@ -6902,7 +6906,7 @@ function autoTick(dt, now) {
   const mob = nearestMob(p, 60);
   if (!goal && mob) goal = { x: mob.x, z: mob.z };
   if (!goal) return;
-  if (now - (AUTO.wpT || 0) > 3000) { AUTO.wpT = now; const best = ['spear', 'sword'].find(w => WEAP.own.includes(w)), cw = WEAP_T[WEAP.cur]; if (best && (WEAP.cur === 'fist' || (cw && !cw.perm && WEAP[WEAP.cur] <= 0))) setWeapon(best); }
+  if (now - (AUTO.wpT || 0) > 1000) { AUTO.wpT = now; const want = autoUsable(AUTO.wp) ? AUTO.wp : 'fist'; if (WEAP.cur !== want) setWeapon(want, true); }   // 내가 고른 무기만 씀 (탄 떨어지면 주먹, 탄 생기면 다시)
   const cw = WEAP_T[WEAP.cur], W = WEAP.cur !== 'fist' && cw && (cw.perm || WEAP[WEAP.cur] > 0) ? cw : null;
   const md = mob ? Math.hypot(mob.x - p.x, mob.z - p.z) : 99;
   // 2) 필살 빔: 게이지 꽉 차고 몬스터 2마리 이상 가까우면
