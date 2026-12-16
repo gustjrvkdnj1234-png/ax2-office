@@ -6190,7 +6190,7 @@ function openArmory() {   // 🎒 무기 보관함 · 사냥 기록
   const dr = HREC.drops || {}, dl = [['bow', '🏹 활'], ['arrows', '🏹 화살 묶음'], ['cannon', '💣 대포'], ['balls', '💣 대포알'], ['sword', '🗡️ 대검'], ['heal', '💚 회복약'], ['outfit', '🎁 코디']].filter(([k]) => dr[k]).map(([k, n]) => `${n} ×${dr[k]}`).join(' · ') || '아직 없어요';
   $('armBody').innerHTML = `<div class="arSum">📦 무기 <b>${got} / ${W.length}</b> 모음</div>
     <div class="arGrid">${W.map(([k, ic, n, how, cnt]) => { const own = k === 'fist' || WEAP.own.includes(k); return `<div class="arIt ${own ? 'own' : 'lock'} ${WEAP.cur === k ? 'cur' : ''}" data-w="${k}"><div class="ic">${own ? ic : '🔒'}</div><b>${own ? n : '???'}</b><small>${own ? cnt : how}</small>${own ? `<button>${WEAP.cur === k ? '✅ 들고 있음' : '들기'}</button>` : ''}</div>`; }).join('')}</div>
-    ${WEAP.own.includes('sword') || WEAP.own.includes('spear') ? `<h3>🏢 사무실에서 들고 다닐 무기</h3><div class="arCarry">${[['auto', '✨ 자동'], ['sword', '🗡️ 대검'], ['spear', '🔱 용창'], ['none', '🙅 안 들기']].filter(([k]) => k === 'auto' || k === 'none' || WEAP.own.includes(k)).map(([k, n]) => `<button data-c="${k}" class="${CARRY.pick === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+    ${WEAP.own.includes('sword') || WEAP.own.includes('spear') ? `<h3>🏢 사무실에서 들고 다닐 무기</h3><div class="arCarry">${[['auto', '✨ 가진 것 전부'], ['sword', '🗡️ 대검만'], ['spear', '🔱 용창만'], ['none', '🙅 안 들기']].filter(([k]) => k === 'auto' || k === 'none' || WEAP.own.includes(k)).map(([k, n]) => `<button data-c="${k}" class="${CARRY.pick === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     <h3>🐾 누적 사냥 기록</h3>
     <div class="arStat"><div>⚔️ 잡은 몬스터<b>${(HREC.kills || 0).toLocaleString()}</b></div><div>🤖 자동사냥 시간<b>${hrs}시간 ${mins}분</b></div><div>🌰 사냥으로 번 도토리<b>${(HREC.acorn || 0).toLocaleString()}</b></div></div>
     <div class="arTs">${byT}</div><p class="sub" style="margin:8px 0 0">🎁 주운 것: ${dl}</p>
@@ -6674,23 +6674,32 @@ function setHeld(a, kind, office) {   // a(누구든)의 오른손에 무기 들
   if (a.heldK === key && (a.weapM || !kind)) return;
   if (a.weapM) { rmObj(a.weapM); a.weapM = null; }
   a.heldK = key;
-  const u = a.mesh?.userData, arm = u?.arms?.[1]; if (!kind || !arm) return;
+  const u = a.mesh?.userData, arm = u?.arms?.[1]; a.weapGs = null; if (!kind || !arm) return;
+  if (office && kind === 'both' && u.body) {   // 대검 + 용창 둘 다: 등에 X자로
+    const holder = new THREE.Group(); a.weapGs = [];
+    ['sword', 'spear'].forEach(k => { const h = backWeapon(k); holder.add(h.grp); a.weapGs.push(h.g); });
+    u.body.add(holder); a.weapM = holder; return;
+  }
+  if (office && (kind === 'sword' || kind === 'spear') && u.body) { const h = backWeapon(kind); u.body.add(h.grp); a.weapM = h.grp; a.weapGs = [h.g]; return; }
   const g = weaponMesh(kind, office);
-  if (office && (kind === 'sword' || kind === 'spear') && u.body) {   // 사무실: 등에 비스듬히 메기 (대검은 손잡이가 어깨 위, 창은 창끝이 위)
-    const back = new THREE.Group(); back.position.set(0, kind === 'sword' ? 0.78 : 0.82, -0.27); back.rotation.z = kind === 'sword' ? 0.78 : -0.6;
+  arm.add(g); a.weapM = g;
+}
+function backWeapon(kind) {   // 사무실: 등에 비스듬히 메기 (대검은 손잡이가 어깨 위, 창은 창끝이 위)
+  const g = weaponMesh(kind, true);
+  {
+    const back = new THREE.Group(); back.position.set(0, kind === 'sword' ? 0.78 : 0.82, kind === 'sword' ? -0.27 : -0.31); back.rotation.z = kind === 'sword' ? 0.78 : -0.6;
     const mid = new THREE.Group(); mid.rotation.x = kind === 'sword' ? Math.PI / 2 : -Math.PI / 2; mid.scale.setScalar(kind === 'sword' ? 0.8 : 0.78); back.add(mid);
     g.position.z = kind === 'sword' ? -0.6 : -0.5; mid.add(g);
     const strap = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.018, 6, 28), mat(0x5b3a1a)); strap.rotation.set(0, Math.PI / 2, kind === 'sword' ? 0.62 : -0.55); strap.position.set(0, 0.6, 0); strap.scale.set(1, 1.25, 1);   // 어깨끈
-    const holder = new THREE.Group(); holder.add(back, strap); u.body.add(holder); a.weapM = holder; return;
+    const grp = new THREE.Group(); grp.add(back, strap); return { grp, g };
   }
-  arm.add(g); a.weapM = g;
 }
 const CARRY = { pick: store.get('carry') || 'auto' };   // 사무실에서 들 무기: auto(가진 것 중 좋은 것) · sword · spear · none
 function carryKind() {
   const own = k => WEAP.own.includes(k);
   if (CARRY.pick === 'none') return '';
   if ((CARRY.pick === 'sword' || CARRY.pick === 'spear') && own(CARRY.pick)) return CARRY.pick;
-  return own('spear') ? 'spear' : own('sword') ? 'sword' : '';
+  return own('spear') && own('sword') ? 'both' : own('spear') ? 'spear' : own('sword') ? 'sword' : '';
 }
 function equipWeapon() {
   if (!me) return;
@@ -7553,7 +7562,7 @@ function wearOutfit(a, id) {
 const FLAPPY = new Set(['wing', 'flame']);
 setInterval(() => {   // 날개 파닥 · 불꽃 일렁
   const t = performance.now() / 1000;
-  for (const a of agents) if (a.weapM && a.heldK?.endsWith(':o')) (a.weapM.children[0]?.children[0]?.children[0] || a.weapM).children.forEach((o, i) => { const d = o.userData; if (d.glow) { o.material.opacity = d.glow === 2 ? 0.55 + Math.sin(t * 4 + i) * 0.35 : 0.6 + Math.sin(t * 2.5) * 0.2; if (d.glow === 2) o.scale.setScalar(0.85 + Math.sin(t * 4 + i) * 0.2); } if (d.spinW) o.rotation.y = t * 2; if (d.bill) o.lookAt(camera.position); });
+  for (const a of agents) if (a.weapGs && a.heldK?.endsWith(':o')) for (const wg of a.weapGs) wg.children.forEach((o, i) => { const d = o.userData; if (d.glow) { o.material.opacity = d.glow === 2 ? 0.55 + Math.sin(t * 4 + i) * 0.35 : 0.6 + Math.sin(t * 2.5) * 0.2; if (d.glow === 2) o.scale.setScalar(0.85 + Math.sin(t * 4 + i) * 0.2); } if (d.spinW) o.rotation.y = t * 2; if (d.bill) o.lookAt(camera.position); });
   for (const a of agents) if (a.outfitG && FLAPPY.has(a.outfit)) a.outfitG.forEach(o => { if (o.userData.wing) o.rotation.z = -o.userData.wing * (0.6 + Math.sin(t * 8) * 0.25); if (o.userData.flame != null) o.scale.y = 0.8 + Math.sin(t * 14 + o.userData.flame) * 0.3; });
 }, 50);
 
