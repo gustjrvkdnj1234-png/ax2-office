@@ -5706,8 +5706,7 @@ function onBossLate(o) {   // 방장만: 난입 받아주기
   if (!R.ids.includes(o.id)) {
     if (R.ids.length >= BK().max) return;
     R.ids = [...R.ids, o.id]; R.nicks = { ...R.nicks, [o.id]: o.nick };
-    if (!R.over) { const per = R.boss === 'dragon' ? 5500 : 3400; R.max += per; R.hp += per; }   // 난입 1명당 보스 체력도 늘림
-    feed(`⚔️ <b>${esc(o.nick)}</b>님 난입! (토벌대 ${R.ids.length}명 · 보스 체력 ↑)`);
+    feed(`⚔️ <b>${esc(o.nick)}</b>님 난입! (토벌대 ${R.ids.length}명)`);
   }
   const g = { boss: R.boss, rid: R.rid, host: myPid(), ids: R.ids, nicks: R.nicks, hp: R.max, cur: Math.round(R.hp), late: o.id, at: Date.now(), start: R.start, stage: R.stage, kills: R.kills, hleft: Math.round(R.huntEnd - performance.now()), bx: +R.bx.toFixed(1), bz: +R.bz.toFixed(1) };
   room?.send({ type: 'broadcast', event: 'bgo', payload: g });
