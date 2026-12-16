@@ -5836,7 +5836,7 @@ async function exitRaid(why) {
   RAID.on = false; clearTele();
   await fadeTo(1);
   mobsClear(); dropsClear(RAID.mode === 'hunt'); (RAID.shots || []).forEach(s => s.m.removeFromParent()); RAID.shots = [];
-  if (me.weapM) { rmObj(me.weapM); me.weapM = null; me.heldK = null; }
+  if (me.weapM) { rmObj(me.weapM); me.weapM = null; if (me.weapM2) { rmObj(me.weapM2); me.weapM2 = null; } me.heldK = null; }
   if (RAID.spec) { me.mesh.visible = true; me.tagEl.style.visibility = ''; RAID.spec = false; }
   document.body.classList.remove('raidspec', 'raidhunt');
   if (RAID.breathG) RAID.breathG.visible = false;
@@ -6190,7 +6190,7 @@ function openArmory() {   // 🎒 무기 보관함 · 사냥 기록
   const dr = HREC.drops || {}, dl = [['bow', '🏹 활'], ['arrows', '🏹 화살 묶음'], ['cannon', '💣 대포'], ['balls', '💣 대포알'], ['sword', '🗡️ 대검'], ['heal', '💚 회복약'], ['outfit', '🎁 코디']].filter(([k]) => dr[k]).map(([k, n]) => `${n} ×${dr[k]}`).join(' · ') || '아직 없어요';
   $('armBody').innerHTML = `<div class="arSum">📦 무기 <b>${got} / ${W.length}</b> 모음</div>
     <div class="arGrid">${W.map(([k, ic, n, how, cnt]) => { const own = k === 'fist' || WEAP.own.includes(k); return `<div class="arIt ${own ? 'own' : 'lock'} ${WEAP.cur === k ? 'cur' : ''}" data-w="${k}"><div class="ic">${own ? ic : '🔒'}</div><b>${own ? n : '???'}</b><small>${own ? cnt : how}</small>${own ? `<button>${WEAP.cur === k ? '✅ 들고 있음' : '들기'}</button>` : ''}</div>`; }).join('')}</div>
-    ${WEAP.own.includes('sword') || WEAP.own.includes('spear') ? `<h3>🏢 사무실에서 들고 다닐 무기</h3><div class="arCarry">${[['auto', '✨ 가진 것 전부'], ['sword', '🗡️ 대검만'], ['spear', '🔱 용창만'], ['none', '🙅 안 들기']].filter(([k]) => k === 'auto' || k === 'none' || WEAP.own.includes(k)).map(([k, n]) => `<button data-c="${k}" class="${CARRY.pick === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+    ${WEAP.own.includes('sword') || WEAP.own.includes('spear') ? `<h3>🏢 사무실에서 들고 다닐 무기</h3><div class="arCarry">${[['auto', '✨ 가진 것 전부 (양손)'], ['sword', '🗡️ 대검만'], ['spear', '🔱 용창만'], ['none', '🙅 안 들기']].filter(([k]) => k === 'auto' || k === 'none' || WEAP.own.includes(k)).map(([k, n]) => `<button data-c="${k}" class="${CARRY.pick === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     <h3>🐾 누적 사냥 기록</h3>
     <div class="arStat"><div>⚔️ 잡은 몬스터<b>${(HREC.kills || 0).toLocaleString()}</b></div><div>🤖 자동사냥 시간<b>${hrs}시간 ${mins}분</b></div><div>🌰 사냥으로 번 도토리<b>${(HREC.acorn || 0).toLocaleString()}</b></div></div>
     <div class="arTs">${byT}</div><p class="sub" style="margin:8px 0 0">🎁 주운 것: ${dl}</p>
@@ -6673,14 +6673,22 @@ function setHeld(a, kind, office) {   // a(누구든)의 오른손에 무기 들
   const key = (kind || '') + (office ? ':o' : '');
   if (a.heldK === key && (a.weapM || !kind)) return;
   if (a.weapM) { rmObj(a.weapM); a.weapM = null; }
+  if (a.weapM2) { rmObj(a.weapM2); a.weapM2 = null; }
   a.heldK = key;
   const u = a.mesh?.userData, arm = u?.arms?.[1]; a.weapGs = null; if (!kind || !arm) return;
-  if (office && kind === 'both' && u.body) {   // 대검 + 용창 둘 다: 등에 X자로
-    const holder = new THREE.Group(); a.weapGs = [];
-    ['sword', 'spear'].forEach(k => { const h = backWeapon(k); holder.add(h.grp); a.weapGs.push(h.g); });
-    u.body.add(holder); a.weapM = holder; return;
+  if (office && (kind === 'both' || kind === 'sword' || kind === 'spear')) {   // 사무실: 손에 들고 다니기 (둘 다면 오른손 대검 · 왼손 용창)
+    a.weapGs = [];
+    const hold = (k, side) => {
+      const g = weaponMesh(k, true), w = new THREE.Group(); w.add(g); w.scale.setScalar(1.15);
+      const hand = side > 0 ? arm : (u.arms[0] || arm); w.rotation.order = 'ZYX';
+      if (k === 'sword') { w.rotation.set(-1.15, 0, -0.6 * side); w.position.set(0, -0.3, 0.05); }   // 칼끝이 바깥쪽 위로 비스듬히
+      else { w.rotation.set(-Math.PI / 2, 0, -hand.rotation.z); w.position.set(0, -0.32, 0.08); }   // 창은 똑바로 세워 들기
+      hand.add(w); a.weapGs.push(g); return w;
+    };
+    if (kind === 'both') { a.weapM = hold('sword', 1); a.weapM2 = hold('spear', -1); }
+    else a.weapM = hold(kind, 1);
+    return;
   }
-  if (office && (kind === 'sword' || kind === 'spear') && u.body) { const h = backWeapon(kind); u.body.add(h.grp); a.weapM = h.grp; a.weapGs = [h.g]; return; }
   const g = weaponMesh(kind, office);
   arm.add(g); a.weapM = g;
 }
