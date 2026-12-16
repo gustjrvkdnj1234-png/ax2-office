@@ -5188,7 +5188,7 @@ const _oldHp = n => 2400 + 2600 * n;   // 6명 18,000 ≈ 2분 · 4명 12,800 ·
 const RAID_SPOT = { x: 0.6, z: 12.2 };
 const BOSS_K = {
   chun: { n: '거인 춘식대장', s: '춘식대장', ic: '👹', min: BOSS_MIN, max: BOSS_MAX, hp: n => bossHpFor(n), time: BOSS_TIME, field: 'forest', hunt: '🐺 1차 · 사냥터', hn: '늑대인간', ph: ['거인 · 1단계', '😡 분노 · 2단계', '🔥 광폭화 · 3단계'] },
-  dragon: { n: '푸른 용 경해전', s: '경해전', ic: '🐉', min: 1, max: 8, hp: n => 5000 + 5500 * n, time: 480, field: 'robot', hunt: '🤖 1차 · 로봇 폐허', hn: '거대 메카', ph: ['푸른 용 · 1단계', '🌊 분노 · 2단계', '🔵 역린 · 3단계'] },   // 3명 21,500 ≈ 4~5분
+  dragon: { n: '푸른 용 경해전', s: '경해전', ic: '🐉', min: 1, max: 20, hp: n => 5000 + 5500 * n, time: 480, field: 'robot', hunt: '🤖 1차 · 로봇 폐허', hn: '거대 메카', ph: ['푸른 용 · 1단계', '🌊 분노 · 2단계', '🔵 역린 · 3단계'] },   // 3명 21,500 ≈ 4~5분
 };
 const BK = k => BOSS_K[k || RAID.boss || 'chun'] || BOSS_K.chun, bmin = () => (BOSS_K[BR.boss] || BOSS_K.chun).min, bmax = () => (BOSS_K[BR.boss] || BOSS_K.chun).max;
 const DRAGON_BREATH_MS = 120000;   // 🔵 2분마다 피할 수 없는 파란 불
@@ -5592,7 +5592,7 @@ function renderParty() {
   if (live) {   // 토벌 진행 중: 누구나 난입 가능
     const KL = BK(L.boss || 'chun');
     el.classList.add('on'); const mini = !!BR.miniLive; el.classList.toggle('mini', mini);
-    if (mini) { el.innerHTML = `🔴 보스전 진행 중 ${L.n}명 · 👀`; el.onclick = () => { BR.miniLive = false; renderParty(); }; return; }
+    if (mini) { el.innerHTML = `🔴 ${KL.ic} ${KL.s} 진행 중 ${L.n}명 · ⚔️ 난입 / 👀 관전`; el.onclick = () => { BR.miniLive = false; renderParty(); }; return; }
     el.onclick = null;
     el.innerHTML = `<div class="t"><span style="font-size:24px">${KL.ic}</span><b><span class="live">🔴 진행 중</span><br>${L.stage === 'hunt' ? (L.boss === 'dragon' ? '토벌대가 1차 로봇 폐허에서 사냥 중!' : '토벌대가 1차 사냥터에서 사냥 중!') : KL.s + ' 토벌 중!'}<br><small>${L.n}명 싸우는 중 · 언제든 난입 가능 (최대 ${KL.max}명)</small></b></div><div class="pg"><i style="width:${L.n / KL.max * 100}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div>
       <div class="bt">${BR.late ? '<button disabled>⏳ 난입 중…</button>' : L.n >= KL.max ? '<button disabled>꽉 찼어요</button>' : '<button class="pri" data-p="late">⚔️ 난입하기</button>'}<button data-p="spec">👀 관전</button><button data-p="minl">접기</button></div>`;
@@ -5706,7 +5706,8 @@ function onBossLate(o) {   // 방장만: 난입 받아주기
   if (!R.ids.includes(o.id)) {
     if (R.ids.length >= BK().max) return;
     R.ids = [...R.ids, o.id]; R.nicks = { ...R.nicks, [o.id]: o.nick };
-    feed(`⚔️ <b>${esc(o.nick)}</b>님 난입! (토벌대 ${R.ids.length}명)`);
+    if (!R.over) { const per = R.boss === 'dragon' ? 5500 : 3400; R.max += per; R.hp += per; }   // 난입 1명당 보스 체력도 늘림
+    feed(`⚔️ <b>${esc(o.nick)}</b>님 난입! (토벌대 ${R.ids.length}명 · 보스 체력 ↑)`);
   }
   const g = { boss: R.boss, rid: R.rid, host: myPid(), ids: R.ids, nicks: R.nicks, hp: R.max, cur: Math.round(R.hp), late: o.id, at: Date.now(), start: R.start, stage: R.stage, kills: R.kills, hleft: Math.round(R.huntEnd - performance.now()), bx: +R.bx.toFixed(1), bz: +R.bz.toFixed(1) };
   room?.send({ type: 'broadcast', event: 'bgo', payload: g });
@@ -7927,7 +7928,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
