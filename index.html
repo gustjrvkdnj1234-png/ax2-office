@@ -369,6 +369,14 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #bossList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } #bossList .bm { background: #fff4e3; border: 2px solid var(--line); border-radius: 10px; padding: 6px; font-size: 14px; } #bossList .bm.empty { opacity: .5; }
 #shopPrevBox { position: relative; height: 210px; margin: 8px 0 2px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #3b2f63, #17122b); overflow: hidden; border: 2.5px solid var(--line); }
 #shopPrev { width: 100%; height: 100%; display: block; } #shopPrevName { position: absolute; left: 0; right: 0; bottom: 8px; color: #fff; font-size: 15px; text-shadow: 0 1px 4px #000; }
+#shopOpt { margin: 6px 0; font: 13px Jua, sans-serif; color: var(--brown); background: #fff8ec; border: 2px dashed #e6c99a; border-radius: 12px; padding: 6px 10px; }
+#shopEx { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0 8px; }
+#shopEx .ex { flex: 1 1 240px; display: flex; align-items: center; gap: 6px; background: #f0fdf4; border: 2.5px solid #86efac; border-radius: 14px; padding: 6px 10px; font: 13px Jua, sans-serif; color: #14532d; }
+#shopEx .ex b { font-size: 15px; } #shopEx .ex span { flex: 1; text-align: left; }
+#shopEx .ex button { font-family: Jua, sans-serif; font-size: 13px; border: 2px solid #16a34a; background: #22c55e; color: #fff; border-radius: 10px; padding: 4px 9px; cursor: pointer; }
+#shopEx .ex button:disabled { opacity: .4; cursor: default; }
+#shopGrid .it .gr { display: inline-block; font-size: 11px; color: #fff; border-radius: 999px; padding: 1px 7px; margin: 2px 0; }
+#shopGrid .it .op { display: block; font-size: 11px; color: #6b4f2a; line-height: 1.35; margin: 2px 0 4px; }
 #shopGrid .it { cursor: pointer; } #shopGrid .it.pv { outline: 3px solid #a78bfa; outline-offset: 1px; }
 #shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; max-height: 34vh; overflow: auto; }
 #shopGrid .it { background: #fff8ec; border: 2.5px solid var(--line); border-radius: 14px; padding: 8px; } #shopGrid .it.wear { border-color: var(--orange); background: #fff1e0; }
@@ -691,7 +699,7 @@ body.ewing #fightBtns, body.ewing #sitBtn { visibility: hidden; }
 <div id="scrArmory" class="screen"><div class="card center" style="width:min(580px,95vw);max-height:92vh;overflow:auto"><div style="font-size:46px">🎒</div><h1>무기 보관함 · 사냥 기록</h1><div id="armBody"></div><button class="btn" id="btnArmClose">닫기</button></div></div>
 <div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossIc">👹</div><h1 id="bossH1">보스 레이드 · 거인 춘식대장</h1><p class="sub" id="bossDesc"></p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossKind" style="background:#1d4ed8;box-shadow:0 4px 0 #1e3a8a">🐉 경해전(용 보스)으로 바꾸기</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnHunt" style="background:#166534;box-shadow:0 4px 0 #14532d">🐺 사냥터 (혼자 · 무기·전리품 모으기)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
 <div id="scrBossRes" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossResIc">🏆</div><h1 id="bossResTitle"></h1><div id="bossResBody"></div><button class="btn" id="btnBossBack">🏢 사무실로 돌아가기</button></div></div>
-<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디를 누르면 여기서 미리 입어봐요</div></div><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
+<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디를 누르면 여기서 미리 입어봐요</div></div><div id="shopOpt"></div><div id="shopEx"></div><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
 <div id="scrProf" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">📝</div><h1>내 정보 편집</h1><p class="sub">다른 사람이 내 캐릭터를 <b>우클릭</b>하면 보이는 내용이에요</p>
   <div class="pf"><label>💬 한줄 소개</label><input id="pfIntro" maxlength="40" placeholder="예) 커피 없으면 못 살아요 ☕"></div>
   <div class="pf"><label>💼 담당 업무</label><input id="pfJob" maxlength="30" placeholder="예) AX 컨설팅 · 데이터 분석"></div>
@@ -2929,7 +2937,7 @@ function onHit({ from, to, kind }) {
       me.kb = { x: (p.x - q.x) / d * f, z: (p.z - q.z) / d * f, t: 0 };
       me.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);   // 때린 쪽을 돌아봄
     }
-    setHP(me, me.hp - ATK[kind].dmg); saveCond(); lastPos = '';
+    setHP(me, me.hp - ATK[kind].dmg * defK()); saveCond(); lastPos = '';
     if (me.hp <= 0) knockOut(atk?.nick, from);
   } else { const v = others.get(to); if (v) hurtFx(v, kind, atk); }
 }
@@ -3472,7 +3480,7 @@ function ftKey(k) {   // F 잽 / G 강펀치
   FT.cd = now + (heavy ? 720 : 320); FT.punch = { side: heavy ? 1 : -1, t0: now, dur: heavy ? 380 : 230 };
   setTimeout(() => {
     if (!FT.on || FT.done) return;
-    const t = performance.now(), a = RAC.a; let d = heavy ? 13 : 7, tag = '';
+    const t = performance.now(), a = RAC.a; let d = (heavy ? 13 : 7) * atkK(), tag = '';
     if (FT.wind && FT.wind - t > 120) { FT.wind = 0; FT.foeNext = t + 800; a.mesh.userData.arms[1].rotation.x = 0; d *= 1.3; tag = '✋ 끊었다!'; ftWarn(''); }
     else if (!FT.wind && Math.random() < (FT.foe < 40 ? 0.32 : 0.2)) { FT.foeGuardT = t + 420; d *= 0.2; tag = '🛡️ 막혔다'; }
     if (FT.counter > t) { d *= 2; FT.counter = 0; tag = '⚡ 카운터!! x2'; }
@@ -3489,7 +3497,7 @@ function ftFoeHit(kind) {
   if (!FT.on || FT.done) return;
   const now = performance.now();
   if (FT.dodgeT > now) { FT.counter = now + 900; ftText('💨 휙! 피했다 → 지금 반격!', '#7dd3fc', 800); bubble(RAC.a, '어?! 🦝💦', 800, true); return; }
-  const block = keys['q'] || FT.guardBtn, d = (kind === 'kick' ? 13 : 9) * (block ? 0.2 : 1);
+  const block = keys['q'] || FT.guardBtn, d = (kind === 'kick' ? 13 : 9) * (block ? 0.2 : 1) * defK();
   FT.me -= d; shake(block ? 0.05 : 0.18, block ? 0.1 : 0.25);
   if (block) ftText('🛡️ 막았다!', '#cbd5e1', 600);
   else { FT.flashT = now + 220; ftText(kind === 'kick' ? '🦶 퍽!!' : '👊 퍽!', '#ff6b6b', 600); }
@@ -6817,7 +6825,7 @@ function raidAttack(kind) {
     if (d > (kind === 'spin' ? 6.4 : 5.6) || BOSSM.position.y > 4) return;
     const ang = Math.atan2(q.x - RAID.bx, q.z - RAID.bz), diff = Math.abs(Math.atan2(Math.sin(ang - RAID.ry), Math.cos(ang - RAID.ry)));
     const crit = diff > 2.1;
-    const dmg = Math.round(ATK[kind].dmg * (crit ? 1.6 : 1) * (0.9 + Math.random() * 0.2));
+    const dmg = Math.round(ATK[kind].dmg * (crit ? 1.6 : 1) * (0.9 + Math.random() * 0.2) * atkK());
     if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { ri: RAID.rid, id: myPid(), d: dmg, c: crit ? 1 : 0 } });
     onBossDmg({ id: myPid(), d: dmg, c: crit ? 1 : 0 }, true);
     const was = RAID.sk || 0; RAID.sk = Math.min(100, was + (kind === 'spin' ? 9 : kind === 'kick' ? 6 : 4) * (crit ? 1.5 : 1)); if (was < 100 && RAID.sk >= 100) { bubble(me, '⚡ 필살 빔 준비 완료! [H]', 1600, true); chime?.(); }
@@ -6826,6 +6834,7 @@ function raidAttack(kind) {
 }
 function raidHurt(dmg, fx, fz, emo = '💥', push = 3) {
   const now = performance.now();
+  if (dmg < 999) dmg = Math.max(1, Math.round(dmg * defK()));   // 🛡️ 코디 방어력 옵션
   if (!me?.raid || RAID.dead || now < RAID.inv || RAID.over || RAID.spec) return;
   RAID.bhp = Math.max(0, RAID.bhp - dmg); RAID.inv = now + 450;
   const p = me.mesh.position, d = Math.hypot(p.x - fx, p.z - fz) || 1;
@@ -7294,6 +7303,7 @@ function skillMobs(a, T, d) {   // 필살 빔: 맞은 곳 주변 + 빔 줄기 �
 }
 function hitMob(m, d, crit, fromMe = true, noSk) {
   if (!m || m.dieT || m.hp <= 0) return;
+  if (fromMe) d = Math.round(d * atkK());   // ⚔️ 코디 공격력 옵션
   m.mesh.userData.hitT = performance.now();
   const p = me.mesh.position, dd = Math.hypot(m.x - p.x, m.z - p.z) || 1;
   if (fromMe) { mobDmgNum(m, d, crit); const kb = MOB_T[m.t].sc > 1.3 ? 0.25 : 0.6; m.x += (m.x - p.x) / dd * kb; m.z += (m.z - p.z) / dd * kb; m.tx = m.x; m.tz = m.z; }
@@ -7609,7 +7619,7 @@ function shotTick(dt) {
 function bossWeapHit(base, sk) {
   const R = RAID, p = me.mesh.position;
   const ang = Math.atan2(p.x - R.bx, p.z - R.bz), crit = Math.abs(Math.atan2(Math.sin(ang - R.ry), Math.cos(ang - R.ry))) > 2.1;
-  const d = Math.round(base * (crit ? 1.6 : 1) * (0.9 + Math.random() * 0.2));
+  const d = Math.round(base * (crit ? 1.6 : 1) * (0.9 + Math.random() * 0.2) * atkK());
   if (!R.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { ri: RAID.rid, id: myPid(), d, c: crit ? 1 : 0 } });
   onBossDmg({ id: myPid(), d, c: crit ? 1 : 0 }, true);
   const was = R.sk || 0; R.sk = Math.min(100, was + sk); if (was < 100 && R.sk >= 100) { bubble(me, '⚡ 필살 빔 준비 완료! [H]', 1600, true); chime(); }
@@ -7868,7 +7878,7 @@ function skillTick(now) {
   for (const a of agents) {
     if (!a.skT) continue;
     const e = (now - a.skT) / SK_T, u = a.mesh.userData, R = RAID;
-    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(85 * (a.skHits === 5 ? 1.8 : 1)); if (a.skTgt) { skillMobs(a, a.skTgt, d); continue; } if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { ri: RAID.rid, id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
+    if (e >= 1 || !a.mesh.parent) { if (a.isMe && RAID.on) while ((a.skHits || 0) < 5) { a.skHits++; const d = Math.round(85 * (a.skHits === 5 ? 1.8 : 1) * atkK()); if (a.skTgt) { skillMobs(a, a.skTgt, d); continue; } if (!RAID.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { ri: RAID.rid, id: myPid(), d, c: 1 } }); onBossDmg({ id: myPid(), d, c: 1 }, true); }
       a.skT = 0; a.skBeam?.removeFromParent(); a.skOrb?.removeFromParent(); a.skBeam = a.skOrb = null; a.mesh.position.y = 0; continue; }
     const p = a.mesh.position, T = a.skTgt || { x: R.bx, z: R.bz }, bossY = a.skTgt ? 0.8 : 5.5;
     a.mesh.rotation.y = Math.atan2(T.x - p.x, T.z - p.z);   // 자동으로 보스(몹) 쪽을 봄
@@ -7899,7 +7909,7 @@ function skillTick(now) {
         bossSlashFx({ k: a.skHits === 5 ? 'slam' : 'hit', x: T.x + rnd(-1.5, 1.5), z: T.z + rnd(-1.5, 1.5), r: a.skTgt ? 4.5 : 6 });
         if (a.isMe) {
           shake(0.35, 0.2); flashScreen('rgba(200,160,255,.35)');
-          const d = Math.round(85 * (0.9 + Math.random() * 0.2) * (a.skHits === 5 ? 1.8 : 1));
+          const d = Math.round(85 * (0.9 + Math.random() * 0.2) * (a.skHits === 5 ? 1.8 : 1) * atkK());
           if (a.skTgt) { skillMobs(a, T, d); continue; }
           if (!R.solo) room?.send({ type: 'broadcast', event: 'bdmg', payload: { ri: RAID.rid, id: myPid(), d, c: 1 } });
           onBossDmg({ id: myPid(), d, c: 1 }, true);
@@ -8089,6 +8099,20 @@ const OUTFITS = [
   ['wolfears', '🐺', '늑대 귀', -1], ['bandage', '🧟', '좀비 붕대', -1],
   ['abyss', '🌌', '오로라 베일 ✨✨', 380], ['skydragon', '❄️', '눈꽃 여왕 ✨✨', 420], ['seraph', '👼', '천상의 빛 ✨✨', 450], ['inferno', '🌅', '노을 오로라 ✨✨', 480], ['cosmos', '🌠', '은하수 드레스 ✨✨', 550], ['richking', '💎', '다이아 프린세스 ✨✨✨', 777],
 ];
+/* ---------- 🎖️ 코디 등급 · 옵션 (입은 코디 하나의 옵션이 적용) — 일반 0.1% · 희귀 0.2% · 영웅 0.3% · 전설 0.5%(이속·방어·공격 전부) ---------- */
+const OPT_NAME = { spd: ['👟', '이동속도'], def: ['🛡️', '방어력'], atk: ['⚔️', '공격력'] };
+const GRADES = { normal: ['일반', '#9ca3af', 0.1, 1], rare: ['희귀', '#3b82f6', 0.2, 2], hero: ['영웅', '#a855f7', 0.3, 2], legend: ['전설', '#f59e0b', 0.5, 3] };
+function gradeOf(id) { const it = OUTFITS.find(o => o[0] === id); if (!it) return null; const pr = it[3]; return pr >= 380 ? 'legend' : pr < 0 ? 'hero' : pr >= 100 ? 'rare' : 'normal'; }
+function optOf(id) {   // 코디마다 정해진 옵션 (모두 같은 값)
+  const g = gradeOf(id); if (!g) return {};
+  const [, , v, n] = GRADES[g], keys = ['spd', 'def', 'atk'], i = OUTFITS.findIndex(o => o[0] === id), o = {};
+  for (let k = 0; k < n; k++) o[keys[(i + k) % 3]] = v;
+  return o;
+}
+const optK = k => (optOf(ACORN.wear)[k] || 0) / 100;
+const atkK = () => 1 + optK('atk'), defK = () => 1 - optK('def'), spdK = () => 1 + optK('spd');
+function optText(id) { return Object.entries(optOf(id)).map(([k, v]) => `${OPT_NAME[k][0]}${OPT_NAME[k][1]} +${v}%`).join(' · '); }
+function applyOpt() { if (me) me.speed = 4.2 * spdK(); }
 const ACORN = { n: 0, owned: [], wear: '' };
 function acornLoad(row) {
   const s0 = store.get('acorn') || {};
@@ -8139,10 +8163,16 @@ function shopPrevTick(dt) {
 function openShop() { SP.id = ACORN.wear || ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
 function renderShop() {
   $('shopN').textContent = ACORN.n;
+  const wo = ACORN.wear && OUTFITS.find(o => o[0] === ACORN.wear);
+  $('shopOpt').innerHTML = wo ? `지금 입은 코디 <b>${wo[1]} ${wo[2]}</b> [${GRADES[gradeOf(wo[0])][0]}] 옵션: <b>${optText(wo[0])}</b>` : '코디를 입으면 옵션이 붙어요 · 일반 0.1% · 희귀 0.2% · 영웅 0.3% · <b style="color:#d97706">전설 0.5% (이동속도·방어력·공격력 전부)</b>';
+  const ar = WEAP.bow || 0, cb = WEAP.cannon || 0;
+  $('shopEx').innerHTML = `<div class="ex"><b>🏹</b><span>화살 ${ar}개<br><small>10개 → 🌰 1개</small></span><button data-x="bow" data-n="1" ${ar < 10 ? 'disabled' : ''}>10개 팔기</button><button data-x="bow" data-n="all" ${ar < 10 ? 'disabled' : ''}>전부</button></div>`
+    + `<div class="ex"><b>💣</b><span>대포알 ${cb}개<br><small>1개 → 🌰 1개</small></span><button data-x="cannon" data-n="1" ${cb < 1 ? 'disabled' : ''}>1개 팔기</button><button data-x="cannon" data-n="all" ${cb < 1 ? 'disabled' : ''}>전부</button></div>`;
+  $('shopEx').querySelectorAll('button[data-x]').forEach(b => b.onclick = e => { e.currentTarget.blur(); ammoTrade(b.dataset.x, b.dataset.n === 'all'); });
   $('shopGrid').innerHTML = OUTFITS.map(([id, ic, nm, price]) => {
     const own = ACORN.owned.includes(id), wear = ACORN.wear === id;
     const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : price < 0 ? `<button disabled>${HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
-    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
+    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="op">${optText(id)}</span><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
   $('shopGrid').querySelectorAll('.it').forEach(d => d.onclick = ev => { if (ev.target.tagName === 'BUTTON') return; shopPreview(d.dataset.id); });
   $('shopGrid').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
@@ -8153,6 +8183,16 @@ function renderShop() {
   $('shopGrid').querySelectorAll('button[data-w]').forEach(b => b.onclick = () => {
     ACORN.wear = ACORN.wear === b.dataset.w ? '' : b.dataset.w; acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState()); renderShop();
   });
+}
+function ammoTrade(w, all) {   // 🏹 화살 10개 = 🌰1, 💣 대포알 1개 = 🌰1
+  const per = w === 'bow' ? 10 : 1, have = WEAP[w] || 0, units = all ? Math.floor(have / per) : (have >= per ? 1 : 0);
+  if (!units) return;
+  WEAP[w] = have - units * per;
+  if (WEAP.cur === w && WEAP[w] <= 0) WEAP.cur = 'fist';
+  weapSave(); try { equipWeapon(); } catch (e) {}
+  acornAdd(units);
+  feed(`🌰 ${w === 'bow' ? '🏹 화살' : '💣 대포알'} ${units * per}개를 도토리 ${units}개로 바꿨어요!`);
+  renderShop();
 }
 $('btnShopClose').onclick = () => show(null);
 $('btnShopW').onclick = e => { e.currentTarget.blur(); openShop(); };
@@ -8218,6 +8258,7 @@ function fxTex(k) {
 }
 function wearOutfit(a, id) {
   if (!a) return;
+  if (a === me) setTimeout(applyOpt, 0);
   const u = a.mesh.userData;
   if (a.outfitG) { a.outfitG.forEach(o => rmObj(o)); a.outfitG = null; a.outfitAnim = null; }
   a.outfit = id || '';
