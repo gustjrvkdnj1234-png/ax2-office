@@ -472,6 +472,15 @@ body.in-office #condPop.on { display: flex !important; }
 body.chatting #chatPanel { box-shadow: 0 0 0 3px var(--orange), 0 6px 0 rgba(163,132,90,.35); }
 #smkPick { display: none !important; left: 50%; bottom: 140px; transform: translateX(-50%); gap: 4px; background: var(--cream); border: 2.5px solid var(--line); border-radius: 999px; padding: 4px; }
 body.inSmoke #smkPick { display: flex !important; }
+#racPick { display: none !important; left: 50%; bottom: 186px; transform: translateX(-50%); gap: 6px; align-items: center; background: var(--cream); border: 2.5px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 14px; z-index: 7; }
+#racPick.on { display: flex !important; }
+body.raiding #racPick, body.racing #racPick { display: none !important; }
+#racPick #racLeft { font: 13px Jua, sans-serif; color: var(--brown); margin-right: 4px; white-space: nowrap; }
+#racPick button { border: 0; font-family: Jua, sans-serif; font-size: 14px; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: #fff; background: #5bb98c; white-space: nowrap; }
+#racPick button small { opacity: .75; font-size: 11px; margin-left: 2px; }
+#racPick #racSteal { background: #e0604f; }
+.tag.npc .hp { display: none; }
+.tag.npc .dot { background: #8a7f76 !important; }
 #smkPick button { border: 0; background: transparent; font-family: Jua, sans-serif; font-size: 13px; color: var(--brown); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
 #smkPick button.on { background: var(--orange); color: #fff; }
 #chatMode { display: none; position: fixed; left: 50%; top: 118px; transform: translateX(-50%); background: rgba(255,122,26,.95); color: #fff; font-family: Jua, sans-serif; font-size: 13px; padding: 4px 14px; border-radius: 999px; z-index: 12; pointer-events: none; }
@@ -593,7 +602,7 @@ body.ewing #fightBtns, body.ewing #sitBtn { visibility: hidden; }
   <div id="bhSpec"><span id="bhSpecWho">👀 관전 중</span><button id="bhSpecJoin">⚔️ 난입하기</button></div>
 </div>
 <div id="liveRace"></div>
-<div id="bossInvite"><div class="bi-ic">👹</div><div class="bi-tx"><b>거인 춘식대장 출현!</b><small id="biTxt"></small></div><button class="btn" id="biJoin">⚔️ 참가</button><button class="pill" id="biNo">✕</button></div><div id="smkPick" class="hud"><button data-s="cig">🚬 담배</button><button data-s="bubble">🫧 비눗방울</button></div><div id="chatMode">💬 채팅 중 · Esc 누르면 다시 이동</div>
+<div id="bossInvite"><div class="bi-ic">👹</div><div class="bi-tx"><b>거인 춘식대장 출현!</b><small id="biTxt"></small></div><button class="btn" id="biJoin">⚔️ 참가</button><button class="pill" id="biNo">✕</button></div><div id="racPick" class="hud"><span id="racLeft"></span><button id="racBorrow">🙏 한 대 빌리기 <small>E</small></button><button id="racSteal">😈 뺏기 <small>R</small></button></div><div id="smkPick" class="hud"><button data-s="cig">🚬 담배</button><button data-s="bubble">🫧 비눗방울</button></div><div id="chatMode">💬 채팅 중 · Esc 누르면 다시 이동</div>
 <div id="joy"><i></i></div><div id="tBtns"><div class="g"></div></div>
 <div id="actDock" class="hud">
   <button data-act="walk"><span>🌲</span>산책(외출)</button>
@@ -1684,6 +1693,7 @@ function makeAgent({ nick, name, color, hat, hair, skin, hairstyle, face, status
   return a;
 }
 function currentStatus(a) {
+  if (a.npc) return a.status;
   if (a.outside || a.inRaid || (a.status || '').includes('외출')) return a.status;
   const moving = a.path.length > 0;
   const z = zoneAt(a.mesh.position.x, a.mesh.position.z);
@@ -1832,7 +1842,7 @@ addEventListener('visibilitychange', () => { if (document.hidden) for (const k i
 addEventListener('keydown', e => { if (typing(e)) return; const k = keyOf(e);
   if (k.startsWith('arrow') || k === ' ') e.preventDefault();                       // 방향키·스페이스로 화면 스크롤 안 되게
   const ae = document.activeElement; if (ae && ae.tagName === 'BUTTON' && /^(arrow|[wasdefgrtqh ]$|shift)/.test(k)) ae.blur();   // 방금 누른 버튼이 키로 또 눌리지 않게
-  keys[k] = true; if (e.repeat) return; if (k === 'e') toggleSit(); if (k === 'f' || k === 'g') fgPress(k); if (k === 'r') grabOrDrop(); if (k === 't') throwProp(); });
+  keys[k] = true; if (e.repeat) return; if (k === 'e') toggleSit(); if (k === 'f' || k === 'g') fgPress(k); if (k === 'r') { if (!heldProp && racNear()) racAct('steal'); else grabOrDrop(); } if (k === 't') throwProp(); });
 addEventListener('keyup', e => { keys[keyOf(e)] = false; keys[(e.key || '').toLowerCase()] = false; });
 function keyMove(a, dt) {
   if (EW.on) { a.vel?.set(0, 0, 0); return false; }   // 에너지파 조준 중엔 방향키 = 조준
@@ -1978,7 +1988,7 @@ function feed(html) {
   setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700); }, 7000);
 }
 function updateCount() {
-  document.getElementById('countNum').textContent = agents.length;
+  document.getElementById('countNum').textContent = agents.filter(a => !a.npc && !a.isBot).length;
   document.getElementById('countMax').textContent = '/ ' + (team.length || CONFIG.teamSize);
   renderTeam();
 }
@@ -2296,6 +2306,7 @@ function enterOffice(profile) {
   ensureStatus($('myStatus'), profile.status);
   // 나: 엘리베이터 홀에서 등장 → 내 자리로 (자리는 사람마다 고정)
   me = makeAgent({ ...profile, name: meRow?.name || store.get('account')?.name || profile.nick, isMe: true });
+  try { spawnRaccoon(); } catch (e) { console.warn('raccoon', e); }
   kdLoad(meRow); me.kd = [KD.k, KD.d]; setKdTag(me); acornLoad(meRow); try { weapLoad(meRow); equipWeapon(); } catch (e) { console.warn(e); } wearOutfit(me, ACORN.wear); profLoad(meRow); me.prof = PROF; me.smk = store.get('smk') || 'cig';
   const seed = [...(myId || profile.nick)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   {   // 내 자리: 우리 팀 책상에서 사람마다 고정 (팀장이 먼저)
@@ -2616,6 +2627,7 @@ function joinRoom() {
     setTimeout(() => { const a = others.get(pl.id); if (a) { a.mesh.visible = false; a.tagEl.style.visibility = 'hidden'; } }, 1000);
     elevCountdown();
   });
+  room.on('broadcast', { event: 'rac' }, ({ payload: pl }) => onRac(pl));
   room.on('broadcast', { event: 'react' }, ({ payload: pl }) => bubble(others.get(pl.id), pl.e, 2500, true));
   room.on('broadcast', { event: 'pos' }, ({ payload: pl }) => { const a = others.get(pl.id); if (!a) return; a.target = pl;
     a.sitting = pl.sit ? (SITS.find(st => Math.hypot(st.x - pl.x, st.z - pl.z) < 0.3) || {}) : null; a.sitY = pl.sit || 0.3;
@@ -2956,11 +2968,12 @@ function zoneMotion(a, t, moving, zn) {
   ensureProps(a);
   const u = a.mesh.userData, idle = !moving && !a.ko && !a.atk && !a.jumpT;
   u.arms[0].rotation.z = -0.35;
-  a.cig.visible = zn === 'smoke' && !a.ko && a.smk !== 'bubble';
-  if (a.wand) a.wand.visible = zn === 'smoke' && !a.ko && a.smk === 'bubble';
+  const dn = Date.now(), borrowed = (a.cigUntil || 0) > dn && !a.outside, lost = (a.noCigUntil || 0) > dn;   // 🦝 구리한테 빌린 담배는 어디서든 1분
+  a.cig.visible = !a.ko && !lost && ((zn === 'smoke' && a.smk !== 'bubble') || borrowed);
+  if (a.wand) a.wand.visible = zn === 'smoke' && !a.ko && a.smk === 'bubble' && !borrowed;
   a.laptop.visible = !!a.sitting && zn === 'meeting';
   const ph = t + a.nick.length * 1.3;
-  if (zn === 'smoke' && idle) {            // 담배: 5초마다 한 모금 → 후~ 연기
+  if ((zn === 'smoke' || borrowed) && idle && !lost) {            // 담배: 5초마다 한 모금 → 후~ 연기
     const c = ph % 5, s = c < 1.6 ? Math.sin(c / 1.6 * Math.PI) : 0;
     u.arms[0].rotation.x = -0.5 - s * 1.9; u.arms[0].rotation.z = -0.35 + s * 0.6;
     u.head.rotation.x = -s * 0.12 + (c > 2 && c < 3 ? -0.2 : 0);
@@ -2995,6 +3008,150 @@ function puff(a) {
     SMOKES.push({ m, t: -i * 0.18, vx: (Math.random() - 0.5) * 0.3 });
   }
 }
+
+/* ---------- 🦝 흡연 테라스 NPC '구리' — 담배 빌리기(E) · 뺏기(R) ---------- */
+const RAC = { a: null, home: [21.7, -1.3], ry: -Math.PI / 2, pack: 6, refillT: 0, angryT: 0, tgt: null, nextHit: 0, repathT: 0, wanderT: 5, grudge: 0, busy: 0, lostT: 0, borrowN: 0, wasAngry: false };
+const RAC_LINES = {
+  idle: ['후우~ 🚬', '오늘도 야근각이네… 🦝', '담타는 소중해요', '불 있어요? 🔥', '팀장님한텐 비밀이에요 🤫', '하루 한 갑은 너무해… 🥲', '너구리도 월급날만 기다려요 💸'],
+  give: ['자 여기요~ 🦝 하나만이에요!', '빌려드릴게요~ 내일 갚아요 😉', '에이 오늘만이에요~ 🚬', '같이 피워요~ 🦝💨'],
+  tired: ['또요…? 너구리도 돈 주고 사요 🥲', '이번이 진짜 마지막이에요!! 😤'],
+  grudge: ['도둑한텐 안 빌려줘요 😤', '흥! 아까 뺏어갔잖아요 💢', '저리 가요 🦝💢'],
+  busy: ['아직 피우고 있잖아요 😅', '그거 다 피우고 와요~'],
+  empty: ['다 떨어졌어요… 🥲 (좀 있다 와요)', '갑이 텅 비었어요 ㅠㅠ'],
+  steal: ['야!!! 내 담배!!! 😡', '도둑이야!!! 🦝💢', '거기 서!!! 😡🚬'],
+  dodge: ['어딜! 🦝💨', '어림없죠~ 😝', '너구리 반사신경 무시하지 마요 😎'],
+  calm: ['헥헥… 다음엔 안 봐줘요 😤', '흥… 담배값 청구할 거예요 💢'],
+};
+const racPick = k => RAC_LINES[k][Math.floor(Math.random() * RAC_LINES[k].length)];
+function spawnRaccoon() {
+  if (RAC.a) return;
+  const a = makeAgent({ nick: '구리 🦝', name: '너구리 구리', color: 0x7cc6a4, hat: '', hair: 0x6b625b, skin: 0x9a8f86, hairstyle: 'bald', face: 'round', status: '담타 중 🚬', isMe: false });
+  a.npc = true; a.speed = 3.0; a.smk = 'cig'; a.hp = 100; a.tagEl.classList.add('npc');
+  a.mesh.scale.setScalar(0.88);
+  const u = a.mesh.userData, h = u.head;
+  h.traverse(o => { if (o.material?.transparent && o.material.opacity === 0.6) o.visible = false; });   // 대머리 반짝이 숨김
+  const fur = mat(0x9a8f86, { roughness: 0.75 }), dark = mat(0x3d3633, { roughness: 0.7 }), white = mat(0xf6f1ea, { roughness: 0.7 });
+  const add = (p, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  [-1, 1].forEach(sd => {
+    const ear = add(h, new THREE.ConeGeometry(0.13, 0.22, 14), fur, sd * 0.25, 0.37, -0.03); ear.rotation.z = -sd * 0.4; ear.scale.z = 0.6;
+    const inn = add(h, new THREE.ConeGeometry(0.075, 0.14, 10), dark, sd * 0.245, 0.36, 0.02); inn.rotation.z = -sd * 0.4; inn.scale.z = 0.4;
+    const mask = add(h, new THREE.SphereGeometry(0.11, 14, 10), dark, sd * 0.15, -0.01, 0.3); mask.scale.set(1.4, 0.85, 0.45); mask.rotation.z = sd * 0.3;
+    const brow = add(h, new THREE.SphereGeometry(0.06, 10, 8), white, sd * 0.16, 0.12, 0.34); brow.scale.set(1.3, 0.45, 0.4);
+  });
+  const muz = add(h, new THREE.SphereGeometry(0.13, 16, 10), white, 0, -0.13, 0.33); muz.scale.set(1.25, 0.75, 0.75);
+  add(h, new THREE.SphereGeometry(0.045, 10, 8), dark, 0, -0.08, 0.43).scale.set(1.3, 0.9, 0.8);       // 코
+  const mo = add(h, new THREE.TorusGeometry(0.03, 0.009, 6, 12, Math.PI), dark, 0, -0.165, 0.42); mo.rotation.z = Math.PI;
+  const tail = new THREE.Group(); tail.position.set(0, 0.4, -0.18); u.body.add(tail);   // 줄무늬 꼬리
+  for (let i = 0; i < 6; i++) { const s = add(tail, new THREE.SphereGeometry(0.115 - i * 0.008, 12, 10), i % 2 ? dark : fur, 0, i * 0.06, -i * 0.075); s.scale.set(1, 1, 1.2); }
+  a.tail = tail;
+  a.mesh.position.set(RAC.home[0], 0, RAC.home[1]); a.mesh.rotation.y = RAC.ry;
+  RAC.a = a; RAC.idleT = performance.now() + 8000;
+}
+function racNear(r = 1.9) {
+  const a = RAC.a;
+  if (!a || !me || leaving || me.outside || me.raid || me.ko || me.sitting || RACE.on || mode === 'doom' || a.blown) return false;
+  return Math.hypot(a.mesh.position.x - me.mesh.position.x, a.mesh.position.z - me.mesh.position.z) < r;
+}
+function racFace(ag) { const a = RAC.a, p = a.mesh.position, q = ag.mesh.position; a.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+function racGive(ag, ms = 60000) { ag.cigUntil = Date.now() + ms; RAC.a.giveT = performance.now(); if (ag.isMe) lastPos = ''; }
+function racAngry(ag) {
+  const a = RAC.a; RAC.angryT = performance.now() + 7000; RAC.tgt = ag; RAC.nextHit = performance.now() + 900; RAC.repathT = 0;
+  RAC.lostT = performance.now() + 9000; RAC.wasAngry = true; a.status = '😡 도둑 잡는 중'; a.jumpT = performance.now();
+  bubble(a, racPick('steal'), 2500, true);
+}
+function racHurtMe(kind = 'punch', dmg = 5) {   // 구리한테 맞음 (컨디션 1 밑으로는 안 깎음 — 너구리한테 KO는 너무하니까)
+  const a = RAC.a; if (!me || me.ko || leaving || me.outside || me.raid) return;
+  hurtFx(me, kind, a);
+  if (!me.sitting) { const p = me.mesh.position, q = a.mesh.position, d = Math.hypot(p.x - q.x, p.z - q.z) || 1; me.kb = { x: (p.x - q.x) / d * 0.8, z: (p.z - q.z) / d * 0.8, t: 0 }; }
+  setHP(me, Math.max(1, me.hp - dmg)); saveCond(); lastPos = ''; shake(0.08, 0.15);
+}
+function racAct(kind) {
+  if (!racNear()) return;
+  const a = RAC.a, now = performance.now();
+  if (now < RAC.busy) return; RAC.busy = now + 1100;
+  racFace(me);
+  if (kind === 'borrow') {
+    if (RAC.angryT > now || RAC.grudge > now) { bubble(a, racPick('grudge'), 2200); return; }
+    if ((me.cigUntil || 0) > Date.now()) { bubble(a, racPick('busy'), 2000); return; }
+    if (RAC.pack <= 0) { bubble(a, racPick('empty'), 2200); return; }
+    RAC.borrowN++; RAC.pack--;
+    bubble(a, RAC.borrowN >= 3 ? racPick('tired') : racPick('give'), 2400);
+    racGive(me); setHP(me, me.hp + 6); saveCond();
+    feed(`🦝 구리가 담배 한 개비를 빌려줬어요! 고마워요~ (컨디션 +6 · 1분 동안 🚬)`);
+    room?.send({ type: 'broadcast', event: 'rac', payload: { id: myId, act: 'borrow' } });
+  } else {
+    if (RAC.pack <= 0) { bubble(a, '뺏을 것도 없어요… 텅 🥲', 2000); return; }
+    const ok = Math.random() < (RAC.angryT > now ? 0.3 : 0.6);
+    if (ok) {
+      RAC.pack--; RAC.grudge = now + 120000; racGive(me); setHP(me, me.hp + 10); saveCond(); racAngry(me);
+      feed('😈 구리 담배를 뺏었어요! (컨디션 +10) …근데 구리가 화났어요! 도망쳐요!! 🏃💨 (Shift 달리기)');
+    } else {
+      bubble(a, racPick('dodge'), 1800, true); a.jumpT = now; RAC.grudge = Math.max(RAC.grudge, now + 30000);
+      a.atk = { kind: 'punch', t0: now, ry: a.mesh.rotation.y };
+      setTimeout(() => { if (racNear(2.4)) racHurtMe('punch', 4); }, ATK.punch.hitAt);
+      feed('🦝 구리가 휙 피했어요! 그리고… 철썩! 🖐️');
+    }
+    room?.send({ type: 'broadcast', event: 'rac', payload: { id: myId, act: ok ? 'steal' : 'fail' } });
+  }
+}
+function onRac(pl) {   // 다른 사람이 구리한테 빌리거나 뺏음
+  const a = RAC.a, ag = others.get(pl.id); if (!a || !ag) return;
+  racFace(ag);
+  if (pl.act === 'borrow') { RAC.pack = Math.max(0, RAC.pack - 1); racGive(ag); bubble(a, racPick('give'), 2200); }
+  else if (pl.act === 'steal') { RAC.pack = Math.max(0, RAC.pack - 1); racGive(ag); racAngry(ag); feed(`😈 <b>${esc(ag.nick)}</b>님이 구리 담배를 뺏었어요!! 구리가 쫓아가요 🦝💢`); }
+  else { bubble(a, racPick('dodge'), 1800, true); a.jumpT = performance.now(); a.atk = { kind: 'punch', t0: performance.now(), ry: a.mesh.rotation.y }; }
+}
+function racTick(dt) {
+  const a = RAC.a; if (!a || a.blown) return;
+  const now = performance.now(), p = a.mesh.position;
+  if (a.tail) a.tail.rotation.y = Math.sin(now / 1000 * (RAC.angryT > now ? 12 : 3)) * (RAC.angryT > now ? 0.6 : 0.35);
+  if ((RAC.refillT += dt) > 90) { RAC.refillT = 0; if (RAC.pack < 6) RAC.pack++; }   // 1분 반마다 한 개비씩 채워짐
+  a.noCigUntil = RAC.pack <= 0 || RAC.lostT > now ? Date.now() + 1000 : 0;
+  if (a.giveT && now - a.giveT < 900) { const s = Math.sin((now - a.giveT) / 900 * Math.PI); a.mesh.userData.arms[1].rotation.x = -s * 1.5; }
+  if (a.ko) return;
+  const tg = RAC.tgt;
+  if (RAC.angryT > now && tg) {   // 화나서 쫓아감
+    const gone = !tg.mesh.visible || tg.outside || tg.raid || tg.inRaid || tg.ko || !agents.includes(tg);
+    const q = tg.mesh.position, d = Math.hypot(q.x - p.x, q.z - p.z);
+    if (gone || d > 22) { RAC.angryT = 0; }
+    else {
+      a.speed = 4.5;
+      if ((RAC.repathT -= dt) <= 0) { RAC.repathT = 0.35; a.path = d > 1.1 ? pathTo([p.x, p.z], [q.x, q.z]) : []; }
+      if (d < 1.3 && now > RAC.nextHit && !a.atk) {
+        RAC.nextHit = now + 1200; a.path = []; racFace(tg);
+        const kind = Math.random() < 0.3 ? 'kick' : 'punch';
+        a.atk = { kind, t0: now, ry: a.mesh.rotation.y };
+        if (Math.random() < 0.4) bubble(a, ['내 담배 내놔!! 😡', '이 도둑아!! 💢', '너구리 펀치!! 🦝👊'][Math.floor(Math.random() * 3)], 1200, true);
+        if (tg === me) setTimeout(() => { if (RAC.a && me && Math.hypot(me.mesh.position.x - RAC.a.mesh.position.x, me.mesh.position.z - RAC.a.mesh.position.z) < 1.9) racHurtMe(kind, kind === 'kick' ? 7 : 5); }, ATK[kind].hitAt);
+        else setTimeout(() => hurtFx(tg, kind, a), ATK[kind].hitAt);
+      }
+      return;
+    }
+  }
+  if (RAC.wasAngry) {   // 다 쫓았으면 씩씩대며 자리로
+    RAC.wasAngry = false; RAC.tgt = null; a.speed = 3.0; a.status = '담타 중 🚬';
+    bubble(a, racPick('calm'), 2500); a.path = pathTo([p.x, p.z], RAC.home);
+    return;
+  }
+  if (a.path.length) return;
+  const dh = Math.hypot(p.x - RAC.home[0], p.z - RAC.home[1]);
+  if (zoneAt(p.x, p.z) !== 'smoke' && dh > 0.5) { a.path = pathTo([p.x, p.z], RAC.home); return; }
+  if ((RAC.wanderT -= dt) <= 0) {   // 테라스 안에서 가끔 어슬렁
+    RAC.wanderT = 6 + Math.random() * 8;
+    a.path = Math.random() < 0.55 ? [RAC.home.slice()] : [[19.6 + Math.random() * 2.2, -2.2 + Math.random() * 3.2]];
+    return;
+  }
+  if (dh < 0.3 && !(racNear(3) && me)) a.mesh.rotation.y = lerpAngle(a.mesh.rotation.y, RAC.ry, 0.05);
+  else if (racNear(3)) a.mesh.rotation.y = lerpAngle(a.mesh.rotation.y, Math.atan2(me.mesh.position.x - p.x, me.mesh.position.z - p.z), 0.08);
+  if (now > RAC.idleT) { RAC.idleT = now + 14000 + Math.random() * 16000; if (!(a.bubbleUntil > now)) bubble(a, racPick('idle'), 2800); }
+}
+function racHud() {
+  const on = racNear() && !me.path.length, el = $('racPick');
+  el.classList.toggle('on', on);
+  if (on) $('racLeft').textContent = RAC.pack > 0 ? `🚬 ${RAC.pack}개 남음` : '🚬 텅…';
+}
+$('racBorrow').onclick = e => { racAct('borrow'); e.currentTarget.blur(); };
+$('racSteal').onclick = e => { racAct('steal'); e.currentTarget.blur(); };
 
 
 // 안마의자 · 런닝머신 자세 (fightPose 다음에 덮어씀)
@@ -3547,11 +3704,22 @@ function bigImpact() {
     for (let i = 0; i < 14; i++) fire(office, BIG_T.x + rnd(-60, 60), GROUND_Y + 2, BIG_T.z + rnd(-60, 60), rnd(8, 18));
     apocalypse(BIG_T);
   }
-  setTimeout(() => {
-    if (leaving || me?.raid) return;
+  setTimeout(showDoomScreen, LITE ? 2300 : 11000);
+}
+let doomShown = false;
+function showDoomScreen() {   // 멸망 화면 (하루 1번 = 실제로 보여준 뒤에만 '봤음' 기록 → 새로고침·보스전 중이어도 놓치지 않음)
+  {
+    if (leaving || me?.raid || doomShown) return;
+    doomShown = true; if (!offOverride) store.set('doomDone', todayKey());
     $('doomStats').innerHTML = `🏚️ 무너진 빌딩 <b>${fallenCity.size}</b>개 · 👊 내가 부순 빌딩 <b>${smashCount}</b>개`;
     show('scrDoom');
-  }, LITE ? 2300 : 11000);
+  }
+}
+function doomCatchUp() {   // 보스전·사냥터에서 나왔는데 그 사이 대충돌이 있었으면: 폐허를 보여주고 멸망 화면
+  if (!BIG?.hitAt || doomShown || leaving || me?.raid) return;
+  if (!LITE) { enterDoomCam(); DCAM.t = 0; }
+  feed('☄️ 보스전 하는 동안 지구가 멸망했어요…!! 💥');
+  setTimeout(showDoomScreen, LITE ? 1500 : 7000);
 }
 const WAVES = [], SWOOSH = [];
 function swooshFx(a) {   // 돌려차기 바람 고리
@@ -3837,7 +4005,6 @@ function funTick(dt, t) {
   }
   const doneToday = store.get('doomDone') === todayKey();
   if (!finaleRun && !leaving && ms <= 60e3 && ms > -10 * 60e3 && (offOverride || !doneToday)) {
-    if (!offOverride) store.set('doomDone', todayKey());
     finale();
   }
   if (!LITE) { bigTick(dt, ms); waveTick(dt); }
@@ -5217,18 +5384,19 @@ function zoneActionKind() {
   if (!me || leaving || me.ko || me.sitting || RACE.on) return null;
   if (me.outside) return nearDeer() ? 'pet' : null;
   const p = me.mesh.position, z = zoneAt(p.x, p.z);
+  if (racNear()) return 'rac';
   if (z === 'kart') return 'kart';
   if (p.z > 10.3 && p.z < 13.6 && Math.abs(p.x) < 3) return 'walk';
   return null;
 }
 function zoneAction() {
   const k = zoneActionKind(); if (!k) return false;
-  if (k === 'kart') openRaceMenu(); else if (k === 'walk') goWalk(); else if (k === 'pet') petDeer();
+  if (k === 'rac') racAct('borrow'); else if (k === 'kart') openRaceMenu(); else if (k === 'walk') goWalk(); else if (k === 'pet') petDeer();
   return true;
 }
 function updateZoneBtn() {
   const k = zoneActionKind(), b = $('zoneBtn');
-  const show = k && k !== 'pet' && !nearSit && !me.path.length && mode !== 'doom';
+  const show = k && k !== 'pet' && k !== 'rac' && !nearSit && !me.path.length && mode !== 'doom';
   b.style.display = show ? '' : 'none';
   if (show) b.textContent = k === 'kart' ? '🏎️ 카트 타기 (E)' : '🌲 산책 나가기 (E)';
 }
@@ -6011,6 +6179,7 @@ async function exitRaid(why) {
   AUTO.on = false; AUTO.hidAt = 0;
   if (RAID.mode === 'hunt' && !why) why = `🐺 사냥 끝! 몬스터 ${RAID.myKills || 0}마리 · 🌰 +${RAID.gain || 0}`;
   setTimeout(equipWeapon, 0);
+  setTimeout(doomCatchUp, 900);
   me.raid = false; me.outside = false; me.ko = false; me.status = me.prevStatus || CONFIG.statuses?.[0] || '근무 중'; me.shown = ''; me.path = []; me.kb = null;
   office.add(me.mesh); me.mesh.position.set(RAID_SPOT.x, 0, RAID_SPOT.z - 1.2); me.mesh.rotation.set(0, Math.PI, 0);
   if (camera.fov !== 45) { camera.fov = 45; camera.updateProjectionMatrix(); }
@@ -7985,6 +8154,7 @@ function agentAt(cx, cy) {
   return null;
 }
 function openPcard(a, x, y) {
+  if (a.npc) { bubble(a, '구리예요~ 🦝 담배 필요하면 E, …뺏으면 R (비추)', 2600); return; }
   const el = $('pcard'), pr = a.prof || {}, kd = a.isMe ? [KD.k, KD.d] : a.kd || [0, 0];
   const of = OUTFITS.find(o => o[0] === a.outfit);
   const rows = PF_FIELDS.filter(([k]) => pr[k]).map(([k, , lb]) => `<dt>${lb}</dt><dd>${esc(pr[k])}</dd>`).join('');
@@ -8067,7 +8237,7 @@ function tick() {
   });
   agents.forEach(a => stepAgent(a, dt, t));
   resortTick(dt, t);
-  updateSitButton(); updateFightButtons(); updateGrabButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); funTick(dt, t); raidTick(dt, t);
+  updateSitButton(); updateFightButtons(); updateGrabButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); funTick(dt, t); raidTick(dt, t);
   sendPos();
   if (marker.visible) { marker.userData.t -= dt; marker.material.opacity = Math.max(0, marker.userData.t); if (marker.userData.t <= 0) marker.visible = false; }
 
@@ -8165,7 +8335,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) updateZoneBtn(); ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
