@@ -7220,7 +7220,9 @@ function weapLoad(row) {   // 서버 기록과 이 컴퓨터 기록 중 많은 �
     HREC.clr = [...new Set([...(HREC.clr || []), ...(h.clr || [])])];
     HREC.tr = HREC.tr || {}; for (const k in (h.tr || {})) HREC.tr[k] = Math.max(HREC.tr[k] || 0, h.tr[k]);
     HREC.st = HREC.st || {}; for (const k in (h.st || {})) HREC.st[k] = Math.max(HREC.st[k] || 0, h.st[k]);
-    if (h.sp && typeof h.sp === 'object') { const tot = o => Object.values(o.sp || {}).reduce((a, b) => a + b, 0) + (o.spt || 0); if (!HREC.sp || tot(h) > tot(HREC)) { HREC.sp = { ...h.sp }; HREC.spt = h.spt || 0; } }
+    if (h.sp && typeof h.sp === 'object') { const tot = o => Object.values(o.sp || {}).reduce((a, b) => a + b, 0); if (!HREC.sp || tot(h) > tot(HREC)) HREC.sp = { ...h.sp }; }
+    HREC.gem = Math.max(HREC.gem || 0, h.gem || 0);
+    statRecalc();
   }
   if (h && typeof h === 'object') { ['kills', 'autoSec', 'acorn'].forEach(k => HREC[k] = Math.max(HREC[k] || 0, h[k] || 0)); ['byT', 'drops'].forEach(k => { HREC[k] = HREC[k] || {}; for (const t in (h[k] || {})) HREC[k][t] = Math.max(HREC[k][t] || 0, h[k][t]); }); }
   weapSave();
@@ -7695,7 +7697,7 @@ function pickDrop(k, quiet) {
   else if (k === 'arrows') { WEAP.bow += WEAP_T.bow.pack; weapSave(); say(`🏹 화살 +${WEAP_T.bow.pack}`); }
   else if (k === 'balls') { WEAP.cannon += WEAP_T.cannon.pack; weapSave(); say(`💣 대포알 +${WEAP_T.cannon.pack}`); }
   else if (k === 'heal') { R.bhp = Math.min(100, R.bhp + 35); say('💚 체력 +35'); lastPos = ''; }
-  else if (k === 'statgem') { statInit(); HREC.spt = (HREC.spt || 0) + 1; weapSave(); bossBig('💎 능력치 결정! 포인트 +1', 1600); feed('💎 <b>능력치 결정</b>을 주웠어요! 📈 능력치 포인트 +1'); chime(); try { renderHuntStat(true); } catch (e) {} }
+  else if (k === 'statgem') { HREC.gem = (HREC.gem || 0) + 1; statRecalc(); weapSave(); bossBig('💎 능력치 결정! 포인트 +1', 1600); feed('💎 <b>능력치 결정</b>을 주웠어요! 📈 능력치 포인트 +1'); chime(); try { renderHuntStat(true); } catch (e) {} }
   else if (HUNT_LOOT.includes(k)) {
     if (!ACORN.owned.includes(k)) { ACORN.owned.push(k); acornSave(); }
     const it = OUTFITS.find(o => o[0] === k); bossBig(`🎁 ${it[1]} ${it[2]} 획득!`, 2000); feed(`🎁 사냥터 전리품 <b>${it[1]} ${it[2]}</b>! ☰ 메뉴 → 🌰 도토리 상점에서 입어요`); chime();
@@ -8642,7 +8644,7 @@ function invWear(id, on) {
 // 순위: 깬 챕터 수 → 다음 챕터 진행 단계 → 사냥 레벨 → (같으면) 능력치 합계 → 경험치
 function hallScore(h) {
   h = h || {}; const clr = (h.clr || []).length, nx = CHAPTERS[clr]?.id, stp = nx ? (h.st?.[nx] || 0) : 0;
-  const sp = Object.values(h.sp || {}).reduce((a, b) => a + (+b || 0), 0) + (h.spt || 0);
+  const sp = (h.lv || 1) + (h.gem || 0);
   return { clr, stp, lv: h.lv || 1, sp, exp: h.exp || 0, job: h.job || '' };
 }
 function hallProg(S) {
@@ -9529,7 +9531,7 @@ function gainExp(n, x, z, quiet) {
   while (huntLv() < LV_MAX && HREC.exp >= needExp(huntLv())) { HREC.exp -= needExp(huntLv()); HREC.lv = huntLv() + 1; up++; }
   if (huntLv() >= LV_MAX) HREC.exp = Math.min(HREC.exp, needExp(LV_MAX));
   if (!up) return;
-  if (statOpen()) { statInit(); HREC.spt = (HREC.spt || 0) + ST_PER * up; }
+  statRecalc();
   weapSave();
   if (statOpen()) setTimeout(() => { renderHuntStat(true); if (!quiet) feed(`📈 능력치 포인트 <b>+${ST_PER * up}</b>! 스탯창(📊)에서 올려요`); }, 50);
   if (quiet) return;
@@ -10813,12 +10815,20 @@ function homeEdMini(on) {
 }
 
 /* ---------- 📈 능력치 포인트 (챕터 5 · 로봇 폐허를 깨면 열림 · 모든 사냥터에 적용) ---------- */
-var ST_PER = 3, ST_MAX = 40;
+var ST_PER = 1, ST_MAX = 40;
 var STATS = [['atk', '⚔️', '공격력', 0.02, '+2%'], ['hp', '❤️', '체력', 0.03, '+3%'], ['def', '🛡️', '방어력', 0.02, '피해 -2%'], ['crit', '💥', '치명타 확률', 0.01, '+1%'], ['spd', '👟', '이동속도', 0.01, '+1%'], ['cd', '⚡', '공격 속도', 0.012, '+1.2%']];
 var JS2 = { roar: 0, stealth: 0, next: {}, clones: [], proj: [], cb: 0 };
 var JFX = [];
 function statOpen() { return (HREC.clr || []).includes('robot'); }
-function statInit() { if (!statOpen()) return; if (!HREC.sp || typeof HREC.sp !== 'object') { HREC.sp = {}; HREC.spt = (HREC.spt || 0) + 5; } }
+// 📈 능력치 포인트 = 사냥 레벨마다 1개 (항상 쌓임, 챕터 5를 깨면 쓸 수 있음) + 💎 능력치 결정(만렙 이후) 수
+function statEarned() { return huntLv() + (HREC.gem || 0); }
+function statRecalc() {
+  if (!HREC.sp || typeof HREC.sp !== 'object') HREC.sp = {};
+  let used = Object.values(HREC.sp).reduce((a, b) => a + (+b || 0), 0);
+  if (used > statEarned()) { HREC.sp = {}; used = 0; }   // 예전 규칙으로 너무 많이 찍혀 있으면 돌려받기
+  HREC.spt = statEarned() - used;
+}
+function statInit() { statRecalc(); }
 function stv(k) { if (!STATS || !HREC.sp) return 0; const S = STATS.find(x => x[0] === k); return S ? Math.min(ST_MAX, HREC.sp[k] || 0) * S[3] : 0; }
 function openStatWin() {
   let el = $('statWin');
@@ -10827,11 +10837,12 @@ function openStatWin() {
 }
 function renderStatWin() {
   const el = $('statWin'); if (!el) return;
-  if (!statOpen()) { el.innerHTML = `<div class="sw"><h3>📈 능력치</h3><p>🔒 <b>챕터 5 · 🤖 로봇 폐허</b> 보스를 깨면 열려요.<br>그다음부터 레벨이 오를 때마다 포인트 +${ST_PER}!</p><button class="btn swX">닫기</button></div>`; el.querySelector('.swX').onclick = () => el.classList.remove('on'); return; }
+  statRecalc();
+  if (!statOpen()) { el.innerHTML = `<div class="sw"><h3>📈 능력치</h3><p>🔒 <b>챕터 5 · 🤖 로봇 폐허</b> 보스를 깨면 쓸 수 있어요.<br>포인트는 레벨마다 1개씩 미리 쌓이고 있어요 → 지금 <b>${statEarned()}</b>개</p><button class="btn swX">닫기</button></div>`; el.querySelector('.swX').onclick = () => el.classList.remove('on'); return; }
   statInit();
   const pt = HREC.spt || 0, used = Object.values(HREC.sp).reduce((a, b) => a + b, 0);
   el.innerHTML = `<div class="sw"><h3>📈 능력치 <small>Lv.${huntLv()}${huntLv() >= LV_MAX ? ' (MAX)' : ''}</small></h3>
-    <div class="swPt">남은 포인트 <b>${pt}</b> <small>· ${huntLv() >= LV_MAX ? '만렙! 이제 몬스터가 떨어뜨리는 💎 능력치 결정으로만 +1' : `레벨업마다 +${ST_PER} (Lv.${LV_MAX}까지) · 그 뒤엔 💎 능력치 결정`} · 한 능력치 최대 ${ST_MAX}</small></div>
+    <div class="swPt">남은 포인트 <b>${pt}</b> <small>· ${huntLv() >= LV_MAX ? '만렙! 이제 몬스터가 떨어뜨리는 💎 능력치 결정으로만 +1' : `레벨마다 +1 (Lv.${LV_MAX}까지) · 그 뒤엔 💎 능력치 결정`} · 한 능력치 최대 ${ST_MAX}</small></div>
     ${STATS.map(([k, ic, n, v, tx]) => { const c = HREC.sp[k] || 0; return `<div class="swRow"><span class="swN">${ic} ${n}</span><span class="swV"><b>${c}</b>/${ST_MAX} · <i>${k === 'def' ? '피해 -' : '+'}${Math.round(c * v * 1000) / 10}%</i></span><button data-s="${k}" data-n="1" ${pt < 1 || c >= ST_MAX ? 'disabled' : ''}>+1</button><button data-s="${k}" data-n="5" ${pt < 1 || c >= ST_MAX ? 'disabled' : ''}>+5</button></div>`; }).join('')}
     <small class="swTip">포인트 1 = ${STATS.map(s => s[1] + ' ' + s[4]).join(' · ')}<br>사냥터(모든 챕터)에서만 적용돼요</small>
     <div class="swB"><button class="pill swR" ${used ? '' : 'disabled'}>↺ 초기화 (🌰 200)</button><button class="btn swX">✅ 닫기</button></div></div>`;
@@ -10839,7 +10850,7 @@ function renderStatWin() {
     const k = b.dataset.s, n = Math.min(+b.dataset.n, HREC.spt || 0, ST_MAX - (HREC.sp[k] || 0)); if (n <= 0) return;
     HREC.sp[k] = (HREC.sp[k] || 0) + n; HREC.spt -= n; weapSave(); applyOpt(); renderStatWin(); renderHuntStat(true);
   });
-  el.querySelector('.swR').onclick = () => { if (ACORN.n < 200) { feed('🌰 도토리가 200개 있어야 해요'); return; } askBuy({ ic: '↺', name: '능력치 초기화 (포인트 돌려받기)', price: 200 }, () => { if (ACORN.n < 200) return; acornAdd(-200); HREC.spt = (HREC.spt || 0) + used; HREC.sp = {}; weapSave(); applyOpt(); renderStatWin(); renderHuntStat(true); }); };
+  el.querySelector('.swR').onclick = () => { if (ACORN.n < 200) { feed('🌰 도토리가 200개 있어야 해요'); return; } askBuy({ ic: '↺', name: '능력치 초기화 (포인트 돌려받기)', price: 200 }, () => { if (ACORN.n < 200) return; acornAdd(-200); HREC.sp = {}; statRecalc(); weapSave(); applyOpt(); renderStatWin(); renderHuntStat(true); }); };
   el.querySelector('.swX').onclick = () => el.classList.remove('on');
 }
 
