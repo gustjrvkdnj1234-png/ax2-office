@@ -482,18 +482,19 @@ body.raiding #racPick, body.racing #racPick { display: none !important; }
 .tag.npc .hp { display: none; }
 .tag.npc .dot { background: #8a7f76 !important; }
 .tag.npc.bear .dot { background: #a8744a !important; }
+.tag.npc.tiger .dot { background: #f08a2c !important; }
 #ftHud { display: none; position: fixed; inset: 0; z-index: 30; pointer-events: none; font-family: Jua, sans-serif; }
 body.ftOn #ftHud { display: block; }
 body.ftOn #todoPanel, body.ftOn #grabBtns, body.ftOn #teamPanel, body.ftOn #actDock, body.ftOn #modes, body.ftOn #sitBtn, body.ftOn #zoneBtn, body.ftOn #racPick, body.ftOn #smkPick, body.ftOn #fightBtns, body.ftOn #tBtns, body.ftOn #joy, body.ftOn #chatPanel, body.ftOn #help { display: none !important; }
 #ftHud.hit { box-shadow: inset 0 0 120px 30px rgba(255, 40, 40, .55); }
-#ftHud .ftTop { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: min(720px, 94vw); }
+#ftHud .ftTop { position: absolute; top: 132px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: min(720px, 94vw); }
 #ftHud .ftSide { flex: 1; color: #fff; text-shadow: 0 2px 0 #000a; font-size: 16px; }
 #ftHud .ftSide.r { text-align: right; }
 #ftHud .bar { display: block; height: 16px; margin-top: 3px; background: #0007; border: 2.5px solid #fff; border-radius: 999px; overflow: hidden; }
 #ftHud .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #5bd16b, #a7f070); transition: width .15s; }
 #ftHud .ftSide.r .bar i { margin-left: auto; background: linear-gradient(90deg, #f59e0b, #ef4444); }
 #ftTime { min-width: 54px; text-align: center; font-size: 28px; color: #fff; background: #2b1d14cc; border: 3px solid #ffd34d; border-radius: 14px; padding: 2px 8px; }
-#ftWarn { position: absolute; top: 160px; left: 50%; transform: translateX(-50%); color: #fff; background: #dc2626e6; padding: 6px 16px; border-radius: 999px; font-size: 17px; opacity: 0; transition: opacity .1s; }
+#ftWarn { position: absolute; top: 190px; left: 50%; transform: translateX(-50%); color: #fff; background: #dc2626e6; padding: 6px 16px; border-radius: 999px; font-size: 17px; opacity: 0; transition: opacity .1s; }
 #ftWarn.on { opacity: 1; animation: ftBlink .35s infinite alternate; }
 @keyframes ftBlink { to { transform: translateX(-50%) scale(1.07); } }
 #ftBig { position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(.6); font-size: 40px; color: #ffd34d; text-shadow: 0 3px 0 #000, 0 0 18px #000a; opacity: 0; white-space: nowrap; }
@@ -626,7 +627,7 @@ body.ewing #fightBtns, body.ewing #sitBtn { visibility: hidden; }
   <div id="bhSpec"><span id="bhSpecWho">👀 관전 중</span><button id="bhSpecJoin">⚔️ 난입하기</button></div>
 </div>
 <div id="liveRace"></div>
-<div id="bossInvite"><div class="bi-ic">👹</div><div class="bi-tx"><b>거인 춘식대장 출현!</b><small id="biTxt"></small></div><button class="btn" id="biJoin">⚔️ 참가</button><button class="pill" id="biNo">✕</button></div><div id="ftHud"><div class="ftTop"><div class="ftSide"><b>나</b><i class="bar"><i id="ftMe"></i></i></div><div id="ftTime">45</div><div class="ftSide r"><b id="ftFoeName">구리</b><i class="bar"><i id="ftFoe"></i></i></div></div><div id="ftWarn"></div><div id="ftBig"></div><div class="ftCross">+</div><div class="ftBtns"><button data-k="a">⬅️ 피하기 A</button><button data-k="f">👊 잽 F</button><button data-k="g">💥 강펀치 G</button><button data-k="q">🛡️ 막기 Q</button><button data-k="d">➡️ 피하기 D</button><button data-k="x">🏳️ 포기 Esc</button></div></div><div id="racPick" class="hud"><span id="racLeft"></span><button id="racBorrow">🙏 한 대 빌리기 <small>E</small></button><button id="racSteal">😈 뺏기·결투 <small>R</small></button></div><div id="smkPick" class="hud"><button data-s="cig">🚬 담배</button><button data-s="bubble">🫧 비눗방울</button></div><div id="chatMode">💬 채팅 중 · Esc 누르면 다시 이동</div>
+<div id="bossInvite"><div class="bi-ic">👹</div><div class="bi-tx"><b>거인 춘식대장 출현!</b><small id="biTxt"></small></div><button class="btn" id="biJoin">⚔️ 참가</button><button class="pill" id="biNo">✕</button></div><div id="ftHud"><div class="ftTop"><div class="ftSide"><b>나</b><i class="bar"><i id="ftMe"></i></i></div><div id="ftTime">45</div><div class="ftSide r"><b id="ftFoeName">유니</b><i class="bar"><i id="ftFoe"></i></i></div></div><div id="ftWarn"></div><div id="ftBig"></div><div class="ftCross">+</div><div class="ftBtns"><button data-k="a">⬅️ 피하기 A</button><button data-k="f">👊 잽 F</button><button data-k="g">💥 강펀치 G</button><button data-k="q">🛡️ 막기 Q</button><button data-k="d">➡️ 피하기 D</button><button data-k="x">🏳️ 포기 Esc</button></div></div><div id="racPick" class="hud"><span id="racLeft"></span><button id="racBorrow">🙏 한 대 빌리기 <small>E</small></button><button id="racSteal">😈 뺏기·결투 <small>R</small></button></div><div id="smkPick" class="hud"><button data-s="cig">🚬 담배</button><button data-s="bubble">🫧 비눗방울</button></div><div id="chatMode">💬 채팅 중 · Esc 누르면 다시 이동</div>
 <div id="joy"><i></i></div><div id="tBtns"><div class="g"></div></div>
 <div id="actDock" class="hud">
   <button data-act="walk"><span>🌲</span>산책(외출)</button>
@@ -1096,13 +1097,14 @@ function wall(x1, z1, x2, z2, color = 0xf2f2f0, h = 1.6, glass = false) {
   box(w, h, d, m, (x1 + x2) / 2, h / 2, (z1 + z2) / 2, office);
   walls.push({ x1: Math.min(x1, x2) - 0.08, x2: Math.max(x1, x2) + 0.08, z1: Math.min(z1, z2) - 0.08, z2: Math.max(z1, z2) + 0.08 });
 }
+const TERR_TOP = new THREE.Group();   // 흡연 테라스 퍼걸러 지붕
 const ZONES = {
   meeting: { name: '회의실', x1: 8, x2: 18, z1: -11, z2: -3, door: [8, -5], status: '회의 중', floor: 0xcfd8e3 },
   pantry:  { name: '탕비실', x1: 10, x2: 18, z1: 4, z2: 11, door: [10, 6], status: '커피 타는 중', floor: 0xeadfce },
   lounge:  { name: '창가 라운지', x1: -18, x2: -10, z1: 4, z2: 11, door: null, status: '창가에서 쉬는 중', floor: 0xe3ecd9 },
   lead:    { name: '사업부장실', x1: -18, x2: -11, z1: -11, z2: -5, door: null, status: null, floor: 0xece6f3 },
   tea:     { name: '티 라운지', x1: 10.5, x2: 16, z1: -2.5, z2: 3.5, door: null, status: '티타임 중 🍵', floor: 0xf3e6d8 },
-  smoke:   { name: '흡연 테라스', x1: 18, x2: 24, z1: -3, z2: 3, door: [18, 0], status: '담타 중 🚬', floor: 0xb89370 },
+  smoke:   { name: '흡연 테라스', x1: 18, x2: 27.5, z1: -4.5, z2: 4.5, door: [18, 0], status: '담타 중 🚬', floor: 0xb89370, deck: true },
   massage: { name: '안마의자', x1: -18, x2: -12.5, z1: -4.6, z2: 3.6, door: null, status: '안마 받는 중 💆', floor: 0xf3e1e8 },
   print:   { name: '인쇄실', x1: -9.6, x2: -3.6, z1: 4.6, z2: 10.6, door: null, status: '인쇄 중 🖨️', floor: 0xe6e4f0 },
   kart:    { name: '카트존', x1: 4.0, x2: 9.6, z1: 4.6, z2: 10.6, door: null, status: '카트 레이싱 🏎️', floor: 0xe5e7eb },
@@ -1123,8 +1125,8 @@ const ZONES = {
     const ft = new THREE.CanvasTexture(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(W / 6, D / 6); ft.colorSpace = THREE.SRGBColorSpace;
     box(W, 0.1, D, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.75 }), 0, 0, 0, office);
   }
-  box(6.4, 0.3, 6.4, 0x8a6a4c, 21.2, -0.1, 0, office);                     // 흡연 테라스 데크 (밖으로 튀어나옴)
-  Object.values(ZONES).filter(z => !z.rug).forEach(z => box(z.x2 - z.x1, 0.02, z.z2 - z.z1, z.floor, (z.x1 + z.x2) / 2, 0.06, (z.z1 + z.z2) / 2, office));
+  box(9.9, 0.3, 9.4, 0x6b4a2e, 22.75, -0.1, 0, office);                    // 흡연 테라스 데크 (밖으로 튀어나옴)
+  Object.values(ZONES).filter(z => !z.rug && !z.deck).forEach(z => box(z.x2 - z.x1, 0.02, z.z2 - z.z1, z.floor, (z.x1 + z.x2) / 2, 0.06, (z.z1 + z.z2) / 2, office));
   // 외벽: 창 (낮은 벽 + 유리)
   wall(-18, -11, 18, -11, 0xe9ecef, 0.5); wall(-18, 11, -3, 11, 0xe9ecef, 0.5); wall(3, 11, 18, 11, 0xe9ecef, 0.5);
   wall(-18, -11, -18, 11, 0xe9ecef, 0.5); wall(18, -11, 18, -1.2, 0xe9ecef, 0.5); wall(18, 1.2, 18, 11, 0xe9ecef, 0.5);
@@ -1166,7 +1168,6 @@ for (let i = 0; i < 4; i++) {   // 회의실 의자
   SITS.push({ x: 11.4 + i * 1.1, z: -8.8, ry: 0, h: 0.5 }, { x: 11.4 + i * 1.1, z: -5.2, ry: Math.PI, h: 0.5 });
 }
 [-16.5, -15, -13.5].forEach(x => SITS.push({ x, z: 9.9, ry: Math.PI, h: 0.5 }));          // 라운지 소파
-[20.2, 21.2, 22.2].forEach(x => SITS.push({ x, z: 2.35, ry: Math.PI, h: 0.51 }));         // 흡연 테라스 벤치
 [0, 1, 2, 3].forEach(i => {                                                                // 티 라운지 쿠션
   const a = i * Math.PI / 2 + Math.PI / 4, x = 13.2 + Math.cos(a) * 1.55, z = 0.5 + Math.sin(a) * 1.55;
   SITS.push({ x, z, ry: Math.atan2(13.2 - x, 0.5 - z), h: 0.4 });
@@ -1498,17 +1499,107 @@ function puffs(x, y, z, n, color, size, speed) {
   }
 }
 {
-  // 흡연 테라스: 유리 난간, 재떨이, 벤치, 화분
-  wall(18, -3, 24, -3, 0, 1.1, true); wall(24, -3, 24, 3, 0, 1.1, true); wall(18, 3, 24, 3, 0, 1.1, true);
-  const ash = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 1.0, 14), mat(0x6b7280, { metalness: 0.5, roughness: 0.4 }));
-  ash.position.set(22.6, 0.5, -1.9); ash.castShadow = true; office.add(ash);
-  box(0.5, 0.05, 0.5, 0x2b2f36, 22.6, 1.02, -1.9, office);
-  walls.push({ x1: 22.3, x2: 22.9, z1: -2.2, z2: -1.6 });
-  box(3.2, 0.12, 0.8, 0x9c6b3f, 21.2, 0.45, 2.35, office); box(0.15, 0.4, 0.7, 0x444444, 19.8, 0.2, 2.35, office); box(0.15, 0.4, 0.7, 0x444444, 22.6, 0.2, 2.35, office);
-  box(0.9, 0.5, 0.9, 0x7c5b3a, 23.3, 0.25, 2.3, office); tree(office, 23.3, 2.3, 0.45);
-  box(0.9, 0.5, 0.9, 0x7c5b3a, 23.3, 0.25, -2.3, office); tree(office, 23.3, -2.3, 0.45);
-  puffs(22.6, 1.1, -1.9, 6, 0xd1d5db, 0.12, 0.35);
-  const st = label('🚬 흡연 테라스', 'bld-tag'); st.position.set(21, 2.6, 0); office.add(st);
+  {
+  // 흡연 테라스 (탁 트인 루프탑 데크): 나무 데크 · 유리 난간 + 나무 손잡이 · 퍼걸러와 전구 줄 · 전망 바 · 라운지 소파 · 화단
+  const T = ZONES.smoke, tcx = (T.x1 + T.x2) / 2, tw = T.x2 - T.x1, td = T.z2 - T.z1;
+  {   // 데크 무늬 (티크 나무 판자)
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    const tones = ['#a8754a', '#b07d50', '#9c6c43', '#b48456', '#a3714a'];
+    for (let i = 0; i < 16; i++) {
+      x.fillStyle = tones[i % 5]; x.fillRect(0, i * 16, 256, 16);
+      x.fillStyle = 'rgba(60,35,18,.45)'; x.fillRect(0, i * 16 + 15, 256, 1.5);
+      x.fillRect((i * 83) % 256, i * 16, 1.5, 16); x.fillRect((i * 83 + 128) % 256, i * 16, 1.5, 16);
+      x.fillStyle = 'rgba(255,230,190,.07)'; for (let k = 0; k < 6; k++) x.fillRect((i * 37 + k * 43) % 256, i * 16 + 4 + (k % 3) * 3, 30, 1);
+    }
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(tw / 3, td / 3); tx.colorSpace = THREE.SRGBColorSpace;
+    const dk = new THREE.Mesh(new THREE.PlaneGeometry(tw, td), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.8 }));
+    dk.rotation.x = -Math.PI / 2; dk.position.set(tcx, 0.062, 0); dk.receiveShadow = true; office.add(dk);
+    box(tw + 0.3, 0.12, 0.18, 0x6b4a2e, tcx, 0.02, T.z1, office); box(tw + 0.3, 0.12, 0.18, 0x6b4a2e, tcx, 0.02, T.z2, office); box(0.18, 0.12, td, 0x6b4a2e, T.x2, 0.02, 0, office);   // 데크 테두리
+  }
+  // 유리 난간 + 나무 손잡이 + 검은 기둥
+  wall(T.x1, T.z1, T.x2, T.z1, 0, 1.05, true); wall(T.x2, T.z1, T.x2, T.z2, 0, 1.05, true); wall(T.x1, T.z2, T.x2, T.z2, 0, 1.05, true);
+  const railM = mat(0x8b5a2b, { roughness: 0.55 }), postM = mat(0x2b2f36, { metalness: 0.5, roughness: 0.35 });
+  box(tw, 0.07, 0.14, railM, tcx, 1.1, T.z1, office); box(tw, 0.07, 0.14, railM, tcx, 1.1, T.z2, office); box(0.14, 0.07, td, railM, T.x2, 1.1, 0, office);
+  for (let x = T.x1 + 1.5; x < T.x2; x += 1.5) { box(0.06, 1.08, 0.06, postM, x, 0.54, T.z1, office); box(0.06, 1.08, 0.06, postM, x, 0.54, T.z2, office); }
+  for (let z = T.z1; z <= T.z2 + 0.01; z += 1.5) box(0.06, 1.08, 0.06, postM, T.x2, 0.54, z, office);
+  // 바닥 조명 (난간 아래 따뜻한 불빛)
+  const glowM = new THREE.MeshBasicMaterial({ color: 0xffd28a });
+  for (let x = T.x1 + 0.75; x < T.x2; x += 1.5) { box(0.18, 0.04, 0.06, glowM, x, 0.09, T.z1 + 0.12, office); box(0.18, 0.04, 0.06, glowM, x, 0.09, T.z2 - 0.12, office); }
+  // 북쪽 화단 (긴 나무 화분 + 풀 + 꽃)
+  const planter = (x, z, w, d) => {
+    box(w, 0.5, d, 0x7a5236, x, 0.25, z, office); box(w - 0.1, 0.06, d - 0.1, 0x3b2a1e, x, 0.5, z, office);
+    const grass = mat(0x4f9a4a), grass2 = mat(0x6fb85a), fl = [0xff8fab, 0xffd166, 0xffffff, 0xc4a1ff, 0xff7a59];
+    for (let i = 0; i < Math.round(w * 4); i++) {
+      const gx = x - w / 2 + 0.15 + Math.random() * (w - 0.3), gz = z - d / 2 + 0.12 + Math.random() * (d - 0.24);
+      const bl = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.35 + Math.random() * 0.3, 5), i % 2 ? grass : grass2); bl.position.set(gx, 0.62, gz); bl.rotation.z = (Math.random() - 0.5) * 0.5; office.add(bl);
+      if (i % 2 === 0) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat(fl[i % 5])); f.position.set(gx + 0.05, 0.72 + Math.random() * 0.15, gz); office.add(f); }
+    }
+    walls.push({ x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2 });
+  };
+  planter(20.0, T.z1 + 0.35, 2.6, 0.5); planter(24.3, T.z1 + 0.35, 3.4, 0.5);
+  // 큰 화분 나무 (모서리)
+  [[T.x2 - 0.55, T.z1 + 0.55, 0.5], [18.7, T.z2 - 0.6, 0.42]].forEach(([x, z, s]) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.6, 16), mat(0xe8dccb, { roughness: 0.6 })); pot.position.set(x, 0.3, z); pot.castShadow = true; office.add(pot);
+    tree(office, x, z, s).position.y = 0.45; walls.push({ x1: x - 0.4, x2: x + 0.4, z1: z - 0.4, z2: z + 0.4 });
+  });
+  // 가운데 스탠드 재떨이 (돌 + 스테인리스)
+  const [ax, az] = [22.6, -1.3];
+  const ash = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.95, 18), mat(0x9ca3af, { metalness: 0.6, roughness: 0.3 })); ash.position.set(ax, 0.48, az); ash.castShadow = true; office.add(ash);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.25, 0.06, 18), mat(0x4b5563, { metalness: 0.4, roughness: 0.4 })); top.position.set(ax, 0.98, az); office.add(top);
+  const sand = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 18), mat(0xe8dcc0)); sand.position.set(ax, 1.01, az); office.add(sand);
+  walls.push({ x1: ax - 0.3, x2: ax + 0.3, z1: az - 0.3, z2: az + 0.3 });
+  puffs(ax, 1.1, az, 6, 0xd1d5db, 0.12, 0.35);
+  // 동쪽 전망 바 (난간 따라 긴 바 테이블 + 높은 의자 4개) — 도시를 바라보며 담타
+  box(0.5, 0.06, 5.0, 0x5c3b22, T.x2 - 0.45, 1.05, 0, office); box(0.08, 1.02, 0.08, postM, T.x2 - 0.45, 0.52, -2.3, office); box(0.08, 1.02, 0.08, postM, T.x2 - 0.45, 0.52, 2.3, office);
+  walls.push({ x1: T.x2 - 0.72, x2: T.x2, z1: -2.55, z2: 2.55 });
+  [-1.8, -0.6, 0.6, 1.8].forEach(z => {
+    const sx = T.x2 - 1.15;
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 16), mat(0x2b2f36, { roughness: 0.5 })); seat.position.set(sx, 0.76, z); seat.castShadow = true; office.add(seat);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.74, 8), postM); leg.position.set(sx, 0.38, z); office.add(leg);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.015, 6, 20), postM); ring.rotation.x = Math.PI / 2; ring.position.set(sx, 0.32, z); office.add(ring);
+    SITS.push({ x: sx, z, ry: Math.PI / 2, h: 1.05 });
+  });
+  // 남쪽 퍼걸러 (나무 기둥 + 들보 + 살) 와 전구 줄
+  const pgM = mat(0x7a5236, { roughness: 0.7 }), PZ1 = T.z2 - 2.1, PZ2 = T.z2 - 0.25, PX1 = T.x1 + 0.5, PX2 = T.x2 - 0.9, PH = 2.75;
+  [[PX1, PZ1], [PX1, PZ2], [PX2, PZ1], [PX2, PZ2]].forEach(([x, z]) => { box(0.16, PH, 0.16, pgM, x, PH / 2, z, office); walls.push({ x1: x - 0.12, x2: x + 0.12, z1: z - 0.12, z2: z + 0.12 }); });
+  const TOP = TERR_TOP; office.add(TOP);   // 지붕(들보·살·전구)은 카메라가 테라스 위에 오면 숨김
+  box(PX2 - PX1 + 0.4, 0.16, 0.12, pgM, (PX1 + PX2) / 2, PH, PZ1, TOP); box(PX2 - PX1 + 0.4, 0.16, 0.12, pgM, (PX1 + PX2) / 2, PH, PZ2, TOP);
+  for (let x = PX1; x <= PX2 + 0.01; x += 0.6) box(0.07, 0.1, PZ2 - PZ1 + 0.5, pgM, x, PH + 0.12, (PZ1 + PZ2) / 2, TOP);
+  const bulbM = new THREE.MeshBasicMaterial({ color: 0xffe3a3 }), wireM = new THREE.LineBasicMaterial({ color: 0x222222 });
+  const strand = (x1, z1, x2, z2, y, sag, n) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, P = new THREE.Vector3(x1 + (x2 - x1) * t, y - Math.sin(t * Math.PI) * sag, z1 + (z2 - z1) * t); pts.push(P);
+      if (i % 2 === 1) { const bb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), bulbM); bb.position.copy(P).y -= 0.07; TOP.add(bb); }
+    }
+    TOP.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM));
+  };
+  strand(PX1, PZ1, PX2, PZ1, PH - 0.05, 0.35, 28); strand(PX1, PZ2, PX2, PZ2, PH - 0.05, 0.35, 28);
+  strand(PX1, PZ1, PX2, PZ2, PH - 0.05, 0.5, 30); strand(PX1, PZ2, PX2, PZ1, PH - 0.05, 0.5, 30);
+  const warm = new THREE.PointLight(0xffc97a, 2.2, 7, 1.6); warm.position.set((PX1 + PX2) / 2, PH - 0.4, (PZ1 + PZ2) / 2); office.add(warm);
+  // 라운지: 러그 + 긴 소파(쿠션) + 낮은 원목 테이블
+  {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = '#efe3cf'; x.fillRect(0, 0, 128, 64); ['#d97757', '#4f8f84', '#e9b949'].forEach((col, i) => { x.fillStyle = col; x.fillRect(0, 8 + i * 18, 128, 5); });
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.6), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.95 }));
+    rug.rotation.x = -Math.PI / 2; rug.position.set(21.4, 0.07, T.z2 - 1.45); office.add(rug);
+  }
+  const sofaM = mat(0x4f6d7a, { roughness: 0.85 });
+  box(4.4, 0.42, 0.75, sofaM, 21.4, 0.21, T.z2 - 0.55, office); box(4.4, 0.5, 0.18, sofaM, 21.4, 0.62, T.z2 - 0.28, office);
+  [19.3, 23.5].forEach(x => box(0.2, 0.55, 0.75, sofaM, x, 0.3, T.z2 - 0.55, office));
+  const cush = [0xf4a261, 0xe9c46a, 0xffffff, 0xe76f51];
+  [19.9, 20.9, 21.9, 22.9].forEach((x, i) => { box(0.42, 0.34, 0.12, cush[i], x + 0.15, 0.62, T.z2 - 0.42, office).rotation.x = -0.2; SITS.push({ x, z: T.z2 - 0.62, ry: Math.PI, h: 0.72 }); });
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 24), mat(0xb8875a, { roughness: 0.5 })); tbl.position.set(21.4, 0.4, T.z2 - 1.55); tbl.castShadow = true; office.add(tbl);
+  const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.36, 10), postM); tl.position.set(21.4, 0.2, T.z2 - 1.55); office.add(tl);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.1, 10), mat(0xffffff)); cup.position.set(21.2, 0.49, T.z2 - 1.5); office.add(cup);
+  const cand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); cand.position.set(21.6, 0.48, T.z2 - 1.6); office.add(cand);
+  walls.push({ x1: 20.9, x2: 21.9, z1: T.z2 - 2.05, z2: T.z2 - 1.05 });
+  // 작은 랜턴들
+  [[T.x1 + 0.4, T.z1 + 1.1], [T.x2 - 0.4, T.z2 - 0.4], [T.x2 - 0.4, T.z1 + 1.3]].forEach(([x, z]) => {
+    box(0.22, 0.32, 0.22, 0x2b2f36, x, 0.16, z, office); box(0.16, 0.22, 0.16, new THREE.MeshBasicMaterial({ color: 0xffd99a }), x, 0.17, z, office);
+  });
+  const st = label('🚬 흡연 테라스', 'bld-tag'); st.position.set(tcx, 3.3, 0); office.add(st);
+  }
 
   // 티 라운지: 러그, 원탁, 찻주전자, 찻잔, 쿠션 의자
   const cx = 13.2, cz = 0.5;
@@ -1616,7 +1707,7 @@ function zoneAt(x, z) {
 // 방 안팎을 오갈 때는 문을 거쳐 가도록 경로 생성
 
 /* ---------- 길찾기: 바닥을 작은 칸으로 나눠서 벽·가구를 피해 가는 길을 찾아요 (A*) ---------- */
-const NAV = { s: 0.4, x0: -18, z0: -11, nx: 106, nz: 63, free: null, wl: -1 };
+const NAV = { s: 0.4, x0: -18, z0: -11, nx: 118, nz: 63, free: null, wl: -1 };
 function navFree(x, z, r = 0.4) {
   const terrace = z > ZONES.smoke.z1 + r && z < ZONES.smoke.z2 - r;
   if (x < -W / 2 + r || x > (terrace ? ZONES.smoke.x2 : W / 2) - r || z < -D / 2 + r || z > D / 2 + 3) return false;
@@ -1914,7 +2005,7 @@ marker.rotation.x = -Math.PI / 2; marker.visible = false; office.add(marker);
    ========================================================= */
 const L2 = { s: 1, ox: 0, oy: 0, r: 1 };
 function liteFit() {
-  const minX = -19.5, maxX = 25, minZ = -12, maxZ = 14.5, top = 70, bottom = 70;
+  const minX = -19.5, maxX = 28.5, minZ = -12, maxZ = 14.5, top = 70, bottom = 70;
   const s = Math.min((innerWidth - 20) / (maxX - minX), (innerHeight - top - bottom) / (maxZ - minZ));
   L2.s = Math.max(0.5, s); L2.r = renderer.domElement.width / Math.max(1, innerWidth);   // 창이 아주 작거나 숨겨져도 안 멈추게
   L2.ox = (innerWidth - (maxX - minX) * s) / 2 - minX * s;
@@ -2777,7 +2868,7 @@ const fgT = { f: 0, g: 0 };
 function fgPress(k) {
   const now = performance.now(), other = k === 'f' ? 'g' : 'f';
   fgT[k] = now;
-  if (FT.on) return ftKey(k);   // 🥊 구리와 결투 중
+  if (FT.on) return ftKey(k);   // 🥊 유니와 결투 중
   if (k === 'f' && ewCan() && !nearestOther()) return ewStart();   // 하늘이 붉으면 F = 에너지파 모으기
   if (now - fgT[other] < 220 || keys[other]) { fgT.f = fgT.g = 0; attack('spin'); }
   else attack(k === 'f' ? 'punch' : 'kick');
@@ -2993,7 +3084,7 @@ function zoneMotion(a, t, moving, zn) {
   ensureProps(a);
   const u = a.mesh.userData, idle = !moving && !a.ko && !a.atk && !a.jumpT;
   u.arms[0].rotation.z = -0.35;
-  const dn = Date.now(), borrowed = (a.cigUntil || 0) > dn && !a.outside, lost = (a.noCigUntil || 0) > dn;   // 🦝 구리한테 빌린 담배는 어디서든 1분
+  const dn = Date.now(), borrowed = (a.cigUntil || 0) > dn && !a.outside, lost = (a.noCigUntil || 0) > dn;   // 🦝 유니한테 빌린 담배는 어디서든 1분
   a.cig.visible = !a.ko && !lost && ((zn === 'smoke' && a.smk !== 'bubble') || borrowed);
   if (a.wand) a.wand.visible = zn === 'smoke' && !a.ko && a.smk === 'bubble' && !borrowed;
   a.laptop.visible = !!a.sitting && zn === 'meeting';
@@ -3034,40 +3125,52 @@ function puff(a) {
   }
 }
 
-/* ---------- 🦝🐻 흡연 테라스 NPC '구리'(너구리) · '후니'(곰) — 5분짜리 투닥 대본 순환 · 담배 빌리기(E) · 뺏기(R) = 1인칭 결투 ---------- */
-const RAC = { a: null, home: [21.9, -0.9], away: [23.1, 0.6], pack: 6, refillT: 0, grudge: 0, busy: 0, borrowN: 0, lookAg: null, lookT: 0, fightBy: null, fightT: 0, fpunchT: 0 };
-const HUN = { a: null, home: [20.5, -1.6], away: [19.4, 0.5], watch: [22.3, -0.7] };
+/* ---------- 🦝🐻🐯 흡연 테라스 NPC '유니'(너구리) · '후니'(곰) · '지니'(안경 쓴 호랑이, 유니를 싫어함) ----------
+   5분짜리 업무 투닥 대본 순환 · 대사하면서 테라스를 조금씩 돌아다님 · 담배 빌리기(E) · 뺏기(R) = 1인칭 결투 */
+const RAC = { a: null, home: [23.5, -0.7], away: [25.6, 1.9], pack: 6, refillT: 0, grudge: 0, busy: 0, borrowN: 0, lookAg: null, lookT: 0, fightBy: null, fightT: 0, fpunchT: 0 };
+const HUN = { a: null, home: [21.8, -2.1], away: [19.4, -3.3], watch: [24.3, -0.9], cheerT: 0 };
+const JIN = { a: null, home: [22.2, -0.1], away: [25.4, -3.2], watch: [24.3, 2.5], cheerT: 0 };
+const ASHTRAY = [22.6, -1.3];
 const RAC_LINES = {
   give: ['자 여기요~ 🦝 하나만이에요!', '빌려드릴게요~ 내일 갚아요 😉', '에이 오늘만이에요~ 🚬', '같이 피워요~ 🦝💨'],
   tired: ['또요…? 너구리도 돈 주고 사요 🥲', '이번이 진짜 마지막이에요!! 😤'],
   grudge: ['흥! 아까 그렇게 때려 놓고? 😤', '결투에서 이긴 사람한텐 안 빌려줘요 💢', '저리 가요 🦝💢'],
   busy: ['아직 피우고 있잖아요 😅', '그거 다 피우고 와요~'],
   empty: ['다 떨어졌어요… 🥲 (좀 있다 와요)', '갑이 텅 비었어요 ㅠㅠ'],
-  huniGive: ['구리 또 퍼주네… 나한텐 안 주면서 🐻', '저 사람한텐 왜 주는데?! 😑', '나도 한 개만~ 🐻'],
-  cheer: ['구리 힘내!! 🐻📣', '오 오 오!!', '둘 다 그만해~ 😅', '담배 하나로 이게 뭐야 ㅋㅋ', '저 사람 좀 치는데? 👀', '구리 오른쪽! 오른쪽!!', '팝콘 가져올걸 🍿', '구리야 막아!! 🛡️'],
+  huniGive: ['유니 또 퍼주네… 나한텐 안 주면서 🐻', '저 사람한텐 왜 주는데?! 😑', '나도 한 개만~ 🐻'],
+  jiniGive: ['유니 담배 맛없어요. 비추 🐯', '…유니한테 빚지면 평생 갈굼 당해요 🤓', '쯧, 유니가 웬일로 착한 척이야 😒'],
+  cheerH: ['유니 힘내!! 🐻📣', '오 오 오!!', '둘 다 그만해~ 😅', '담배 하나로 이게 뭐야 ㅋㅋ', '유니 오른쪽! 오른쪽!!', '팝콘 가져올걸 🍿'],
+  cheerJ: ['때려! 유니 턱! 🐯', '드디어 누가 유니를… 😏', '오 좋아 좋아 🤓', '유니 맞는 거 보니 속이 시원하네', '더 세게!! 💪', '나도 한 대만 때리면 안 돼? 🐯'],
 };
 const racPick = k => RAC_LINES[k][Math.floor(Math.random() * RAC_LINES[k].length)];
-// 5분짜리 투닥 대본 (g = 구리, h = 후니). 모두의 시계 기준이라 다 같은 장면을 봄. act: poke(툭 침)·jump(펄쩍)·turn(삐져서 돌아섬)·away(난간 쪽으로 감)
+// 5분짜리 업무 투닥 대본 (g 유니 · h 후니 · j 지니). 모두의 시계 기준이라 다 같은 장면을 봄.
+// [누가, 대사, 동작, 대상] 동작: poke(다가가서 툭) · chase(쫓아감, 대상은 도망) · jump(펄쩍) · turn(삐져서 돌아섬) · away(구석으로 감)
 const NPC_SCRIPT = [
-  ['g', '후니야, 어제 빌려간 담배 언제 갚아? 🦝'], ['h', '무슨 담배? 난 기억이 없는데 🐻'], ['g', '너 어제 "딱 한 개비만~" 했잖아 💢'],
-  ['h', '그건 빌린 게 아니라 나눔이었지~'], ['g', '나눔은 주는 사람이 정하는 거거든?!', 'poke'], ['h', '아야! 담배 하나로 치사하게 😤', 'turn'],
-  ['h', '근데 구리, 그 보고서 다 했어?'], ['g', '…무슨 보고서? 🦝'], ['h', '오늘 6시까지인 거. 팀장님이 찾던데 ㅋㅋ'],
-  ['g', '왜 이제 말해!!! 😱', 'jump'], ['h', '담배 피우러 나와 놓고 나한테 화내기 있기?'], ['g', '너도 같은 팀이잖아! 반은 네 거야!'],
-  ['h', '내 반은 이미 다 했지롱 😎'], ['g', '…내 반도 해주면 담배 두 개비 줄게'], ['h', '세 개비. 🐻'], ['g', '이 도둑놈!!! 💢', 'poke'],
-  ['h', '아 맞다, 엑셀 수식 또 깨졌어 📊'], ['g', '너 또 셀 병합했지 💢'], ['h', '병합하면 예쁘잖아…'],
-  ['g', '예쁜 거 말고 VLOOKUP이 울고 있다고!!', 'jump'], ['h', 'AI한테 물어보면 되지 🤖'], ['g', '우리 AX팀인데 그걸 지금 깨달아…?'],
-  ['h', '점심 뭐 먹지? 🍚'], ['g', '어제 짜장면 먹었으니까 오늘은 짬뽕'], ['h', '그게 무슨 다양성이야 😑'], ['g', '국물이 있잖아 국물이!'],
-  ['h', '난 샐러드 먹을 거야. 다이어트 중 🥗'], ['g', '담배 피우면서 다이어트…? 🤔'], ['h', '그거랑 그거는 별개야!!', 'turn'], ['g', '삐졌어? 후니 삐졌어? ㅋㅋㅋ', 'poke'],
-  ['g', '오후 회의 몇 시야?'], ['h', '2시. 아니 3시였나…'], ['g', '캘린더 좀 봐!! 📅'], ['h', '캘린더 알림 꺼놨어. 시끄러워서'],
-  ['g', '그래서 지난주에 회의 빠졌구나 😑'], ['h', '그건 일부러 빠진 거야 😎', 'away'], ['g', '더 나빠!!! 거기 서!!', 'poke'],
-  ['h', '…구리야, 우리 왜 맨날 싸우냐'], ['g', '니가 담배를 안 갚으니까'], ['h', '알았어 알았어, 내일 한 갑 사 올게'], ['g', '진짜? 🥺'],
-  ['h', '…반 갑.'], ['g', '야!!!!', 'jump'], ['h', '농담이야 농담 ㅋㅋ 한 갑!'], ['g', '좋아. 그럼 오늘 보고서도 도와줘 🦝'], ['h', '그건 안 돼 🐻'],
-  ['g', '이 곰탱이가!!! 💢', 'poke'], ['h', '자 들어가자, 쉬는 시간 끝났어'], ['g', '5분만 더… 🚬', 'away'], ['h', '그 5분이 벌써 세 번째야'],
-  ['g', '너도 안 들어가잖아!'], ['h', '난 너 감시하는 중이야 👀'], ['g', '…그럼 한 대 더?'], ['h', '…한 대 더. 🚬🚬'],
+  ['g', '이번 신규 프로젝트, 누구한테 줄까? 🦝'], ['h', '일 잘하던데, 그 신입 누구지? 🐻'], ['j', '또 유니가 일 벌였지… 하아 🐯'],
+  ['g', '아니 그럼 후니 팀이 받아'], ['h', '아니 그건 우리 팀에서 못 받아요!!', 'poke', 'g'], ['j', '시끄러워… 담배 맛 떨어지게 😒'],
+  ['g', '후니 팀 지난달에 PoC 하나밖에 안 했잖아 💢'], ['h', '그 하나가 3개월짜리였거든?!', 'poke', 'g'], ['j', '유니는 하는 것도 없으면서 말만 많아 🐯'],
+  ['g', '지니 너 방금 뭐라 그랬어?!', 'jump'], ['j', '들었으면 됐어. (안경 슥) 🤓', 'turn'], ['h', '…무섭다 🐻'],
+  ['g', '그럼 견적은 누가 써? 📄'], ['h', '견적은 유니가 제일 잘 쓰잖아~'], ['j', '잘 쓰긴. 지난번에 오타 세 개 있던데 😑'],
+  ['g', '칭찬하는 척 일 넘기지 마!!', 'poke', 'h'], ['j', '마감 언제야… 어차피 또 내가 고치겠지'], ['g', '다음 주 금요일'],
+  ['h', '그럼 목요일 밤부터 하면 되겠다 😎'], ['j', '그러니까 맨날 밤새지!! 🐯💢', 'chase', 'h'], ['h', '살려줘!!! 🐻💨', 'away'],
+  ['g', '근데 점심 뭐 먹어? 🍚'], ['h', '밥플러스 가자~'], ['j', '점심 밥플러스 좀 그만 가요!! 🐯', 'jump'],
+  ['h', '왜~ 싸고 많이 주잖아'], ['g', '이번 주에만 네 번째야 😑'], ['j', '유니가 맨날 밥플러스 가자고 하니까 그렇지'],
+  ['g', '내가 언제?! 후니가 그랬잖아! 💢'], ['h', '다섯 번 가면 도장 하나 더 찍어줘 🐻'], ['j', '오늘은 무조건 고기. 유니 빼고. 🥩'],
+  ['g', '야!!! 나도 고기 먹을 거야!!', 'chase', 'j'], ['j', '따라오지 마… 귀찮게 🐯💨', 'away'], ['h', '그래서 그 신입은 누가 데려가?'],
+  ['j', '내 팀. 이미 데려왔어. 🤓'], ['g', '언제?!', 'jump'], ['j', '너희 싸울 때. 유니는 몰랐겠지 😏'],
+  ['h', '이게 무슨 일이야… 🐻'], ['g', '이건 사업부장님께 말씀드려야 해 💢'], ['j', '가 봐. 상무님도 유니 장표 싫어하셔'],
+  ['h', '상무님은 밥플러스 좋아하시던데…'], ['j', '…후니야. 밥플러스 얘기 그만.', 'poke', 'h'], ['h', '아야!! 알았어 알았어 😭', 'turn'],
+  ['g', '아 회의 10분 전이다!! ⏰', 'jump'], ['h', '회의 자료 누가 만들었어?'], ['g', '…너 아니었어?'],
+  ['h', '난 유니인 줄 🐻'], ['j', '그럴 줄 알았어. 결국 또 나지. 하아… 🐯'], ['g', '지니야~ 좀 도와주면 안 돼? 🥺'],
+  ['j', '유니가 부탁하면 싫어. 후니가 하면 생각해 볼게'], ['h', '지니야 도와줘~ 🐻🙏'], ['j', '…담배 한 대. 유니 거로. 🚬'],
+  ['g', '하나 남았는데!! 😭', 'turn'], ['h', '줘~ 우리 살아야지 🐻'], ['j', '안경 김 서리네… 유니 담배는 역시 맛없어 😒'],
 ];
 const NPC_LINE_S = 5.5;   // 54줄 × 5.5초 ≈ 5분, 끝나면 처음부터
-const NPC = { li: -1, act: '', who: null };
-function npcDeco(a, kind) {   // 너구리 / 곰 꾸미기
+const NPC = { li: -1, act: '', who: null, tgt: null, poked: false, prev: null };
+const npcOf = k => k === 'g' ? RAC.a : k === 'h' ? HUN.a : JIN.a;
+const npcList = () => [RAC.a, HUN.a, JIN.a].filter(Boolean);
+const npcCfg = n => n === RAC.a ? RAC : n === HUN.a ? HUN : JIN;
+function npcDeco(a, kind) {   // 너구리 / 곰 / 호랑이 꾸미기
   const u = a.mesh.userData, h = u.head;
   h.traverse(o => { if (o.material?.transparent && o.material.opacity === 0.6) o.visible = false; });   // 대머리 반짝이 숨김
   const add = (p, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
@@ -3085,7 +3188,7 @@ function npcDeco(a, kind) {   // 너구리 / 곰 꾸미기
     const tail = new THREE.Group(); tail.position.set(0, 0.4, -0.18); u.body.add(tail);   // 줄무늬 꼬리
     for (let i = 0; i < 6; i++) { const s = add(tail, new THREE.SphereGeometry(0.115 - i * 0.008, 12, 10), i % 2 ? dark : fur, 0, i * 0.06, -i * 0.075); s.scale.set(1, 1, 1.2); }
     a.tail = tail;
-  } else {   // 곰
+  } else if (kind === 'bear') {
     const fur = mat(0xa8744a, { roughness: 0.75 }), dark = mat(0x3a2618, { roughness: 0.6 }), light = mat(0xecd2ad, { roughness: 0.7 });
     [-1, 1].forEach(sd => {
       add(h, new THREE.SphereGeometry(0.13, 14, 10), fur, sd * 0.29, 0.31, -0.02).scale.set(1, 1, 0.6);
@@ -3094,19 +3197,40 @@ function npcDeco(a, kind) {   // 너구리 / 곰 꾸미기
     const muz = add(h, new THREE.SphereGeometry(0.14, 16, 10), light, 0, -0.12, 0.32); muz.scale.set(1.2, 0.8, 0.75);
     add(h, new THREE.SphereGeometry(0.05, 10, 8), dark, 0, -0.06, 0.42).scale.set(1.35, 0.9, 0.8);
     const mo = add(h, new THREE.TorusGeometry(0.032, 0.009, 6, 12, Math.PI), dark, 0, -0.16, 0.42); mo.rotation.z = Math.PI;
-    const tail = add(u.body, new THREE.SphereGeometry(0.08, 10, 8), fur, 0, 0.36, -0.2);   // 동글 꼬리
-    a.tail = null; a.bearTail = tail;
-    const tie = add(u.body, new THREE.BoxGeometry(0.06, 0.2, 0.02), mat(0x2f6fd6), 0, 0.6, 0.2); tie.rotation.x = -0.15;   // 파란 넥타이 (회사원 곰)
+    add(u.body, new THREE.SphereGeometry(0.08, 10, 8), fur, 0, 0.36, -0.2);   // 동글 꼬리
+    const tie = add(u.body, new THREE.BoxGeometry(0.06, 0.2, 0.02), mat(0x2f6fd6), 0, 0.6, 0.2); tie.rotation.x = -0.15;   // 파란 넥타이
+  } else {   // 호랑이: 근육질 + 뿔테 안경 + 찌푸린 눈썹 (늘 투덜)
+    const fur = mat(0xf08a2c, { roughness: 0.7 }), dark = mat(0x1f1a17, { roughness: 0.6 }), white = mat(0xfbf5ec, { roughness: 0.7 }), rim = mat(0x111111, { roughness: 0.3, metalness: 0.3 });
+    [-1, 1].forEach(sd => {
+      add(h, new THREE.SphereGeometry(0.12, 14, 10), dark, sd * 0.3, 0.3, -0.04).scale.set(1, 1, 0.55);
+      add(h, new THREE.SphereGeometry(0.075, 12, 8), white, sd * 0.3, 0.3, 0.01).scale.set(1, 1, 0.4);
+      for (let k = 0; k < 2; k++) { const st = add(h, new THREE.BoxGeometry(0.12, 0.022, 0.03), dark, sd * 0.37, -0.02 - k * 0.08, 0.17); st.rotation.set(0, sd * 1.1, sd * (0.25 + k * 0.15)); }   // 볼 줄무늬
+      const brow = add(h, new THREE.BoxGeometry(0.13, 0.03, 0.03), dark, sd * 0.14, 0.11, 0.37); brow.rotation.z = sd * 0.35;   // 찌푸린 눈썹
+      const lens = add(h, new THREE.TorusGeometry(0.085, 0.013, 8, 24), rim, sd * 0.145, -0.02, 0.41);   // 안경테
+      const glass = add(h, new THREE.CircleGeometry(0.08, 20), new THREE.MeshStandardMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.25, roughness: 0.05 }), sd * 0.145, -0.02, 0.405); glass.castShadow = false;
+      const arm = add(h, new THREE.BoxGeometry(0.012, 0.012, 0.3), rim, sd * 0.235, 0.0, 0.26); arm.rotation.y = sd * 0.25;
+      u.arms[sd < 0 ? 0 : 1].scale.set(1.35, 1.15, 1.35);   // 굵은 팔
+    });
+    add(h, new THREE.BoxGeometry(0.07, 0.012, 0.012), rim, 0, -0.005, 0.425);   // 안경 다리 사이
+    [0, 1, 2].forEach(i => { const st = add(h, new THREE.BoxGeometry(0.035, 0.13 - i * 0.025, 0.03), dark, (i - 1) * 0.09, 0.28 - Math.abs(i - 1) * 0.02, 0.29); st.rotation.x = -0.6; });   // 이마 줄무늬
+    const muz = add(h, new THREE.SphereGeometry(0.13, 16, 10), white, 0, -0.14, 0.32); muz.scale.set(1.3, 0.75, 0.75);
+    add(h, new THREE.SphereGeometry(0.042, 10, 8), mat(0xc0566b), 0, -0.09, 0.42).scale.set(1.3, 0.8, 0.8);
+    add(h, new THREE.TorusGeometry(0.035, 0.009, 6, 12, Math.PI), dark, 0, -0.19, 0.405);   // 뾰로통한 입 (ㅅ)
+    u.body.scale.set(1.2, 1.05, 1.15);   // 떡 벌어진 어깨
+    const tail = new THREE.Group(); tail.position.set(0, 0.38, -0.2); u.body.add(tail); a.tail = tail;
+    for (let i = 0; i < 8; i++) { const s = add(tail, new THREE.SphereGeometry(0.06, 10, 8), i % 2 ? dark : fur, 0, i * 0.05 + i * i * 0.004, -i * 0.065); s.scale.set(1, 1, 1.3); }
   }
 }
 function spawnRaccoon() {
   if (RAC.a) return;
-  const a = makeAgent({ nick: '구리 🦝', name: '너구리 구리', color: 0x7cc6a4, hat: '', hair: 0x6b625b, skin: 0x9a8f86, hairstyle: 'bald', face: 'round', status: '담타 중 🚬', isMe: false });
-  a.npc = true; a.speed = 3.0; a.smk = 'cig'; a.tagEl.classList.add('npc'); a.mesh.scale.setScalar(0.88); npcDeco(a, 'raccoon');
-  a.mesh.position.set(RAC.home[0], 0, RAC.home[1]); RAC.a = a;
-  const b = makeAgent({ nick: '후니 🐻', name: '곰 후니', color: 0xf3f4f6, hat: '', hair: 0x7a5232, skin: 0xa8744a, hairstyle: 'bald', face: 'round', status: '담타 중 🚬', isMe: false });
-  b.npc = true; b.speed = 3.0; b.smk = 'cig'; b.tagEl.classList.add('npc', 'bear'); b.mesh.scale.setScalar(0.92); npcDeco(b, 'bear');
-  b.mesh.position.set(HUN.home[0], 0, HUN.home[1]); HUN.a = b;
+  const mk = (nick, name, color, hair, skin, cls, sc, kind, S) => {
+    const a = makeAgent({ nick, name, color, hat: '', hair, skin, hairstyle: 'bald', face: 'round', status: '담타 중 🚬', isMe: false });
+    a.npc = true; a.speed = 1.5; a.smk = 'cig'; a.tagEl.classList.add('npc', cls); a.mesh.scale.setScalar(sc); npcDeco(a, kind);
+    a.mesh.position.set(S.home[0], 0, S.home[1]); S.a = a; return a;
+  };
+  mk('유니 🦝', '너구리 유니', 0x7cc6a4, 0x6b625b, 0x9a8f86, 'raccoon', 0.88, 'raccoon', RAC);
+  mk('후니 🐻', '곰 후니', 0xf3f4f6, 0x7a5232, 0xa8744a, 'bear', 0.92, 'bear', HUN);
+  mk('지니 🐯', '호랑이 지니', 0x2b2d33, 0x1f1a17, 0xf08a2c, 'tiger', 1.02, 'tiger', JIN);
 }
 function racNear(r = 1.9) {
   const a = RAC.a;
@@ -3115,11 +3239,12 @@ function racNear(r = 1.9) {
 }
 const faceTo = (a, q, k = 1) => { const p = a.mesh.position; a.mesh.rotation.y = lerpAngle(a.mesh.rotation.y, Math.atan2(q.x - p.x, q.z - p.z), k); };
 function racGive(ag, ms = 60000) { ag.cigUntil = Date.now() + ms; RAC.a.giveT = performance.now(); if (ag.isMe) lastPos = ''; }
-function npcStare(ag) {   // 둘이 동시에 그 사람을 홱 쳐다봄
+function npcStare(ag) {   // 셋이 동시에 그 사람을 홱 쳐다봄
   RAC.lookAg = ag; RAC.lookT = performance.now() + 1500;
   bubble(RAC.a, ['…방금 뭐 하려고 했어요? 😡', '어? 내 담배?! 😡', '지금 뺏으려고 했죠?! 💢'][Math.floor(Math.random() * 3)], 1600, true);
   bubble(HUN.a, ['헐 👀', '오… 👀🍿', '큰일 났다 ㅋㅋ 👀'][Math.floor(Math.random() * 3)], 1600, true);
-  for (const n of [RAC.a, HUN.a]) { n.path = []; n.jumpT = performance.now(); }
+  bubble(JIN.a, ['유니 거? …잘했네 😏', '오, 재밌겠다 🤓', '드디어 누가 유니를 🐯'][Math.floor(Math.random() * 3)], 1600, true);
+  for (const n of npcList()) { n.path = []; n.jumpT = performance.now(); }
 }
 function racAct(kind) {
   if (!racNear()) return;
@@ -3133,9 +3258,11 @@ function racAct(kind) {
     if (RAC.pack <= 0) { bubble(a, racPick('empty'), 2200); return; }
     RAC.borrowN++; RAC.pack--;
     bubble(a, RAC.borrowN >= 3 ? racPick('tired') : racPick('give'), 2400);
-    if (Math.random() < 0.45) setTimeout(() => HUN.a && bubble(HUN.a, racPick('huniGive'), 2400), 1300);
+    const r = Math.random();
+    if (r < 0.35) setTimeout(() => HUN.a && bubble(HUN.a, racPick('huniGive'), 2400), 1300);
+    else if (r < 0.75) setTimeout(() => JIN.a && bubble(JIN.a, racPick('jiniGive'), 2400), 1300);
     racGive(me); setHP(me, me.hp + 6); saveCond();
-    feed(`🦝 구리가 담배 한 개비를 빌려줬어요! 고마워요~ (컨디션 +6 · 1분 동안 🚬)`);
+    feed(`🦝 유니가 담배 한 개비를 빌려줬어요! 고마워요~ (컨디션 +6 · 1분 동안 🚬)`);
     room?.send({ type: 'broadcast', event: 'rac', payload: { id: myId, act: 'borrow' } });
   } else {
     if (RAC.pack <= 0) { bubble(a, '뺏을 것도 없어요… 텅 🥲', 2000); return; }
@@ -3146,73 +3273,109 @@ function racAct(kind) {
     setTimeout(() => { if (me && !me.raid && !me.outside && !leaving && !RACE.on) ftStart(); }, 1300);
   }
 }
-function onRac(pl) {   // 다른 사람이 구리한테 빌리거나 결투함
+function npcFightEndTalk(win) {
+  if (win) { bubble(HUN.a, ['유니가 졌어 ㅋㅋㅋㅋ 🐻', '와… 유니 KO 😱'][Math.floor(Math.random() * 2)], 3000); bubble(JIN.a, ['속이 다 시원하네 😏', '오늘 담배 맛 좋겠다 🐯', '유니 꼴 좋다 🤓'][Math.floor(Math.random() * 3)], 3000); }
+  else { bubble(HUN.a, '역시 유니 ㅋㅋ 🐻👏', 3000); bubble(JIN.a, ['쯧… 유니한테 지다니 🐯', '실망이야. 유니한테 지냐 😒'][Math.floor(Math.random() * 2)], 3000); }
+}
+function onRac(pl) {   // 다른 사람이 유니한테 빌리거나 결투함
   const a = RAC.a, ag = others.get(pl.id); if (!a || !ag) return;
   faceTo(a, ag.mesh.position);
   if (pl.act === 'borrow') { RAC.pack = Math.max(0, RAC.pack - 1); racGive(ag); bubble(a, racPick('give'), 2200); }
   else if (pl.act === 'stare') npcStare(ag);
-  else if (pl.act === 'fight') { RAC.fightBy = ag; RAC.fightT = performance.now() + 60000; a.status = '🥊 결투 중'; feed(`🥊 <b>${esc(ag.nick)}</b>님이 구리 담배를 뺏으려다 결투가 열렸어요!!`); }
+  else if (pl.act === 'fight') { RAC.fightBy = ag; RAC.fightT = performance.now() + 60000; a.status = '🥊 결투 중'; feed(`🥊 <b>${esc(ag.nick)}</b>님이 유니 담배를 뺏으려다 결투가 열렸어요!!`); }
   else if (pl.act === 'fwin' || pl.act === 'flose') {
     RAC.fightBy = null; a.status = '담타 중 🚬';
-    if (pl.act === 'fwin') { RAC.pack = Math.max(0, RAC.pack - 1); racGive(ag); a.ko = true; setTimeout(() => { a.ko = false; }, 3500); bubble(HUN.a, '구리가 졌어 ㅋㅋㅋㅋ 🐻', 3000); feed(`🏆 <b>${esc(ag.nick)}</b>님이 구리를 이기고 담배를 얻었어요!`); }
-    else { bubble(a, '담배는 실력으로 지키는 거예요 😎', 2800); feed(`🦝 구리가 <b>${esc(ag.nick)}</b>님을 이겼어요! 담배 사수 성공`); }
+    if (pl.act === 'fwin') { RAC.pack = Math.max(0, RAC.pack - 1); racGive(ag); a.ko = true; setTimeout(() => { a.ko = false; }, 3500); feed(`🏆 <b>${esc(ag.nick)}</b>님이 유니를 이기고 담배를 얻었어요!`); }
+    else { bubble(a, '담배는 실력으로 지키는 거예요 😎', 2800); feed(`🦝 유니가 <b>${esc(ag.nick)}</b>님을 이겼어요! 담배 사수 성공`); }
+    npcFightEndTalk(pl.act === 'fwin');
   }
 }
-function npcWalk(n, spot) {   // 자리로 이동 (테라스 밖이면 길찾기)
+function npcWalk(n, spot, tol = 0.2) {   // 자리로 이동 (테라스 밖이면 길찾기)
   const p = n.mesh.position, d = Math.hypot(p.x - spot[0], p.z - spot[1]);
-  if (d < 0.15 || n.path.length) return d;
-  n.path = zoneAt(p.x, p.z) === 'smoke' ? [spot.slice()] : pathTo([p.x, p.z], spot);
+  if (d < tol) { n.path = []; return d; }
+  const end = n.path[n.path.length - 1];
+  if (!n.path.length || Math.hypot(end[0] - spot[0], end[1] - spot[1]) > 0.4) n.path = zoneAt(p.x, p.z) === 'smoke' ? [spot.slice()] : pathTo([p.x, p.z], spot);
   return d;
+}
+function npcTerrace(x, z) {   // 테라스 안 + 재떨이·가구 피해서
+  const T = ZONES.smoke;
+  x = THREE.MathUtils.clamp(x, T.x1 + 0.7, T.x2 - 1.4); z = THREE.MathUtils.clamp(z, T.z1 + 1.0, T.z2 - 2.2);
+  const dx = x - ASHTRAY[0], dz = z - ASHTRAY[1], d = Math.hypot(dx, dz);
+  if (d < 0.75) { x = ASHTRAY[0] + dx / (d || 1) * 0.75; z = ASHTRAY[1] + dz / (d || 1) * 0.75; }
+  return [x, z];
 }
 function scriptTick() {
   const n = NPC_SCRIPT.length, s = (Date.now() / 1000) % (n * NPC_LINE_S), i = Math.floor(s / NPC_LINE_S);
   if (i === NPC.li) return; NPC.li = i;
-  const [w, tx, act] = NPC_SCRIPT[i], sp = w === 'g' ? RAC.a : HUN.a, ot = w === 'g' ? HUN.a : RAC.a, now = performance.now();
-  NPC.act = act || ''; NPC.who = sp;
-  if (sp.ko || sp.blown) return;
+  const [w, tx, act, tg] = NPC_SCRIPT[i], sp = npcOf(w), now = performance.now();
+  NPC.prev = NPC.who && NPC.who !== sp ? NPC.who : NPC.prev && NPC.prev !== sp ? NPC.prev : npcList().find(x => x !== sp);
+  NPC.act = act || ''; NPC.who = sp; NPC.tgt = tg ? npcOf(tg) : NPC.prev; NPC.poked = false;
+  if (!sp || sp.ko || sp.blown) return;
   bubble(sp, tx, NPC_LINE_S * 1000 - 500);
-  if (act === 'poke') {   // 툭 치기 → 상대가 움찔
-    faceTo(sp, ot.mesh.position); sp.atk = { kind: 'punch', t0: now, ry: sp.mesh.rotation.y };
-    setTimeout(() => { if (!ot.blown) { ot.hurt = performance.now(); ot.hurtKind = 'punch'; const p = sp.mesh.position, q = ot.mesh.position; ot.hurtFrom = Math.atan2(p.x - q.x, p.z - q.z); } }, ATK.punch.hitAt);
-  }
   if (act === 'jump') sp.jumpT = now;
 }
+function npcPoke(sp, ot) {   // 툭 치기 → 상대가 움찔하며 살짝 밀림
+  const now = performance.now(); faceTo(sp, ot.mesh.position); sp.atk = { kind: 'punch', t0: now, ry: sp.mesh.rotation.y };
+  setTimeout(() => { if (ot.blown) return; ot.hurt = performance.now(); ot.hurtKind = 'punch'; const p = sp.mesh.position, q = ot.mesh.position, d = Math.hypot(q.x - p.x, q.z - p.z) || 1; ot.hurtFrom = Math.atan2(p.x - q.x, p.z - q.z); ot.path = [npcTerrace(q.x + (q.x - p.x) / d * 0.5, q.z + (q.z - p.z) / d * 0.5)]; }, ATK.punch.hitAt);
+}
+function npcSpot(n, idx) {   // 대사 두 줄마다 조금씩 자리를 옮김 (모두 같은 위치)
+  const S = npcCfg(n), k = Math.floor(NPC.li / 2) * 3 + idx;
+  return npcTerrace(S.home[0] + Math.sin(k * 12.9898) * 0.65, S.home[1] + Math.sin(k * 78.233 + 1) * 0.55);
+}
 function racTick(dt) {
-  const a = RAC.a, b = HUN.a; if (!a || !b) return;
-  const now = performance.now();
-  if (a.tail) a.tail.rotation.y = Math.sin(now / 1000 * (FT.on ? 12 : 3)) * (FT.on ? 0.6 : 0.35);
+  const a = RAC.a, b = HUN.a, c = JIN.a; if (!a || !b || !c) return;
+  const now = performance.now(), L = npcList();
+  for (const n of [a, c]) if (n.tail) n.tail.rotation.y = Math.sin(now / 1000 * (FT.on ? 12 : 3) + (n === c ? 1 : 0)) * (FT.on && n === a ? 0.6 : 0.35);
   if ((RAC.refillT += dt) > 90) { RAC.refillT = 0; if (RAC.pack < 6) RAC.pack++; }   // 1분 반마다 한 개비씩 채워짐
-  a.noCigUntil = RAC.pack <= 0 || FT.on || RAC.fightBy ? Date.now() + 1000 : 0;
-  b.noCigUntil = FT.on || RAC.fightBy ? Date.now() + 1000 : 0;
+  const fighting = FT.on || RAC.fightBy;
+  a.noCigUntil = RAC.pack <= 0 || fighting ? Date.now() + 1000 : 0;
+  b.noCigUntil = c.noCigUntil = fighting ? Date.now() + 1000 : 0;
   if (a.giveT && now - a.giveT < 900) { const s = Math.sin((now - a.giveT) / 900 * Math.PI); a.mesh.userData.arms[1].rotation.x = -s * 1.5; }
   if (FT.on) return ftTick(dt);
   if (RAC.fightBy && (!agents.includes(RAC.fightBy) || now > RAC.fightT || RAC.fightBy.outside)) { RAC.fightBy = null; a.status = '담타 중 🚬'; }
-  if (a.blown || b.blown) return;
+  if (L.some(n => n.blown)) return;
   if (RAC.lookT > now && RAC.lookAg && agents.includes(RAC.lookAg)) {   // 홱 쳐다보기
-    for (const n of [a, b]) { n.path = []; faceTo(n, RAC.lookAg.mesh.position, 0.3); }
+    for (const n of L) { n.path = []; faceTo(n, RAC.lookAg.mesh.position, 0.3); }
     return;
   }
-  if (RAC.fightBy) {   // 다른 사람이 결투 중: 구리는 그 사람 앞에서 주먹질, 후니는 구경
+  if (RAC.fightBy) {   // 다른 사람이 결투 중: 유니는 그 사람 앞에서 주먹질, 후니·지니는 구경
     const q = RAC.fightBy.mesh.position, p = a.mesh.position, d = Math.hypot(p.x - q.x, p.z - q.z) || 1;
     if (!a.ko) {
+      a.speed = 3;
       if (d > 1.6) { if (!a.path.length) a.path = [[q.x + (p.x - q.x) / d * 1.3, q.z + (p.z - q.z) / d * 1.3]]; }
       else { a.path = []; faceTo(a, q, 0.3); a.guard = true; if (now > RAC.fpunchT) { RAC.fpunchT = now + 900 + Math.random() * 900; a.guard = false; a.atk = { kind: Math.random() < 0.3 ? 'kick' : 'punch', t0: now, ry: a.mesh.rotation.y }; } }
     }
-    if (npcWalk(b, HUN.watch) < 0.15) faceTo(b, p, 0.2);
-    if (now > (HUN.cheerT || 0)) { HUN.cheerT = now + 3200 + Math.random() * 2000; bubble(b, racPick('cheer'), 2200); }
+    for (const [n, S, k] of [[b, HUN, 'cheerH'], [c, JIN, 'cheerJ']]) {
+      n.speed = 2.5; if (npcWalk(n, S.watch) < 0.2) faceTo(n, p, 0.2);
+      if (now > S.cheerT) { S.cheerT = now + 3500 + Math.random() * 2500; bubble(n, racPick(k), 2200); }
+    }
     return;
   }
   a.guard = false;
   scriptTick();
-  for (const [n, S, o] of [[a, RAC, b], [b, HUN, a]]) {
-    if (n.ko) continue;
-    const spot = NPC.act === 'away' && NPC.who === n ? S.away : S.home;
-    if (npcWalk(n, spot) > 0.15) continue;
-    const q = o.mesh.position, p = n.mesh.position;
-    if (NPC.act === 'turn' && NPC.who === n) n.mesh.rotation.y = lerpAngle(n.mesh.rotation.y, Math.atan2(q.x - p.x, q.z - p.z) + Math.PI, 0.06);   // 삐져서 등 돌림
-    else if (racNear(2.4) && NPC.who !== n && Math.sin(now / 2300 + (n === a ? 0 : 2)) > 0.6) faceTo(n, me.mesh.position, 0.06);   // 가끔 나를 힐끔
-    else faceTo(n, q, 0.08);
-  }
+  L.forEach((n, idx) => {
+    if (n.ko) return;
+    const S = npcCfg(n), me2 = NPC.who === n, tgt = NPC.tgt;
+    let spot, run = false;
+    if (NPC.act === 'chase' && me2 && tgt) { const q = tgt.mesh.position; spot = npcTerrace(q.x, q.z); run = true; }
+    else if (NPC.act === 'chase' && tgt === n) { spot = S.away; run = true; }
+    else if (NPC.act === 'poke' && me2 && tgt && !NPC.poked) {
+      const q = tgt.mesh.position, p = n.mesh.position, d = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+      if (d < 1.0) { NPC.poked = true; n.path = []; npcPoke(n, tgt); return; }
+      spot = [q.x - (q.x - p.x) / d * 0.8, q.z - (q.z - p.z) / d * 0.8]; run = true;
+    }
+    else if (NPC.act === 'away' && me2) spot = S.away;
+    else spot = npcSpot(n, idx);
+    n.speed = run ? 3.4 : 1.4;
+    if (n.path.length && !run && NPC.act === 'poke' && tgt === n) return;   // 밀리는 중
+    if (npcWalk(n, spot, run ? 0.5 : 0.2) > (run ? 0.5 : 0.2)) return;
+    // 서 있을 때: 말하는 사람은 상대를, 나머지는 말하는 사람을 봄. 삐지면 등 돌림, 가끔 나를 힐끔
+    const look = me2 ? (tgt || NPC.prev) : NPC.who;
+    const p = n.mesh.position;
+    if (NPC.act === 'turn' && me2 && look) n.mesh.rotation.y = lerpAngle(n.mesh.rotation.y, Math.atan2(look.mesh.position.x - p.x, look.mesh.position.z - p.z) + Math.PI, 0.06);
+    else if (me && racNear(3.2) && !me2 && Math.sin(now / 2300 + idx * 2) > 0.65) faceTo(n, me.mesh.position, 0.06);
+    else if (look && look !== n) faceTo(n, look.mesh.position, 0.08);
+  });
 }
 function racHud() {
   const on = racNear() && !me.path.length && !RAC.fightBy, el = $('racPick');
@@ -3222,9 +3385,20 @@ function racHud() {
 $('racBorrow').onclick = e => { racAct('borrow'); e.currentTarget.blur(); };
 $('racSteal').onclick = e => { racAct('steal'); e.currentTarget.blur(); };
 
+/* ---------- 카메라 바로 앞에 온 캐릭터는 잠깐 안 보이게 (1인칭 결투·가까운 NPC가 화면을 가리는 문제) ---------- */
+function nearHide(r, all) {
+  const cp = camera.position;
+  for (const ag of agents) {
+    if (ag === me || (FT.on && ag === RAC.a)) { if (ag.camHid) setHid(ag, false); continue; }
+    const p = ag.mesh.position, hide = r > 0 && (all || ag.npc) && Math.hypot(p.x - cp.x, p.z - cp.z) < r && Math.abs(cp.y - p.y - 0.8) < 2.2;
+    if (hide !== !!ag.camHid) setHid(ag, hide);
+  }
+}
+function setHid(ag, h) { ag.camHid = h; ag.mesh.traverse(o => o.layers.set(h ? 5 : 0)); }
+
 /* ---------- 🥊 1인칭 결투 — 이겨야만 담배를 얻음 ---------- */
-const FT = { on: false, done: false, me: 100, foe: 100, t0: 0, wind: 0, wKind: 'punch', foeNext: 0, foeGuardT: 0, cd: 0, punch: null, dodgeT: 0, dodgeDir: 0, dodgeCd: 0, counter: 0, endT: 0, win: false, fists: null, prevMode: 'follow', cheerT: 0, flashT: 0 };
-const FT_TIME = 45, FT_ME = [20.0, 0.6], FT_FOE = [21.35, 0.6];
+const FT = { on: false, done: false, me: 100, foe: 100, t0: 0, wind: 0, wKind: 'punch', foeNext: 0, foeGuardT: 0, cd: 0, punch: null, dodgeT: 0, dodgeDir: 0, dodgeCd: 0, counter: 0, endT: 0, win: false, fists: null, prevMode: 'follow', flashT: 0 };
+const FT_TIME = 45, FT_ME = [21.0, 0.9], FT_FOE = [22.4, 0.9];
 function ftFists() {
   if (FT.fists) return FT.fists;
   const g = new THREE.Group(), skin = mat(me.skin || CONFIG.skins[0], { roughness: 0.6 }), sl = mat(me.color, { roughness: 0.6 });
@@ -3232,7 +3406,7 @@ function ftFists() {
     const f = new THREE.Group();
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), skin); ball.scale.set(1, 0.9, 1.1); f.add(ball);
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.2, 12), sl); arm.rotation.x = Math.PI / 2; arm.position.z = 0.13; f.add(arm);
-    f.traverse(o => { if (o.isMesh) { o.renderOrder = 5; o.material.depthTest = true; } });
+    f.traverse(o => { if (o.isMesh) o.renderOrder = 5; });
     g.add(f); return f;
   });
   return FT.fists = g;
@@ -3244,21 +3418,22 @@ function ftText(t, col = '#fff', ms = 900) {
 function ftWarn(t) { const el = $('ftWarn'); el.textContent = t; el.classList.toggle('on', !!t); }
 function ftStart() {
   if (FT.on || !RAC.a || RAC.fightBy) return;
-  const now = performance.now(), a = RAC.a, b = HUN.a;
+  const now = performance.now(), a = RAC.a;
   if (me.sitting) standUp(); if (heldProp) dropProp();
-  Object.assign(FT, { on: true, done: false, me: 100, foe: 100, t0: now, wind: 0, foeNext: now + 1800, foeGuardT: 0, cd: 0, punch: null, dodgeT: 0, dodgeCd: 0, counter: 0, endT: 0, cheerT: now + 2500, prevMode: mode === 'seat' ? 'follow' : mode });
+  Object.assign(FT, { on: true, done: false, me: 100, foe: 100, t0: now, wind: 0, foeNext: now + 1800, foeGuardT: 0, cd: 0, punch: null, dodgeT: 0, dodgeCd: 0, counter: 0, endT: 0, prevMode: mode === 'seat' ? 'follow' : mode });
+  HUN.cheerT = now + 2200; JIN.cheerT = now + 3600;
   if (mode !== 'follow') setMode('follow');
   me.path = []; me.mesh.position.set(FT_ME[0], 0, FT_ME[1]); me.mesh.rotation.y = Math.PI / 2; lastPos = '';
   a.path = []; a.ko = false; a.mesh.position.set(FT_FOE[0], 0, FT_FOE[1]); a.mesh.rotation.y = -Math.PI / 2; a.status = '🥊 결투 중';
-  b.path = [];
+  for (const S of [HUN, JIN]) { S.a.path = []; S.a.mesh.position.set(S.watch[0], 0, S.watch[1]); }   // 구경꾼은 바로 옆 자리로 (카메라 앞을 안 지나가게)
   me.mesh.visible = false; me.tagEl.style.visibility = 'hidden';
   office.add(ftFists()); camera.fov = 64; camera.updateProjectionMatrix();
   document.body.classList.add('ftOn'); ftWarn('');
-  $('ftFoeName').textContent = '구리 🦝';
+  $('ftFoeName').textContent = '유니 🦝';
   ftHudUpd(); ftText('🥊 FIGHT!', '#ffd34d', 1100);
   bubble(a, '내 담배는 못 줘요!! 덤벼요 🦝🥊', 1800, true);
   room?.send({ type: 'broadcast', event: 'rac', payload: { id: myId, act: 'fight' } });
-  feed('🥊 구리와 결투! 이겨야 담배를 얻어요 — F 잽 · G 강펀치 · Q 막기 · A/D 피하기');
+  feed('🥊 유니와 결투! 이겨야 담배를 얻어요 — F 잽 · G 강펀치 · Q 막기 · A/D 피하기');
 }
 function ftHudUpd() {
   $('ftMe').style.width = Math.max(0, FT.me) + '%'; $('ftFoe').style.width = Math.max(0, FT.foe) + '%';
@@ -3295,7 +3470,7 @@ function ftFoeHit(kind) {
   if (FT.me <= 0) ftEnd(false);
 }
 function ftTick(dt) {
-  const now = performance.now(), a = RAC.a, b = HUN.a, u = a.mesh.userData;
+  const now = performance.now(), a = RAC.a, u = a.mesh.userData;
   $('ftHud').classList.toggle('hit', FT.flashT > now);
   if (FT.done) { if (now > FT.endT) ftClose(); return; }
   if (!me || me.raid || me.outside || leaving) return ftClose();
@@ -3303,9 +3478,11 @@ function ftTick(dt) {
   if ((now - FT.t0) / 1000 > FT_TIME) return ftEnd(FT.foe < FT.me, true);   // 시간 끝 = 판정
   me.mesh.position.set(FT_ME[0], 0, FT_ME[1]); a.path = []; a.mesh.position.set(FT_FOE[0], 0, FT_FOE[1]); faceTo(a, me.mesh.position);
   a.guard = FT.foeGuardT > now;
-  if (npcWalk(b, HUN.watch) < 0.15) faceTo(b, a.mesh.position, 0.2);
-  if (now > FT.cheerT) { FT.cheerT = now + 3000 + Math.random() * 2200; bubble(b, racPick('cheer'), 2000); }
-  // 구리 공격: 팔을 뒤로 당김(예고) → 주먹/발
+  for (const [S, k] of [[HUN, 'cheerH'], [JIN, 'cheerJ']]) {
+    const n = S.a; n.path = []; n.mesh.position.set(S.watch[0], 0, S.watch[1]); faceTo(n, a.mesh.position, 0.2);
+    if (now > S.cheerT) { S.cheerT = now + 3800 + Math.random() * 2600; bubble(n, racPick(k), 2000); }
+  }
+  // 유니 공격: 팔을 뒤로 당김(예고) → 주먹/발
   if (!FT.wind && now > FT.foeNext && !a.atk) {
     FT.wind = now + (FT.foe < 40 ? 480 : 680); FT.wKind = Math.random() < 0.3 ? 'kick' : 'punch';
     ftWarn('⚠️ 온다! Q 막기 · A/D 피하기'); bubble(a, FT.wKind === 'kick' ? '❗ 발차기!' : '❗', 650, true);
@@ -3327,11 +3504,10 @@ function ftCam(dt) {
   if (FT.dodgeT > now) side = FT.dodgeDir * Math.sin((1 - (FT.dodgeT - now) / 650) * Math.PI) * 0.6;
   const hit = FT.flashT > now ? 0.05 : 0, bob = Math.sin(now / 260) * 0.015;
   camera.position.set(p.x + rx * side - fx * (0.05 + hit), 1.24 + bob, p.z + rz * side - fz * (0.05 + hit));
-  const ko = RAC.a.ko ? 0.55 : 1.0;
+  const ko = RAC.a.ko ? 0.45 : 1.0;
   camera.up.set(0, 1, 0); camera.lookAt(q.x, ko + 0.02, q.z);
   camera.rotateZ(-side * 0.25);
-  // 내 주먹 (화면 아래 양쪽)
-  const g = FT.fists; if (!g) return;
+  const g = FT.fists; if (!g) return;   // 내 주먹 (화면 아래 양쪽)
   const F = new THREE.Vector3(), R = new THREE.Vector3(), U = new THREE.Vector3();
   camera.getWorldDirection(F); R.crossVectors(F, camera.up).normalize(); U.crossVectors(R, F).normalize();
   const guard = keys['q'] || FT.guardBtn;
@@ -3346,20 +3522,20 @@ function ftCam(dt) {
 }
 function ftEnd(win, timeUp = false) {
   if (!FT.on || FT.done) return;
-  const a = RAC.a, b = HUN.a, now = performance.now();
+  const a = RAC.a, now = performance.now();
   FT.done = true; FT.win = win; FT.endT = now + 2300; ftWarn('');
   if (win) {
     a.ko = true; setTimeout(() => { a.ko = false; }, 3800);
     RAC.pack = Math.max(0, RAC.pack - 1); RAC.grudge = now + 120000; racGive(me); setHP(me, me.hp + 10);
     ftText(timeUp ? '⏱️ 판정승! 🚬 담배 GET' : '🏆 승리! 🚬 담배 GET', '#ffd34d', 2200);
-    bubble(b, ['구리가 졌어 ㅋㅋㅋㅋ 🐻', '와… 구리 KO 😱', '내가 복수해 줄게… 언젠가 🐻'][Math.floor(Math.random() * 3)], 3000);
-    feed('🏆 구리를 이겼어요! 🚬 담배 GET (컨디션 +10) — 구리는 2분 동안 삐져서 안 빌려줘요');
+    feed('🏆 유니를 이겼어요! 🚬 담배 GET (컨디션 +10) — 유니는 2분 동안 삐져서 안 빌려줘요');
   } else {
     setHP(me, Math.max(1, me.hp - 5));
     ftText(timeUp ? '⏱️ 판정패… 담배 못 얻음' : '😵 KO… 담배 못 얻음', '#ff8a8a', 2200);
-    bubble(a, '담배는 실력으로 지키는 거예요 😎🦝', 3000); bubble(b, '역시 구리 ㅋㅋ 🐻👏', 3000);
-    feed('😵 구리한테 졌어요… 담배는 못 얻었어요 (컨디션 -5)');
+    bubble(a, '담배는 실력으로 지키는 거예요 😎🦝', 3000);
+    feed('😵 유니한테 졌어요… 담배는 못 얻었어요 (컨디션 -5)');
   }
+  npcFightEndTalk(win);
   saveCond();
   room?.send({ type: 'broadcast', event: 'rac', payload: { id: myId, act: win ? 'fwin' : 'flose' } });
 }
@@ -3369,6 +3545,7 @@ function ftClose() {
   if (FT.fists) office.remove(FT.fists), FT.fists = null;
   if (me) { me.mesh.visible = true; me.tagEl.style.visibility = ''; me.mesh.position.x -= 0.4; lastPos = ''; }
   if (RAC.a) { RAC.a.status = '담타 중 🚬'; RAC.a.guard = false; }
+  nearHide(0);
   camera.up.set(0, 1, 0); setMode(FT.prevMode || 'follow');
 }
 document.querySelectorAll('#ftHud .ftBtns button').forEach(bt => {
@@ -8389,7 +8566,7 @@ function agentAt(cx, cy) {
   return null;
 }
 function openPcard(a, x, y) {
-  if (a.npc) { bubble(a, a === RAC.a ? '구리예요~ 🦝 담배 필요하면 E, …뺏으려면 R (결투!)' : '후니예요 🐻 구리 담배는 건들지 마요… 무서워요', 2600); return; }
+  if (a.npc) { bubble(a, a === RAC.a ? '유니예요~ 🦝 담배 필요하면 E, …뺏으려면 R (결투!)' : a === HUN.a ? '후니예요 🐻 유니 담배는 건들지 마요… 무서워요' : '…지니. 용건만 말해. 유니 얘기면 사절 🐯🤓', 2600); return; }
   const el = $('pcard'), pr = a.prof || {}, kd = a.isMe ? [KD.k, KD.d] : a.kd || [0, 0];
   const of = OUTFITS.find(o => o[0] === a.outfit);
   const rows = PF_FIELDS.filter(([k]) => pr[k]).map(([k, , lb]) => `<dt>${lb}</dt><dd>${esc(pr[k])}</dd>`).join('');
@@ -8479,6 +8656,8 @@ function tick() {
   if (LITE) { draw2D(); requestAnimationFrame(tick); return; }
   RING.cam = mode === 'follow' && me && inRing(me) && !me.outside;
   if (OCCL.size && (mode !== 'follow' || me?.raid || RING.cam || me?.outside)) occlClear();
+  { const cp = camera.position, Z = ZONES.smoke; TERR_TOP.visible = !(cp.x > Z.x1 - 3 && cp.x < Z.x2 + 3 && cp.z > Z.z1 - 3 && cp.z < Z.z2 + 3 && cp.y < 7); }
+  nearHide(FT.on ? 1.7 : mode === 'follow' && !me?.raid && !me?.outside ? 1.0 : 0, FT.on);
   if (FT.on && me) ftCam(dt);
   else if (me?.raid && mode === 'follow') raidCam(dt);
   else if (RING.cam) ringCam(dt);
@@ -8508,7 +8687,7 @@ function tick() {
     const full = 6.2 * followZoom * (1 + 0.45 * backK), sx = -Math.sin(followYaw), sz = -Math.cos(followYaw);
     camWant.set(followLook.x + sx * full, followLook.y + (2.9 * followZoom * followPitch) + 2.2 * backK, followLook.z + sz * full);
     if (!me.outside && !me.resort) {   // 사무실 테두리 밖으로만 못 나가게 (당기거나 내리꽂지 않음)
-      camWant.x = THREE.MathUtils.clamp(camWant.x, -W / 2 - 3.5, (p.x > 17 && Math.abs(p.z) < 3.5 ? 26 : W / 2 + 3.5));
+      camWant.x = THREE.MathUtils.clamp(camWant.x, -W / 2 - 3.5, (p.x > 17 && Math.abs(p.z) < 5 ? 29.5 : W / 2 + 3.5));
       camWant.z = THREE.MathUtils.clamp(camWant.z, -D / 2 - 3.5, D / 2 + 4.5);
     }
     camera.position.copy(camWant);   // 위치는 계산값 그대로 (따로 늦게 따라오면 원을 가로질러 어지러움)
