@@ -515,6 +515,7 @@ canvas.hoverAg { cursor: context-menu; }
 .hmSt small { font-size: 10px; color: var(--brown2); min-height: 12px; } .hmSt.clr { border-color: #22c55e; } .hmSt.boss { border-color: #ef4444; } .hmSt.sel { background: #f59e0b; color: #fff; border-color: #f59e0b; } .hmSt.sel small { color: #fff; } .hmSt.lock { opacity: .45; cursor: default; }
 .mobTag.elite b { color: #fca5a5; }
 #huntStat { display: none; } body.raiding #huntStat.on { display: block; position: fixed; left: 12px; top: 118px; z-index: 8; width: 214px; background: rgba(24,20,32,.82); border: 2px solid #57534e; border-radius: 14px; padding: 8px 10px; color: #f5f5f4; font: 12px Jua, sans-serif; pointer-events: none; }
+#huntStat .hsShk { margin-top: 6px; width: 100%; font: 12px Jua, sans-serif; background: rgba(255,255,255,.12); color: #fde68a; border: 1.5px solid rgba(253,230,138,.5); border-radius: 9px; padding: 3px; cursor: pointer; pointer-events: auto; }
 #huntStat .hsH { font-size: 15px; } #huntStat .hsH b { color: #fde047; } .hsE { height: 5px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; margin: 4px 0 6px; } .hsE i { display: block; height: 100%; background: #a3e635; }
 .hsG { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; } .hsG b { color: #fde68a; font-weight: normal; } .hsW, .hsS { margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.15); } .hsW small { color: #a8a29e; } .hsS { color: #c4b5fd; }
 @media (max-width: 700px) { body.raiding #huntStat.on { top: auto; bottom: 150px; left: 6px; width: 170px; font-size: 10.5px; } }
@@ -2584,7 +2585,9 @@ const hm2 = document.createElement('button'); hm2.className = 'pill'; hm2.textCo
 hmB.textContent = '🏠 우리 집'; bo.textContent = '👹 보스 레이드 · 춘식대장'; bo2.textContent = '🐉 경해전 · 용 보스'; sh.textContent = '🌰 도토리 상점'; kb.textContent = '⚔️ 사업부 전적'; wk.textContent = '🌲 산책 (외출)'; td.textContent = '🧹 사무실 정리'; bo3.textContent = '🎒 무기 보관함';
 (() => {
   const M = $('menu'), sec = t => { const d = document.createElement('div'); d.className = 'mSec'; d.textContent = t; return d; };
-  [[sec('🙂 나'), ce, pf, hmB, sh], [sec('🎮 놀이'), hm2, bo, bo2, bo3, kb], [sec('🏢 사무실'), wk, td], [sec('⚙️ 설정'), $('btnAdmin'), $('btnPw')]].forEach(g => g.forEach(el => M.insertBefore(el, lo)));
+  const shk = document.createElement('button'); shk.className = 'pill'; shk.id = 'btnShake'; shk.textContent = '📳 화면 흔들림: ' + ['📴 끄기', '🙂 약하게', '📳 보통'][store.get('shakeLv') ?? 1];
+  shk.onclick = () => setShake((SHAKE_LV + 2) % 3);
+  [[sec('🙂 나'), ce, pf, hmB, sh], [sec('🎮 놀이'), hm2, bo, bo2, bo3, kb], [sec('🏢 사무실'), wk, td], [sec('⚙️ 설정'), shk, $('btnAdmin'), $('btnPw')]].forEach(g => g.forEach(el => M.insertBefore(el, lo)));
 })();
 
 /* ---------- 앉기 ---------- */
@@ -4532,10 +4535,23 @@ function ewCam(dt) {   // 모으는 동안 + 쏜 뒤 잠깐: 내 등 뒤 높은 
 $('btnDoomHome').onclick = () => { show(null); goHome(); };
 $('btnDoomStay').onclick = e => { e.preventDefault(); show(null); if (!LITE) setMode('follow'); feed('야근 화이팅… 😭 폐허에서 일하기'); };
 // 화면 흔들림
+// 📳 흔들림 설정 (12-17, 멀미 방지): 0 끄기 · 1 약하게(기본) · 2 보통. 사냥터·보스전은 더 약하게 + 상한
 let shakeT = 0, shakeAmp = 0;
 const SHV = new THREE.Vector3();
-function shake(amp, sec) { shakeAmp = Math.max(shakeAmp, amp); shakeT = Math.max(shakeT, sec); }
-function shakeOffset() { return shakeT > 0 ? SHV.set(rnd(-0.5, 0.5) * shakeAmp, rnd(-0.5, 0.5) * shakeAmp, rnd(-0.5, 0.5) * shakeAmp) : SHV.set(0, 0, 0); }
+var SHAKE_LV = store.get('shakeLv') ?? 1;
+const SHAKE_N = ['📴 끄기', '🙂 약하게', '📳 보통'];
+function shake(amp, sec) {
+  const lv = SHAKE_LV, raid = !!me?.raid; if (!lv) return;
+  amp *= raid ? [0, 0.25, 0.55][lv] : [0, 0.6, 1][lv];
+  if (raid) { amp = Math.min(amp, lv === 1 ? 0.12 : 0.3); sec = Math.min(sec, 0.4); }
+  shakeAmp = Math.max(shakeAmp, amp); shakeT = Math.max(shakeT, sec);
+}
+function shakeOffset() {   // 무작위 덜덜 대신 부드러운 출렁임 + 끝날 때 서서히 잦아듦
+  if (shakeT <= 0) return SHV.set(0, 0, 0);
+  const t = performance.now() / 1000, k = shakeAmp * Math.min(1, shakeT / 0.2);
+  return SHV.set(Math.sin(t * 31) * 0.45 * k, Math.sin(t * 23 + 1) * 0.3 * k, Math.sin(t * 27 + 2) * 0.45 * k);
+}
+function setShake(lv) { SHAKE_LV = lv; store.set('shakeLv', lv); shakeT = 0; shakeAmp = 0; const b = $('btnShake'); if (b) b.textContent = '📳 화면 흔들림: ' + SHAKE_N[lv]; HSTAT = ''; feed('📳 화면 흔들림: <b>' + SHAKE_N[lv] + '</b>' + (lv ? ' (사냥터·보스전은 더 약하게)' : '')); }
 
 /* ---------- 매 프레임 ---------- */
 let clockAcc = 1, nextMeteor = 2, doomWarned = false;
@@ -5562,7 +5578,7 @@ function dealDmg(a, id, kind) {
 }
 function comboFx() { const el = $('rhCombo'); el.textContent = `${RING.combo} COMBO!`; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function ringHitStop(kind) { shake(kind === 'upper' ? 0.35 : kind === 'spin' ? 0.25 : 0.12, 0.18); flashScreen(kind === 'upper' ? 'rgba(255,240,180,.55)' : 'rgba(255,255,255,.25)'); }
-function flashScreen(c) { const f = $('flash'); if (!f) return; f.style.transition = 'none'; f.style.background = c; f.style.opacity = 1; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
+function flashScreen(c) { const f = $('flash'); if (!f) return; f.style.transition = 'none'; f.style.background = c; f.style.opacity = me?.raid ? [0.12, 0.35, 0.7][SHAKE_LV] : [0.4, 0.8, 1][SHAKE_LV]; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
 // 내가 맞은 쪽 (링 안)
 function ringHurt(kind, atk, atkId) {
   if (!me || me.ko || leaving) return;
@@ -7693,9 +7709,9 @@ function fireWeapon(wo) {
   const o = { id: myPid(), w, x: +p.x.toFixed(2), z: +p.z.toFixed(2), tx: +tx.toFixed(2), tz: +tz.toFixed(2) };
   if (!R.solo) room?.send({ type: 'broadcast', event: 'shot', payload: { ...o, ri: RAID.rid } });
   spawnShot(o, true);
-  if (w === 'cannon') { shake(0.3, 0.25); bubble(me, '💣 쾅!', 600, true); }
-  if (W.melee) shake(0.12, 0.12);
-  if (W.beam) { shake(0.2, 0.2); flashScreen('rgba(216,180,254,.25)'); }
+  if (w === 'cannon') { if (SHAKE_LV > 1) shake(0.3, 0.25); bubble(me, '💣 쾅!', 600, true); }
+  if (W.melee && SHAKE_LV > 1) shake(0.12, 0.12);
+  if (W.beam && SHAKE_LV > 1) { shake(0.2, 0.2); flashScreen('rgba(216,180,254,.25)'); }
 }
 const SHOTG = {};
 function shotGeo() {
@@ -9437,8 +9453,8 @@ function renderHuntStat(force) {
   const h = `<div class="hsH"><b>Lv.${lv}</b> ${J ? `<span style="color:${J.col}">${J.ic} ${J.n}</span>` : '🙂 초보 모험가'}</div>
     <div class="hsE"><i style="width:${lv >= LV_MAX ? 100 : Math.min(100, HREC.exp / needExp(lv) * 100)}%"></i></div>
     <div class="hsG"><span>⚔️ 공격 <b>×${huntAtkMul().toFixed(2)}</b></span><span>❤️ 체력 <b>${huntMaxHp()}</b></span><span>🛡️ 피해감소 <b>${def}%</b></span><span>💥 치명 <b>${crit}%</b></span><span>👟 속도 <b>+${spd}%</b></span><span>📍 <b>${RAID.stg > stgN(C) ? '보스' : `${CHAPTERS.indexOf(C) + 1}-${RAID.stg}`}</b></span></div>
-    <div class="hsW">${wn}</div><div class="hsS">${sk}</div>`;
-  if (h !== HSTAT || force) { HSTAT = h; el.innerHTML = h; }
+    <div class="hsW">${wn}</div><div class="hsS">${sk}</div><button class="hsShk" data-shk="1">📳 흔들림: ${SHAKE_N[SHAKE_LV]}</button>`;
+  if (h !== HSTAT || force) { HSTAT = h; el.innerHTML = h; const b = el.querySelector('[data-shk]'); if (b) b.onclick = e => { e.currentTarget.blur(); setShake((SHAKE_LV + 2) % 3); renderHuntStat(true); }; }
   el.classList.add('on');
 }
 
