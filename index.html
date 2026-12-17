@@ -8302,9 +8302,9 @@ function wearOutfit(a, id) {
   if (PR) {
     const T = premTex(id), X = k => fxTex(k);
     const add = (geo, map, op, col = 0xffffff) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, color: col, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.castShadow = false; return m; };
-    const disc = (parent, r0, map, op, y, spin, col) => { const g = on(parent, new THREE.Group()); g.position.y = y; g.userData.spin = spin; const d = add(new THREE.CircleGeometry(r0, 48), map, op, col); d.rotation.x = -Math.PI / 2; g.add(d); return g; };
+    const disc = (parent, r0, map, op, y, spin, col) => { const g = on(parent, new THREE.Group()); g.position.y = y; g.userData.spin = spin; g.userData.aura = 1; const d = add(new THREE.CircleGeometry(r0, 48), map, op, col); d.rotation.x = -Math.PI / 2; g.add(d); return g; };
     const crys = (c, sz, op = 0.95) => new THREE.Mesh(new THREE.OctahedronGeometry(sz), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, metalness: 0.6, roughness: 0.1, transparent: true, opacity: op }));
-    const curtains = (n, op, hk = 1) => [[0.78, 2.1, 0.32, 0.0], [0.92, 2.5, -0.22, 2.1], [0.66, 1.7, 0.45, 4.2]].slice(0, n).forEach(([rad, h, sp, a0], i) => { const gr = on(a.mesh, new THREE.Group()); gr.userData.spin = sp; gr.rotation.y = a0; const c = add(new THREE.CylinderGeometry(rad, rad * 1.12, h * hk, 40, 1, true, 0, Math.PI * 1.25), T.aur, op - i * 0.07); c.position.y = h * hk / 2 + 0.05; gr.add(c); });
+    const curtains = (n, op, hk = 1) => [[0.78, 2.1, 0.32, 0.0], [0.92, 2.5, -0.22, 2.1], [0.66, 1.7, 0.45, 4.2]].slice(0, n).forEach(([rad, h, sp, a0], i) => { const gr = on(a.mesh, new THREE.Group()); gr.userData.spin = sp; gr.userData.aura = 1; gr.rotation.y = a0; const c = add(new THREE.CylinderGeometry(rad, rad * 1.12, h * hk, 40, 1, true, 0, Math.PI * 1.25), T.aur, op - i * 0.07); c.position.y = h * hk / 2 + 0.05; gr.add(c); });
     const beam = (op, h = 3.2, r0 = 0.45) => { const b = on(a.mesh, add(new THREE.CylinderGeometry(r0, r0 * 1.25, h, 28, 1, true), T.beam, op)); b.position.y = h / 2; b.userData.pulse = 1; return b; };
     const glowDisc = (r0, op) => { const g = disc(a.mesh, r0, T.glow, op, 0.03, 0); g.userData.pulse = 1; };
 
@@ -8376,6 +8376,7 @@ function wearOutfit(a, id) {
         for (let k = 0; k < 5; k++) { const e = k / 4, f = add(featherGeo(), X('prism'), 0.75); f.position.set(sd * (0.08 + e * 0.6), 0.05 + Math.sin(e * Math.PI) * 0.2 + e * 0.2, 0); f.scale.set(1.3, 0.7 + e * 0.6, 1); f.rotation.z = sd * (0.2 + e * 0.6); w.add(f); } });
     }
   }
+  a.premWalk = PR ? parts.filter(o => o.parent === a.mesh && !o.userData.aura) : null; a.premHid = false;   // 전설: 걸을 땐 오로라만 남기고 숨길 것들
   { const S = PREM[id] ? null : [].concat(FX_SPEC[id] || [])[0]; if (S) {   // 발밑에 빛나는 링 (모든 스페셜 코디)
     const ring = on(a.mesh, new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 36), new THREE.MeshBasicMaterial({ color: S.col[0], transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide })));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.userData.pulse = 1; ring.castShadow = false;
@@ -8586,6 +8587,12 @@ function outfitFxTick(dt) {
     const S0 = FX_SPEC[a.outfit]; if (!S0) continue;
     const p = a.mesh.position, moving = Math.hypot(p.x - (a.fxLx ?? p.x), p.z - (a.fxLz ?? p.z)) > dt * 0.8; a.fxLx = p.x; a.fxLz = p.z;
     a.fxAccs = a.fxAccs || [];
+    if (PREM[a.outfit]) {   // 💎 전설 코디: 걷는 동안엔 바닥 오로라·오로라 커튼만 (빛기둥·공전 보석·입자 끔 → 겹쳐 보이지 않게), 멈추면 0.4초 뒤 다시
+      if (moving) a.fxMoveT = t;
+      const walk = t - (a.fxMoveT || -9) < 0.4;
+      if (a.premWalk && a.premHid !== walk) { a.premHid = walk; a.premWalk.forEach(o => { o.visible = !walk; }); }
+      if (walk) { a.fxAccs.length = 0; continue; }
+    }
     [].concat(S0).forEach((S, si) => {
     a.fxAccs[si] = (a.fxAccs[si] || 0) + dt * S.rate * 1.6 * (moving && S.trail ? 2 : 1);
     while (a.fxAccs[si] >= 1) {
