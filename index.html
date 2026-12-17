@@ -400,6 +400,7 @@ body:has(.screen.on) #topRight, body:has(.screen.on) #dayBar, body:has(.screen.o
 #scrHall .hallN { font-size: 19px; color: #fff; margin-top: 2px; } #scrHall .hallN small { font-size: 12px; color: #fde68a; }
 #scrHall .hallTt { font-size: 12px; color: #fbbf24; }
 #scrHall .hallTags { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 3px 0; } #scrHall .hallTags span { font-size: 12px; background: #312e81; color: #fff; border-radius: 999px; padding: 1px 8px; }
+#scrHall .hallPw { font: 22px Jua, sans-serif; color: #fde047; text-shadow: 0 0 10px rgba(253,224,71,.6); } #scrHall .hallRow .hpw { color: #fde047; }
 #scrHall .hallPr { font-size: 13px; color: #a7f3d0; } #scrHall .hallSp { font-size: 12px; color: #c4b5fd; margin-bottom: 6px; }
 #scrHall .hallStep { width: 100%; border-radius: 12px 12px 4px 4px; display: grid; place-items: center; font: 30px Jua, sans-serif; color: rgba(255,255,255,.9); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 6px 14px rgba(0,0,0,.4); }
 #scrHall .p1 .hallStep { height: 92px; background: linear-gradient(180deg, #fde047, #d97706); }
@@ -500,6 +501,7 @@ body:has(.screen.on) #topRight, body:has(.screen.on) #dayBar, body:has(.screen.o
 #quitAsk { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(20,5,10,.6); place-items: center; font-family: Jua, sans-serif; }
 #statWin { display: none; position: fixed; inset: 0; z-index: 75; background: rgba(20,15,30,.5); place-items: center; font-family: Jua, sans-serif; }
 #statWin.on { display: grid; animation: pcIn .16s ease-out; }
+#statWin .swPw { font: 14px Jua, sans-serif; color: #fde68a; background: rgba(253,224,71,.12); border-radius: 10px; padding: 5px 9px; margin: 4px 0 6px; } #statWin .swPw b { font-size: 20px; color: #fde047; } #statWin .swPw small { color: #c4b5fd; font-size: 11px; }
 #statWin .sw { height: auto; cursor: default; background: #1f1b2e; color: #f5f5f4; border: 3px solid #a78bfa; border-radius: 22px; padding: 16px 18px; width: min(420px, 94vw); max-height: 90vh; overflow: auto; box-shadow: 0 0 30px rgba(167,139,250,.4); }
 #statWin h3 { margin: 0 0 6px; font-size: 22px; } #statWin h3 small { color: #fde047; font-size: 15px; }
 #statWin .swPt { background: rgba(253,224,71,.12); border-radius: 12px; padding: 6px 10px; margin-bottom: 8px; } #statWin .swPt b { color: #fde047; font-size: 22px; }
@@ -8644,8 +8646,8 @@ function invWear(id, on) {
 // 순위: 깬 챕터 수 → 다음 챕터 진행 단계 → 사냥 레벨 → (같으면) 능력치 합계 → 경험치
 function hallScore(h) {
   h = h || {}; const clr = (h.clr || []).length, nx = CHAPTERS[clr]?.id, stp = nx ? (h.st?.[nx] || 0) : 0;
-  const sp = (h.lv || 1) + (h.gem || 0);
-  return { clr, stp, lv: h.lv || 1, sp, exp: h.exp || 0, job: h.job || '' };
+  const P = powerOf(h);
+  return { clr, stp, lv: h.lv || 1, sp: P.used, pw: P.pw, exp: h.exp || 0, job: h.job || '' };
 }
 function hallProg(S) {
   if (S.clr >= CHAPTERS.length) return `👑 ${CHAPTERS.at(-1).ic} 전 챕터 정복`;
@@ -8684,12 +8686,12 @@ async function hallRows() {
       rows.push({ id: 'd' + i, nick: n, look: { color: cols[hs % 5], hair: ['#3b2a1a', '#111', '#c2410c'][hs % 3], skin: '#f5d0b0', hat: 'none' }, outfit: ['richking', 'mcape', 'cat+flame', 'visor+seraph', 'zglass+dragon'][hs % 5], h: { lv, clr: CHAPTERS.slice(0, clr).map(c => c.id), job: clr >= 2 ? jobs[hs % 3] : '', sp: { atk: hs % 20 } } }); });
   }
   rows.forEach(r => r.S = hallScore(r.h));
-  return rows.filter(r => r.S.lv > 1 || r.S.clr).sort((a, b) => b.S.clr - a.S.clr || b.S.stp - a.S.stp || b.S.lv - a.S.lv || b.S.sp - a.S.sp || b.S.exp - a.S.exp);
+  return rows.filter(r => r.S.lv > 1 || r.S.clr).sort((a, b) => b.S.pw - a.S.pw || b.S.lv - a.S.lv || b.S.clr - a.S.clr || b.S.stp - a.S.stp || b.S.exp - a.S.exp);
 }
 async function openHall() {
   if (!$('scrHall')) {
     const d = document.createElement('div'); d.id = 'scrHall'; d.className = 'screen';
-    d.innerHTML = `<div class="card center hallCard"><div class="hallTop"><div class="hallT">🏆 명예의 전당</div><small>누리 사냥터 · 깬 챕터 → 진행 단계 → 레벨 → 능력치 순</small></div><div id="hallBody"><p class="sub">불러오는 중…</p></div><button class="btn" id="btnHallClose">닫기</button></div>`;
+    d.innerHTML = `<div class="card center hallCard"><div class="hallTop"><div class="hallT">🏆 명예의 전당</div><small>⚡ 종합 능력치 순 = 레벨 × 100 + 찍은 능력치 × 60</small></div><div id="hallBody"><p class="sub">불러오는 중…</p></div><button class="btn" id="btnHallClose">닫기</button></div>`;
     document.body.appendChild(d); $('btnHallClose').onclick = () => show(null);
   }
   show('scrHall'); $('hallBody').innerHTML = '<p class="hallLoad">🏆 순위를 불러오는 중…</p>';
@@ -8701,11 +8703,11 @@ async function openHall() {
       <div class="hallImg">${img ? `<img src="${img}">` : `<span>${J ? J.ic : '🙂'}</span>`}</div>
       <div class="hallN">${esc(r.nick)}${r.mine ? ' <small>(나)</small>' : ''}</div><div class="hallTt">${ttl[i]}</div>
       <div class="hallTags"><span>Lv.${r.S.lv}${r.S.lv >= LV_MAX ? ' MAX' : ''}</span>${J ? `<span style="background:${J.col}">${J.ic} ${J.n}</span>` : ''}</div>
-      <div class="hallPr">${hallProg(r.S)}</div><div class="hallSp">📈 능력치 ${r.S.sp}</div>
+      <div class="hallPw">⚡ ${r.S.pw.toLocaleString()}</div><div class="hallPr">${hallProg(r.S)}</div><div class="hallSp">📈 찍은 능력치 ${r.S.sp}</div>
       <div class="hallStep"><b>${i + 1}</b></div></div>`; };
   const meI = L.findIndex(r => r.mine);
   $('hallBody').innerHTML = `<div class="hallPod">${card(top[1], 1)}${card(top[0], 0)}${card(top[2], 2)}</div>
-    ${L.length > 3 ? `<div class="hallList">${L.slice(3).map((r, k) => `<div class="hallRow ${r.mine ? 'mine' : ''}"><b>${k + 4}</b><span>${esc(r.nick)}</span><span>Lv.${r.S.lv}${r.S.job && JOBS[r.S.job] ? ' ' + JOBS[r.S.job].ic : ''}</span><span>${hallProg(r.S)}</span><span>📈 ${r.S.sp}</span></div>`).join('')}</div>` : ''}
+    ${L.length > 3 ? `<div class="hallList">${L.slice(3).map((r, k) => `<div class="hallRow ${r.mine ? 'mine' : ''}"><b>${k + 4}</b><span>${esc(r.nick)}</span><span>Lv.${r.S.lv}${r.S.job && JOBS[r.S.job] ? ' ' + JOBS[r.S.job].ic : ''}</span><span>${hallProg(r.S)}</span><span class="hpw">⚡ ${r.S.pw.toLocaleString()}</span></div>`).join('')}</div>` : ''}
     <div class="hallMe">${meI >= 0 ? `내 순위: <b>${meI + 1}위</b> / ${L.length}명` : '사냥터에 들어가면 순위에 올라요!'}</div>`;
 }
 function lootList() {   // 팔 수 있는 전리품: [종류, id, 아이콘, 이름, 도토리]
@@ -10821,6 +10823,8 @@ var JS2 = { roar: 0, stealth: 0, next: {}, clones: [], proj: [], cb: 0 };
 var JFX = [];
 function statOpen() { return (HREC.clr || []).includes('robot'); }
 // 📈 능력치 포인트 = 사냥 레벨마다 1개 (항상 쌓임, 챕터 5를 깨면 쓸 수 있음) + 💎 능력치 결정(만렙 이후) 수
+// ⚡ 종합 능력치 = 레벨 × 100 + 찍은 능력치 포인트 × 60 (안 찍은 포인트는 안 들어감)
+function powerOf(h) { h = h || {}; const sp = (h.sp && typeof h.sp === 'object') ? h.sp : {}; const used = Object.values(sp).reduce((a, b) => a + Math.min(ST_MAX, +b || 0), 0); return { pw: (h.lv || 1) * 100 + used * 60, used }; }
 function statEarned() { return huntLv() + (HREC.gem || 0); }
 function statRecalc() {
   if (!HREC.sp || typeof HREC.sp !== 'object') HREC.sp = {};
@@ -10841,7 +10845,7 @@ function renderStatWin() {
   if (!statOpen()) { el.innerHTML = `<div class="sw"><h3>📈 능력치</h3><p>🔒 <b>챕터 5 · 🤖 로봇 폐허</b> 보스를 깨면 쓸 수 있어요.<br>포인트는 레벨마다 1개씩 미리 쌓이고 있어요 → 지금 <b>${statEarned()}</b>개</p><button class="btn swX">닫기</button></div>`; el.querySelector('.swX').onclick = () => el.classList.remove('on'); return; }
   statInit();
   const pt = HREC.spt || 0, used = Object.values(HREC.sp).reduce((a, b) => a + b, 0);
-  el.innerHTML = `<div class="sw"><h3>📈 능력치 <small>Lv.${huntLv()}${huntLv() >= LV_MAX ? ' (MAX)' : ''}</small></h3>
+  el.innerHTML = `<div class="sw"><h3>📈 능력치 <small>Lv.${huntLv()}${huntLv() >= LV_MAX ? ' (MAX)' : ''}</small></h3><div class="swPw">⚡ 종합 능력치 <b>${powerOf(HREC).pw.toLocaleString()}</b> <small>= 레벨 × 100 + 찍은 능력치 × 60 · 🏆 명예의 전당 순위 기준</small></div>
     <div class="swPt">남은 포인트 <b>${pt}</b> <small>· ${huntLv() >= LV_MAX ? '만렙! 이제 몬스터가 떨어뜨리는 💎 능력치 결정으로만 +1' : `레벨마다 +1 (Lv.${LV_MAX}까지) · 그 뒤엔 💎 능력치 결정`} · 한 능력치 최대 ${ST_MAX}</small></div>
     ${STATS.map(([k, ic, n, v, tx]) => { const c = HREC.sp[k] || 0; return `<div class="swRow"><span class="swN">${ic} ${n}</span><span class="swV"><b>${c}</b>/${ST_MAX} · <i>${k === 'def' ? '피해 -' : '+'}${Math.round(c * v * 1000) / 10}%</i></span><button data-s="${k}" data-n="1" ${pt < 1 || c >= ST_MAX ? 'disabled' : ''}>+1</button><button data-s="${k}" data-n="5" ${pt < 1 || c >= ST_MAX ? 'disabled' : ''}>+5</button></div>`; }).join('')}
     <small class="swTip">포인트 1 = ${STATS.map(s => s[1] + ' ' + s[4]).join(' · ')}<br>사냥터(모든 챕터)에서만 적용돼요</small>
