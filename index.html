@@ -382,6 +382,11 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #bossInvite .btn { width: auto; margin: 0; padding: 8px 16px; background: #ef4444; box-shadow: 0 3px 0 #991b1b; }
 @keyframes biPulse { from { box-shadow: 0 0 14px rgba(239,68,68,.4); } to { box-shadow: 0 0 40px rgba(239,68,68,.95); } }
 #bossList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } #bossList .bm { background: #fff4e3; border: 2px solid var(--line); border-radius: 10px; padding: 6px; font-size: 14px; } #bossList .bm.empty { opacity: .5; }
+#shopTabs { position: sticky; top: -28px; z-index: 6; display: flex; gap: 6px; margin: 6px -4px 6px; padding: 6px 4px; background: var(--cream); }
+#shopTabs button { flex: 1; font: 15px Jua, sans-serif; padding: 8px 4px; border-radius: 14px; border: 2.5px solid var(--line); background: #fff; color: var(--brown); cursor: pointer; }
+@media (max-width: 560px) { #scrShop #shopPrevBox { height: 150px; } #shopTabs button { font-size: 13px; padding: 7px 2px; } }
+#shopTabs button.on { background: var(--orange, #fb923c); color: #fff; border-color: #ea580c; }
+#scrShop .stP[data-p="wear"] #shopPrevBox { position: sticky; top: 26px; z-index: 5; box-shadow: 0 6px 12px rgba(0,0,0,.18); }
 #shopPrevBox { position: relative; height: 210px; margin: 8px 0 2px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #3b2f63, #17122b); overflow: hidden; border: 2.5px solid var(--line); }
 #shopPrev { width: 100%; height: 100%; display: block; } #shopPrevName { position: absolute; left: 0; right: 0; bottom: 8px; color: #fff; font-size: 15px; text-shadow: 0 1px 4px #000; }
 #shopOpt { margin: 6px 0; font: 13px Jua, sans-serif; color: var(--brown); background: #fff8ec; border: 2px dashed #e6c99a; border-radius: 12px; padding: 6px 10px; }
@@ -402,6 +407,7 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #betRes { margin: 9px 0 4px; font-size: 18px; min-height: 26px; } #betRes.win { color: #86efac; } #betRes.lose { color: #fca5a5; } #betRes.jack { color: #fde047; font-size: 22px; animation: jackP .5s ease 3; } #betRes.spin { color: #fff; letter-spacing: 2px; }
 @keyframes jackP { 50% { transform: scale(1.18); } }
 #shopBet .betRec { font-size: 11px; color: #c4b5fd; }
+#shopGrid .it.pv { outline: 3px solid #a855f7; outline-offset: -2px; }
 #shopGrid .it .gr { display: inline-block; font-size: 11px; color: #fff; border-radius: 999px; padding: 1px 7px; margin: 2px 0; }
 #shopGrid .it .chips { display: flex; gap: 5px; justify-content: center; margin: 3px 0 5px; flex-wrap: wrap; }
 #shopGrid .it .chip { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #fff; border: 2.5px solid #e6c99a; cursor: pointer; position: relative; }
@@ -828,7 +834,7 @@ body.ewing #fightBtns, body.ewing #sitBtn { visibility: hidden; }
 <div id="scrArmory" class="screen"><div class="card center" style="width:min(580px,95vw);max-height:92vh;overflow:auto"><div style="font-size:46px">🎒</div><h1>무기 보관함 · 사냥 기록</h1><div id="armBody"></div><button class="btn" id="btnArmClose">닫기</button></div></div>
 <div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossIc">👹</div><h1 id="bossH1">보스 레이드 · 거인 춘식대장</h1><p class="sub" id="bossDesc"></p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossKind" style="background:#1d4ed8;box-shadow:0 4px 0 #1e3a8a">🐉 경해전(용 보스)으로 바꾸기</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnHunt" style="background:#166534;box-shadow:0 4px 0 #14532d">🐺 사냥터 (혼자 · 무기·전리품 모으기)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
 <div id="scrBossRes" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossResIc">🏆</div><h1 id="bossResTitle"></h1><div id="bossResBody"></div><button class="btn" id="btnBossBack">🏢 사무실로 돌아가기</button></div></div>
-<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디를 누르면 여기서 미리 입어봐요</div></div><div id="shopOpt"></div><div id="shopEx"></div><div id="shopBet"></div><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
+<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopTabs"><button data-st="wear" class="on">👕 코디</button><button data-st="ex">💰 교환·팔기</button><button data-st="bet">🎰 도박장</button></div><div class="stP" data-p="wear"><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디에 마우스를 올리면 바로 미리 입어봐요</div></div><div id="shopOpt"></div><div id="shopGrid"></div></div><div class="stP" data-p="ex" hidden><div id="shopEx"></div></div><div class="stP" data-p="bet" hidden><div id="shopBet"></div></div><button class="btn" id="btnShopClose">닫기</button></div></div>
 <div id="scrProf" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">📝</div><h1>내 정보 편집</h1><p class="sub">다른 사람이 내 캐릭터를 <b>우클릭</b>하면 보이는 내용이에요</p>
   <div class="pf"><label>💬 한줄 소개</label><input id="pfIntro" maxlength="40" placeholder="예) 커피 없으면 못 살아요 ☕"></div>
   <div class="pf"><label>💼 담당 업무</label><input id="pfJob" maxlength="30" placeholder="예) AX 컨설팅 · 데이터 분석"></div>
@@ -8428,7 +8434,7 @@ function acornAdd(n) { if (n > 0 && me?.raid) n = Math.round(n * (1 + optK('acn'
 const SP = { id: '' };   // 상점 미리보기 (내 캐릭터 + 코디 + 이펙트, 빙글빙글)
 function shopPreview(id) {
   SP.id = id; const it = OUTFITS.find(o => o[0] === id);
-  $('shopPrevName').textContent = it ? `${it[1]} ${it[2]} · 미리보기 (지금 입은 것과 같이)` : '👀 코디를 누르면 지금 입은 것과 같이 미리 입어봐요';
+  $('shopPrevName').textContent = it ? `${it[1]} ${it[2]} · 미리보기 (지금 입은 것과 같이)` : (TOUCH ? '👀 코디를 누르면' : '👀 코디에 마우스를 올리면') + ' 지금 입은 것과 같이 미리 입어봐요';
   if (SP.a) wearOutfit(SP.a, it ? equipSpec(id) : ACORN.wear);
   $('shopGrid').querySelectorAll('.it').forEach(d => d.classList.toggle('pv', d.dataset.id === id));
 }
@@ -8465,7 +8471,9 @@ function shopPrevTick(dt) {
   } else { m.position.set(0, 0, 0); m.rotation.x = 0; m.rotation.y += dt * 0.9; }
   SP.r.render(SP.scene, SP.cam);
 }
-function openShop() { const rk = wornIds().find(x => CHROMA_OF[x] || CHROMA[x]); if (rk) CH_SEL = rk; SP.id = ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
+function shopTab(t) { SP.tab = t; document.querySelectorAll('#shopTabs [data-st]').forEach(b => b.classList.toggle('on', b.dataset.st === t)); document.querySelectorAll('#scrShop .stP').forEach(p => p.hidden = p.dataset.p !== t); }
+document.querySelectorAll('#shopTabs [data-st]').forEach(b => b.onclick = e => { e.currentTarget.blur(); shopTab(b.dataset.st); });
+function openShop() { const rk = wornIds().find(x => CHROMA_OF[x] || CHROMA[x]); if (rk) CH_SEL = rk; SP.id = ''; SP.pin = ''; renderShop(); shopTab('wear'); show('scrShop'); shopPreview(SP.id); }
 function renderShop() {
   $('shopN').textContent = ACORN.n;
     const ws = wornIds();
@@ -8492,7 +8500,10 @@ function renderShop() {
     const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : lock ? `<button disabled>🔒 💎 본판이 있어야 살 수 있어요</button>` : price < 0 ? `<button disabled>${TRE_O.includes(id) ? '🗺️ 챕터 보물상자' : HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
     return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="sl">${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[1]} ${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[2]}</span><span class="op">${optText(id)}</span>${OUT_DESC[id] ? `<span class="ds">${OUT_DESC[id]}</span>` : ''}${chips}<small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (TRE_O.includes(id) ? `${CHAPTERS.find(c => c.tre.o === id)?.ic || ''} 챕터 보물상자에서 발견` : HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
-  $('shopGrid').querySelectorAll('.it').forEach(d => d.onclick = ev => { if (ev.target.tagName === 'BUTTON' || ev.target.dataset.ch) return; shopPreview(d.dataset.id); });
+  $('shopGrid').querySelectorAll('.it').forEach(d => {
+    d.onclick = ev => { if (ev.target.tagName === 'BUTTON' || ev.target.dataset.ch) return; SP.pin = SP.pin === d.dataset.id ? '' : d.dataset.id; shopPreview(SP.pin || d.dataset.id); };
+    if (!TOUCH) { d.onmouseenter = () => shopPreview(d.dataset.id); d.onmouseleave = () => shopPreview(SP.pin || ''); }   // 🖱️ 올리면 바로 미리보기, 떼면 원래대로
+  });
   $('shopGrid').querySelectorAll('.chip[data-ch]').forEach(c => c.onclick = ev => { ev.stopPropagation(); CH_SEL = c.dataset.ch; renderShop(); shopPreview(CH_SEL); });
   $('shopGrid').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
     const it = OUTFITS.find(o => o[0] === b.dataset.b); if (!it || ACORN.n < it[3]) return; if (CHROMA_OF[it[0]] && !ACORN.owned.includes(CHROMA_OF[it[0]])) return;
