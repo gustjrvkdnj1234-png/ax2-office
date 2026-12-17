@@ -8102,10 +8102,12 @@ const OUTFITS = [
 /* ---------- 🎖️ 코디 등급 · 옵션 (입은 코디 하나의 옵션이 적용) — 일반 0.1% · 희귀 0.2% · 영웅 0.3% · 전설 0.5%(이속·방어·공격 전부) ---------- */
 const OPT_NAME = { spd: ['👟', '이동속도'], def: ['🛡️', '방어력'], atk: ['⚔️', '공격력'] };
 const GRADES = { normal: ['일반', '#9ca3af', 0.1, 1], rare: ['희귀', '#3b82f6', 0.2, 2], hero: ['영웅', '#a855f7', 0.3, 2], legend: ['전설', '#f59e0b', 0.5, 3] };
+const LEGEND_V = { abyss: 0.4, skydragon: 0.45, seraph: 0.5, inferno: 0.55, cosmos: 0.6, richking: 0.7 };   // 🌌380 · ❄️420 · 👼450 · 🌅480 · 🌠550 · 💎777
 function gradeOf(id) { const it = OUTFITS.find(o => o[0] === id); if (!it) return null; const pr = it[3]; return pr >= 380 ? 'legend' : pr < 0 ? 'hero' : pr >= 100 ? 'rare' : 'normal'; }
 function optOf(id) {   // 코디마다 정해진 옵션 (모두 같은 값)
   const g = gradeOf(id); if (!g) return {};
-  const [, , v, n] = GRADES[g], keys = ['spd', 'def', 'atk'], i = OUTFITS.findIndex(o => o[0] === id), o = {};
+  let [, , v, n] = GRADES[g]; const keys = ['spd', 'def', 'atk'], i = OUTFITS.findIndex(o => o[0] === id), o = {};
+  if (g === 'legend') v = LEGEND_V[id] ?? v;   // 전설도 비쌀수록 더 높게
   for (let k = 0; k < n; k++) o[keys[(i + k) % 3]] = v;
   return o;
 }
@@ -8164,7 +8166,7 @@ function openShop() { SP.id = ACORN.wear || ''; renderShop(); show('scrShop'); s
 function renderShop() {
   $('shopN').textContent = ACORN.n;
   const wo = ACORN.wear && OUTFITS.find(o => o[0] === ACORN.wear);
-  $('shopOpt').innerHTML = wo ? `지금 입은 코디 <b>${wo[1]} ${wo[2]}</b> [${GRADES[gradeOf(wo[0])][0]}] 옵션: <b>${optText(wo[0])}</b>` : '코디를 입으면 옵션이 붙어요 · 일반 0.1% · 희귀 0.2% · 영웅 0.3% · <b style="color:#d97706">전설 0.5% (이동속도·방어력·공격력 전부)</b>';
+  $('shopOpt').innerHTML = wo ? `지금 입은 코디 <b>${wo[1]} ${wo[2]}</b> [${GRADES[gradeOf(wo[0])][0]}] 옵션: <b>${optText(wo[0])}</b>` : '코디를 입으면 옵션이 붙어요 · 일반 0.1% · 희귀 0.2% · 영웅 0.3% · <b style="color:#d97706">전설 0.4~0.7% (이동속도·방어력·공격력 전부, 💎777 = 0.7%)</b>';
   const ar = WEAP.bow || 0, cb = WEAP.cannon || 0;
   $('shopEx').innerHTML = `<div class="ex"><b>🏹</b><span>화살 ${ar}개<br><small>10개 → 🌰 1개</small></span><button data-x="bow" data-n="1" ${ar < 10 ? 'disabled' : ''}>10개 팔기</button><button data-x="bow" data-n="all" ${ar < 10 ? 'disabled' : ''}>전부</button></div>`
     + `<div class="ex"><b>💣</b><span>대포알 ${cb}개<br><small>1개 → 🌰 1개</small></span><button data-x="cannon" data-n="1" ${cb < 1 ? 'disabled' : ''}>1개 팔기</button><button data-x="cannon" data-n="all" ${cb < 1 ? 'disabled' : ''}>전부</button></div>`;
