@@ -406,6 +406,12 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #shopGrid .it .chip { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #fff; border: 2.5px solid #e6c99a; cursor: pointer; position: relative; }
 #shopGrid .it .chip.on { border-color: #a855f7; box-shadow: 0 0 0 3px #e9d5ff; transform: scale(1.12); }
 #shopGrid .it .chip.own::after { content: '✓'; position: absolute; right: -4px; bottom: -4px; font-size: 10px; background: #22c55e; color: #fff; border-radius: 50%; width: 14px; height: 14px; line-height: 14px; text-align: center; }
+#shopOpt .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 5px; }
+#shopOpt .sl { font: 12px Jua, sans-serif; background: #fff; border: 2px dashed #e6c99a; border-radius: 10px; padding: 4px; cursor: pointer; color: var(--brown); }
+#shopOpt .sl.on { border-style: solid; border-color: #f59e0b; background: #fffbeb; } #shopOpt .sl i { display: block; font-style: normal; font-size: 10px; color: #a16207; } #shopOpt .sl b { font-weight: normal; font-size: 12px; }
+#shopOpt .tot small { color: #a16207; font-size: 10px; }
+#shopGrid .it .sl { display: inline-block; font-size: 10px; color: #78350f; background: #fde68a; border-radius: 999px; padding: 1px 6px; margin-left: 3px; }
+#shopGrid .it .ds { display: block; font-size: 10.5px; color: #9a3412; background: #fff7ed; border-radius: 8px; padding: 3px 5px; margin: 2px 0 4px; line-height: 1.35; text-align: left; }
 #shopGrid .it .op { display: block; font-size: 11px; color: #6b4f2a; line-height: 1.35; margin: 2px 0 4px; }
 #shopGrid .it { cursor: pointer; } #shopGrid .it.pv { outline: 3px solid #a78bfa; outline-offset: 1px; }
 #shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; max-height: 34vh; overflow: auto; }
@@ -8035,7 +8041,7 @@ function raidSkill() {
   const R = RAID, now = performance.now();
   if (!R.on || R.dead || R.over || now < R.t0 || me.skT || R.spec) return;
   if ((R.sk || 0) < 100) { bubble(me, `⚡ 게이지 ${Math.floor(R.sk || 0)}% · 보스를 더 때려요!`, 900, true); return; }
-  if (ACORN.wear === 'mcape') { R.sk = 0; R.inv = now + 1900; magnetSkill(); return; }   // 🧣 전설의 망토: 차원 흡수
+  if (wornIds().includes('mcape')) { R.sk = 0; R.inv = now + 1900; magnetSkill(); return; }   // 🧣 전설의 망토: 차원 흡수
   R.sk = 0; R.inv = now + SK_T + 300;
   if (!R.solo) room?.send({ type: 'broadcast', event: 'bskill', payload: { ri: RAID.rid, id: myId } });
   startSkill(me);
@@ -8287,24 +8293,60 @@ const OUTFITS = [
   ['mcape', '🧣', '전설의 망토 ✨✨✨✨', 15000],
   ['turban', '🏜️', '사막 터번', -1], ['pirate', '🏴‍☠️', '해적 선장 모자', -1], ['moonwolf', '🌙', '달빛 늑대 망토', -1], ['zglass', '🤓', '좀비 본부장 안경', -1], ['visor', '🤖', '메카 바이저', -1],   // 🗺️ 챕터 보물 (영웅)
 ];
-/* ---------- 🎖️ 코디 등급 · 옵션 (입은 코디 하나의 옵션이 적용) — 일반 0.1% · 희귀 0.2% · 영웅 0.3% · 전설 0.5%(이속·방어·공격 전부) ---------- */
-const OPT_NAME = { spd: ['👟', '이동속도'], def: ['🛡️', '방어력'], atk: ['⚔️', '공격력'] };
-const GRADES = { normal: ['일반', '#9ca3af', 0.1, 1], rare: ['희귀', '#3b82f6', 0.2, 2], hero: ['영웅', '#a855f7', 0.3, 2], legend: ['전설', '#f59e0b', 0.5, 3] };
-const LEGEND_V = { abyss: 0.4, skydragon: 0.45, seraph: 0.5, inferno: 0.55, cosmos: 0.6, richking: 0.7, rk_dark: 0.7, rk_light: 0.7, rk_shadow: 0.7, mcape: 1.0 };
+/* ---------- 🎖️ 코디 등급 · 옵션 · 슬롯 (12-17 재설계)
+   슬롯 4칸(👓 머리·안경 / 👕 옷 / 🧣 망토·날개 / ✨ 오라)에 하나씩 → 동시에 입고 옵션이 더해짐 (능력치마다 최대 +100%)
+   일반 1옵션 3~10% · 희귀 2옵션 10~20% · 영웅(보물) 2~3옵션 12~30% + 🌰 도토리 획득 · 전설 3옵션 25~40% · 전설의 망토 50% ---------- */
+const OPT_NAME = { spd: ['👟', '이동속도'], def: ['🛡️', '방어력'], atk: ['⚔️', '공격력'], acn: ['🌰', '사냥 도토리'] };
+const OPT_CAP = { spd: 100, def: 100, atk: 100, acn: 50 };
+const GRADES = { normal: ['일반', '#9ca3af'], rare: ['희귀', '#3b82f6'], hero: ['영웅', '#a855f7'], legend: ['전설', '#f59e0b'] };
+const LEGEND_V = { abyss: 25, skydragon: 28, seraph: 30, inferno: 32, cosmos: 35, richking: 40, rk_dark: 40, rk_light: 40, rk_shadow: 40, mcape: 50 };
+const HERO_V = {   // [옵션 %, 옵션 수, 🌰 도토리 보너스 %] — 얻기 어려울수록 높게
+  wolfears: [12, 2, 5], bandage: [12, 2, 5], turban: [14, 2, 8], mug: [15, 2, 8], tie: [15, 2, 8], shades: [16, 2, 10], pirate: [18, 2, 10],
+  badge: [18, 2, 12], chain: [20, 2, 12], moonwolf: [22, 3, 15], boss: [24, 3, 18], zglass: [26, 3, 20], visor: [30, 3, 25],
+};
+const SLOTS = [['head', '👓', '머리·안경'], ['body', '👕', '옷'], ['back', '🧣', '망토·날개'], ['aura', '✨', '오라']];
+const SLOT_IDS = {
+  head: 'cat party halo ninja santa astro king ice neon boss shades wolfears bandage turban pirate zglass visor',
+  body: 'tie chain badge mug sakura dragon cosmos skydragon richking rk_dark rk_light rk_shadow',
+  back: 'cape wing galaxy phoenix moonwolf mcape seraph',
+  aura: 'flame rainbow thunder abyss inferno',
+};
+const SLOT_OF = {}; Object.entries(SLOT_IDS).forEach(([k, v]) => v.split(' ').forEach(id => SLOT_OF[id] = k));
+const OUT_DESC = {
+  mcape: '🧣 사무실에서 바닥 위로 둥둥 떠서 다녀요 · 걸으면 하늘을 나는 자세 · 펀치·킥마다 붉은 마법진과 불꽃 · ⚡ H 필살기가 🌀 차원 흡수로 바뀜 (몬스터를 전부 끌어와 소멸, 보스는 큰 피해) · 이동속도·방어력·공격력 +50%',
+  richking: '💎 공격·방어·이속 +40% (이속 1.4배) · 마법진·수정 날개·다이아 공전',
+};
 const CHROMA = { richking: ['rk_dark', 'rk_light', 'rk_shadow'] };   // 💎 크로마: 상점엔 카드 하나, 본판을 가진 사람만 색 버전을 골라 살 수 있음
 const CHROMA_OF = { rk_dark: 'richking', rk_light: 'richking', rk_shadow: 'richking' };
 let CH_SEL = 'richking';   // 🌌380 · ❄️420 · 👼450 · 🌅480 · 🌠550 · 💎777
 function gradeOf(id) { const it = OUTFITS.find(o => o[0] === id); if (!it) return null; const pr = it[3]; return pr >= 380 ? 'legend' : pr < 0 ? 'hero' : pr >= 100 ? 'rare' : 'normal'; }
-function optOf(id) {   // 코디마다 정해진 옵션 (모두 같은 값)
+function optOf(id) {   // 코디 하나의 옵션
   const g = gradeOf(id); if (!g) return {};
-  let [, , v, n] = GRADES[g]; const keys = ['spd', 'def', 'atk'], i = OUTFITS.findIndex(o => o[0] === id), o = {};
-  if (g === 'legend') v = LEGEND_V[id] ?? v;   // 전설도 비쌀수록 더 높게
+  const it = OUTFITS.find(o => o[0] === id), pr = it[3], keys = ['spd', 'def', 'atk'], i = OUTFITS.indexOf(it), o = {};
+  let v, n, acn = 0;
+  if (g === 'legend') { v = LEGEND_V[id] ?? 25; n = 3; }
+  else if (g === 'hero') [v, n, acn] = HERO_V[id] || [12, 2, 5];
+  else if (g === 'rare') { v = Math.round(10 + 10 * (pr - 100) / 160); n = 2; }
+  else { v = Math.round(3 + 7 * (pr - 10) / 80); n = 1; }
   for (let k = 0; k < n; k++) o[keys[(i + k) % 3]] = v;
+  if (acn) o.acn = acn;
   return o;
 }
-const optK = k => (optOf(ACORN.wear)[k] || 0) / 100;
-const atkK = () => 1 + optK('atk'), defK = () => 1 - optK('def'), spdK = () => 1 + optK('spd');
+const wornIds = (spec = ACORN.wear) => String(spec || '').split('+').filter(id => OUTFITS.some(o => o[0] === id));
+const hasO = (a, id) => (a.outfits || []).includes(id);
+function optSum(spec = ACORN.wear) {
+  const t = {}; wornIds(spec).forEach(id => Object.entries(optOf(id)).forEach(([k, v]) => t[k] = (t[k] || 0) + v));
+  Object.keys(t).forEach(k => t[k] = Math.min(OPT_CAP[k] || 100, t[k])); return t;
+}
+const optK = k => (optSum()[k] || 0) / 100;
+const atkK = () => 1 + optK('atk'), defK = () => 1 / (1 + optK('def')), spdK = () => 1 + optK('spd');   // 방어력 +40% = 받는 피해 ÷1.4
 function optText(id) { return Object.entries(optOf(id)).map(([k, v]) => `${OPT_NAME[k][0]}${OPT_NAME[k][1]} +${v}%`).join(' · '); }
+function optSumText(spec) { const t = optSum(spec); return Object.keys(OPT_NAME).filter(k => t[k]).map(k => `${OPT_NAME[k][0]}${OPT_NAME[k][1]} +${t[k]}%`).join(' · ') || '없음'; }
+function equipSpec(id, spec = ACORN.wear) {   // 같은 칸의 코디는 빼고 이걸로 바꿔 입은 모습
+  const sl = SLOT_OF[id] || 'head', ids = wornIds(spec).filter(x => (SLOT_OF[x] || 'head') !== sl);
+  if (id) ids.push(id);
+  const ord = SLOTS.map(x => x[0]); return ids.sort((p, q) => ord.indexOf(SLOT_OF[p] || 'head') - ord.indexOf(SLOT_OF[q] || 'head')).join('+');
+}
 function applyOpt() { if (me) me.speed = 4.2 * spdK() * (jobIs('rog') ? 1.18 : 1); }   // 🗡️ 도적: 사냥터 이동속도 +18%
 const ACORN = { n: 0, owned: [], wear: '' };
 function acornLoad(row) {
@@ -8318,12 +8360,12 @@ function acornSave() {
   clearTimeout(acornT);
   acornT = setTimeout(() => { if (SB_ON && myId) sb.from('members').update({ acorns: ACORN.n, outfits: ACORN.owned.join(','), outfit: ACORN.wear }).eq('id', myId).then(({ error }) => { if (error) console.warn('acorn', error.message); }); }, 1200);
 }
-function acornAdd(n) { ACORN.n += n; if (n > 0 && me?.raid && RAID.stage === 'hunt') HREC.acorn = (HREC.acorn || 0) + n; acornSave(); if ($('scrShop').classList.contains('on')) renderShop(); }
+function acornAdd(n) { if (n > 0 && me?.raid) n = Math.round(n * (1 + optK('acn'))); ACORN.n += n; if (n > 0 && me?.raid && RAID.stage === 'hunt') HREC.acorn = (HREC.acorn || 0) + n; acornSave(); if ($('scrShop').classList.contains('on')) renderShop(); }
 const SP = { id: '' };   // 상점 미리보기 (내 캐릭터 + 코디 + 이펙트, 빙글빙글)
 function shopPreview(id) {
   SP.id = id; const it = OUTFITS.find(o => o[0] === id);
-  $('shopPrevName').textContent = it ? `${it[1]} ${it[2]} · 미리보기` : '👀 코디를 누르면 여기서 미리 입어봐요';
-  if (SP.a) wearOutfit(SP.a, id);
+  $('shopPrevName').textContent = it ? `${it[1]} ${it[2]} · 미리보기 (지금 입은 것과 같이)` : '👀 코디를 누르면 지금 입은 것과 같이 미리 입어봐요';
+  if (SP.a) wearOutfit(SP.a, it ? equipSpec(id) : ACORN.wear);
   $('shopGrid').querySelectorAll('.it').forEach(d => d.classList.toggle('pv', d.dataset.id === id));
 }
 function shopPrevTick(dt) {
@@ -8343,21 +8385,29 @@ function shopPrevTick(dt) {
   const key = JSON.stringify(myLook());
   if (SP.key !== key) {   // 내 모습이 바뀌면 다시 만들기
     if (SP.a) SP.a.mesh.removeFromParent();
-    SP.a = { mesh: makeCharacter(myLook()), shopPv: true }; SP.scene.add(SP.a.mesh); SP.key = key;
-    wearOutfit(SP.a, SP.id);
+    SP.a = { mesh: makeCharacter(myLook()), shopPv: true, nick: 'pv' }; SP.scene.add(SP.a.mesh); SP.key = key;
+    wearOutfit(SP.a, SP.id ? equipSpec(SP.id) : ACORN.wear);
   }
   SP.a.mesh.visible = true;
   const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
   if (SP.w !== w || SP.h !== h) { SP.w = w; SP.h = h; SP.r.setSize(w, h, false); SP.cam.aspect = w / h; SP.cam.updateProjectionMatrix(); }
-  const big = ['wings', 'phoenix', 'galaxy', 'dragon', 'cape', 'king'].includes(SP.id);
-  const pk = PREM[SP.id] ? 1.35 : 1; SP.cam.position.set(0, 1.45 + (pk - 1) * 2.2, (big ? 5.0 : 4.1) * pk); SP.cam.lookAt(0, 1.0, 0);
-  SP.a.mesh.rotation.y += dt * 0.9; SP.r.render(SP.scene, SP.cam);
+  const ids = SP.a.outfits || [], big = ids.some(x => ['wing', 'phoenix', 'galaxy', 'dragon', 'cape', 'king', 'mcape', 'moonwolf'].includes(x));
+  const pk = ids.some(x => PREM[x]) ? 1.35 : 1; SP.cam.position.set(0, 1.45 + (pk - 1) * 2.2, (big ? 5.0 : 4.1) * pk); SP.cam.lookAt(0, 1.0, 0);
+  const t = performance.now() / 1000, m = SP.a.mesh;
+  if (hasO(SP.a, 'mcape')) {   // 🧣 망토: 둥둥 떠서 작은 원을 그리며 날아다님 (4초 비행 · 2초 멈춰 떠 있기)
+    const ph = t % 6, moving = ph < 4; SP.ang = (SP.ang || 0) + (moving ? dt * 1.1 : 0);
+    m.position.set(Math.cos(SP.ang) * 0.55, 0, Math.sin(SP.ang) * 0.55); m.rotation.set(0, moving ? -SP.ang : m.rotation.y + dt * 0.6, 0);
+    capePose(SP.a, t, moving);
+  } else { m.position.set(0, 0, 0); m.rotation.x = 0; m.rotation.y += dt * 0.9; }
+  SP.r.render(SP.scene, SP.cam);
 }
-function openShop() { if (CHROMA_OF[ACORN.wear] || CHROMA[ACORN.wear]) CH_SEL = ACORN.wear; SP.id = ACORN.wear || ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
+function openShop() { const rk = wornIds().find(x => CHROMA_OF[x] || CHROMA[x]); if (rk) CH_SEL = rk; SP.id = ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
 function renderShop() {
   $('shopN').textContent = ACORN.n;
-  const wo = ACORN.wear && OUTFITS.find(o => o[0] === ACORN.wear);
-  $('shopOpt').innerHTML = wo ? `지금 입은 코디 <b>${wo[1]} ${wo[2]}</b> [${GRADES[gradeOf(wo[0])][0]}] 옵션: <b>${optText(wo[0])}</b>` : '코디를 입으면 옵션이 붙어요 · 일반 0.1% · 희귀 0.2% · 영웅 0.3% · <b style="color:#d97706">전설 0.4~0.7% (이동속도·방어력·공격력 전부, 💎777 = 0.7%)</b>';
+    const ws = wornIds();
+  $('shopOpt').innerHTML = `<div class="slots">${SLOTS.map(([k, ic, nm]) => { const id = ws.find(x => (SLOT_OF[x] || 'head') === k), it = id && OUTFITS.find(o => o[0] === id); return `<button class="sl ${it ? 'on' : ''}" data-off="${id || ''}" title="${it ? '누르면 벗기' : '비어 있음'}"><i>${ic} ${nm}</i><b>${it ? it[1] + ' ' + it[2].replace(/ ?✨+/g, '') : '—'}</b></button>`; }).join('')}</div>
+    <div class="tot">입은 코디 합계: <b>${optSumText()}</b> <small>(칸마다 하나씩 · 같이 입으면 옵션이 더해져요 · 능력치마다 최대 +100%)</small></div>`;
+  $('shopOpt').querySelectorAll('[data-off]').forEach(b => b.onclick = e => { e.currentTarget.blur(); const id = b.dataset.off; if (!id) return; ACORN.wear = wornIds().filter(x => x !== id).join('+'); acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState()); renderShop(); shopPreview(''); });
   const ar = WEAP.bow || 0, cb = WEAP.cannon || 0;
   $('shopEx').innerHTML = `<div class="ex"><b>🏹</b><span>화살 ${ar}개<br><small>10개 → 🌰 1개</small></span><button data-x="bow" data-n="1" ${ar < 10 ? 'disabled' : ''}>10개 팔기</button><button data-x="bow" data-n="all" ${ar < 10 ? 'disabled' : ''}>전부</button></div>`
     + `<div class="ex"><b>💣</b><span>대포알 ${cb}개<br><small>1개 → 🌰 1개</small></span><button data-x="cannon" data-n="1" ${cb < 1 ? 'disabled' : ''}>1개 팔기</button><button data-x="cannon" data-n="all" ${cb < 1 ? 'disabled' : ''}>전부</button></div>`;
@@ -8371,19 +8421,19 @@ function renderShop() {
       chips = `<div class="chips">${[base, ...CHROMA[base]].map(c => { const it = OUTFITS.find(o => o[0] === c); return `<span class="chip ${c === sel ? 'on' : ''} ${ACORN.owned.includes(c) ? 'own' : ''}" data-ch="${c}" title="${it[2]}">${it[1]}</span>`; }).join('')}</div>`;
       [id, ic, nm, price] = OUTFITS.find(o => o[0] === sel);
     }
-    const own = ACORN.owned.includes(id), wear = ACORN.wear === id, lock = CHROMA_OF[id] && !ACORN.owned.includes(CHROMA_OF[id]);
+    const own = ACORN.owned.includes(id), wear = wornIds().includes(id), lock = CHROMA_OF[id] && !ACORN.owned.includes(CHROMA_OF[id]);
     const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : lock ? `<button disabled>🔒 💎 본판이 있어야 살 수 있어요</button>` : price < 0 ? `<button disabled>${TRE_O.includes(id) ? '🗺️ 챕터 보물상자' : HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
-    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="op">${optText(id)}</span>${chips}<small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (TRE_O.includes(id) ? `${CHAPTERS.find(c => c.tre.o === id)?.ic || ''} 챕터 보물상자에서 발견` : HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
+    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="sl">${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[1]} ${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[2]}</span><span class="op">${optText(id)}</span>${OUT_DESC[id] ? `<span class="ds">${OUT_DESC[id]}</span>` : ''}${chips}<small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (TRE_O.includes(id) ? `${CHAPTERS.find(c => c.tre.o === id)?.ic || ''} 챕터 보물상자에서 발견` : HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
   $('shopGrid').querySelectorAll('.it').forEach(d => d.onclick = ev => { if (ev.target.tagName === 'BUTTON' || ev.target.dataset.ch) return; shopPreview(d.dataset.id); });
   $('shopGrid').querySelectorAll('.chip[data-ch]').forEach(c => c.onclick = ev => { ev.stopPropagation(); CH_SEL = c.dataset.ch; renderShop(); shopPreview(CH_SEL); });
   $('shopGrid').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
     const it = OUTFITS.find(o => o[0] === b.dataset.b); if (!it || ACORN.n < it[3]) return; if (CHROMA_OF[it[0]] && !ACORN.owned.includes(CHROMA_OF[it[0]])) return;
-    ACORN.n -= it[3]; ACORN.owned.push(it[0]); ACORN.wear = it[0]; acornSave(); wearOutfit(me, it[0]); room?.track(myState());
+    ACORN.n -= it[3]; ACORN.owned.push(it[0]); ACORN.wear = equipSpec(it[0]); acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState());
     feed(`🛍️ ${it[1]} <b>${it[2]}</b> 구입! 바로 입었어요`); renderShop();
   });
   $('shopGrid').querySelectorAll('button[data-w]').forEach(b => b.onclick = () => {
-    ACORN.wear = ACORN.wear === b.dataset.w ? '' : b.dataset.w; acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState()); renderShop();
+    const id = b.dataset.w; ACORN.wear = wornIds().includes(id) ? wornIds().filter(x => x !== id).join('+') : equipSpec(id); acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState()); renderShop(); shopPreview(id);
   });
 }
 function ammoTrade(w, all) {   // 🏹 화살 10개 = 🌰1, 💣 대포알 1개 = 🌰1
@@ -8461,12 +8511,19 @@ function fxTex(k) {
   }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return (FX_TEX[k] = t);
 }
-function wearOutfit(a, id) {
+function wearOutfit(a, spec) {   // spec = 'cat+richking+mcape' (칸마다 하나씩, 여러 개)
   if (!a) return;
   if (a === me) setTimeout(applyOpt, 0);
-  const u = a.mesh.userData;
   if (a.outfitG) { a.outfitG.forEach(o => rmObj(o)); a.outfitG = null; a.outfitAnim = null; }
-  a.outfit = id || '';
+  const ids = wornIds(spec); a.capeGeo = null; a.capeRune = null; a.ringDone = false;
+  const all = [];
+  ids.forEach(id => { a.outfitG = null; wearOne(a, id); if (a.outfitG) all.push(...a.outfitG); });
+  a.outfit = ids.join('+'); a.outfits = ids;
+  a.outfitG = all.length ? all : null; a.outfitAnim = [];
+  all.forEach(p0 => p0.traverse(o => { const d = o.userData; if (d.spin || d.pulse || d.bob || d.wing || d.float || d.flap || d.spinZ) a.outfitAnim.push(o); }));
+}
+function wearOne(a, id) {
+  const u = a.mesh.userData;
   if (!id || !u?.head) return;
   const parts = [], on = (parent, o) => { parent.add(o); parts.push(o); o.traverse(m => { if (m.isMesh) m.castShadow = !m.material?.transparent; }); return o; };   // 빛·오로라(투명)는 그림자 X
   const M = (geo, c, opt) => new THREE.Mesh(geo, mat(c, opt)), H = u.head, B = u.body;
@@ -8482,7 +8539,7 @@ function wearOutfit(a, id) {
   if (id === 'astro') { const g2 = on(H, new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 14), new THREE.MeshStandardMaterial({ color: 0xbfdbfe, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.3, depthWrite: false }))); g2.position.y = 0.02; const col = on(B, M(new THREE.TorusGeometry(0.2, 0.05, 8, 20), 0xe5e7eb)); col.rotation.x = Math.PI / 2; col.position.y = 0.76; }
   if (id === 'flame') for (let k = 0; k < 8; k++) { const a2 = k / 8 * Math.PI * 2, f = on(a.mesh, new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.3, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xff7a1a : 0xfacc15, transparent: true, opacity: 0.85 }))); f.position.set(Math.sin(a2) * 0.38, 0.15, Math.cos(a2) * 0.38); f.userData.flame = k; }
   const glow = (c, op = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending });
-  if (id === 'mcape') capeBuild(a, on, H, B); else { a.capeGeo = null; }
+  if (id === 'mcape') capeBuild(a, on, H, B);
   if (id === 'sakura') { for (let k = 0; k < 5; k++) { const a2 = k / 5 * Math.PI * 2, f = on(H, new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), mat(0xf9a8d4))); f.position.set(Math.sin(a2) * 0.3, 0.42, Math.cos(a2) * 0.3); f.scale.set(1, 0.5, 1); } const c2 = on(H, new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), mat(0xfde047))); c2.position.set(0, 0.47, 0); }
   if (id === 'rainbow') { const ring = on(a.mesh, new THREE.Group()); ring.position.y = 0.9; ring.userData.spin = 1.6; [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0x6366f1, 0xa855f7].forEach((c, k) => { const o2 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), glow(c, 1)); const a2 = k / 7 * Math.PI * 2; o2.position.set(Math.sin(a2) * 0.62, Math.sin(a2 * 2) * 0.12, Math.cos(a2) * 0.62); ring.add(o2); }); }
   if (id === 'ice') { for (let k = 0; k < 7; k++) { const a2 = k / 7 * Math.PI * 2, c2 = on(H, new THREE.Mesh(new THREE.ConeGeometry(0.045, k % 2 ? 0.2 : 0.32, 6), new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x7dd3fc, emissiveIntensity: 0.6, transparent: true, opacity: 0.85, roughness: 0.05 }))); c2.position.set(Math.sin(a2) * 0.24, 0.52, Math.cos(a2) * 0.24); } }
@@ -8594,7 +8651,7 @@ function wearOutfit(a, id) {
       });
     }
   }
-  { const S = PREM[id] ? null : [].concat(FX_SPEC[id] || [])[0]; if (S) {   // 발밑에 빛나는 링 (모든 스페셜 코디)
+  { const S = PREM[id] || a.ringDone ? null : [].concat(FX_SPEC[id] || [])[0]; if (S) { a.ringDone = true;   // 발밑에 빛나는 링 (모든 스페셜 코디)
     const ring = on(a.mesh, new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 36), new THREE.MeshBasicMaterial({ color: S.col[0], transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide })));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.userData.pulse = 1; ring.castShadow = false;
     const ring2 = on(a.mesh, new THREE.Mesh(new THREE.RingGeometry(0.62, 0.68, 36), new THREE.MeshBasicMaterial({ color: S.col[1] ?? S.col[0], transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide })));
@@ -8607,7 +8664,7 @@ const FLAPPY = new Set(['wing', 'flame']);
 setInterval(() => {   // 날개 파닥 · 불꽃 일렁
   const t = performance.now() / 1000;
   for (const a of agents) if (a.weapGs && a.heldK?.endsWith(':o')) for (const wg of a.weapGs) wg.children.forEach((o, i) => { const d = o.userData; if (d.glow) { o.material.opacity = d.glow === 2 ? 0.55 + Math.sin(t * 4 + i) * 0.35 : 0.6 + Math.sin(t * 2.5) * 0.2; if (d.glow === 2) o.scale.setScalar(0.85 + Math.sin(t * 4 + i) * 0.2); } if (d.spinW) o.rotation.y = t * 2; if (d.bill) o.lookAt(camera.position); });
-  for (const a of agents) if (a.outfitG && FLAPPY.has(a.outfit)) a.outfitG.forEach(o => { if (o.userData.wing) o.rotation.z = -o.userData.wing * (0.6 + Math.sin(t * 8) * 0.25); if (o.userData.flame != null) o.scale.y = 0.8 + Math.sin(t * 14 + o.userData.flame) * 0.3; });
+  for (const a of agents) if (a.outfitG && (a.outfits || []).some(x => FLAPPY.has(x))) a.outfitG.forEach(o => { if (o.userData.wing) o.rotation.z = -o.userData.wing * (0.6 + Math.sin(t * 8) * 0.25); if (o.userData.flame != null) o.scale.y = 0.8 + Math.sin(t * 14 + o.userData.flame) * 0.3; });
 }, 50);
 
 
@@ -8785,6 +8842,11 @@ const FX_SPEC = {   // 초당 개수, 모양, 색, 크기, 움직임
   chain:   { rate: 6, geo: 'flake', col: [0xfacc15, 0xfde68a], size: 0.045, life: 1.0, rise: true },
   badge:   { rate: 5, geo: 'flake', col: [0xfacc15, 0x60a5fa], size: 0.045, life: 1.1, rise: true },
   mug:     { rate: 4, geo: 'dot', col: [0xe5e7eb, 0xffffff], size: 0.06, life: 1.6, rise: true },
+  turban:  { rate: 6, geo: 'dot', col: [0xfacc15, 0xfde68a, 0xd97706], size: 0.05, life: 1.6, rise: true, wide: 0.9, vy: 0.3 },
+  pirate:  { rate: 6, geo: 'dot', col: [0x38bdf8, 0xe0f2fe, 0xffffff], size: 0.05, life: 1.3, rise: true, trail: true },
+  moonwolf: [{ rate: 7, geo: 'twinkle', col: [0xc7d2fe, 0xe0e7ff, 0xffffff], size: 0.09, life: 1.8, vy: 0.3, wide: 1.0 }, { rate: 5, geo: 'dot', col: [0x6366f1, 0xa5b4fc], size: 0.04, life: 1.0, trail: true }],
+  zglass:  [{ rate: 8, geo: 'dot', col: [0x84cc16, 0x22c55e, 0xbef264], size: 0.05, life: 1.4, rise: true }, { rate: 4, geo: 'twinkle', col: [0xbef264, 0xffffff], size: 0.08, life: 1.0, vy: 0.4, wide: 0.6 }],
+  visor:   [{ rate: 10, geo: 'dot', col: [0x22d3ee, 0xf43f5e, 0xffffff], size: 0.04, life: 0.5, zap: true }, { rate: 6, geo: 'twinkle', col: [0x67e8f9, 0xffffff], size: 0.09, life: 1.4, vy: 0.5, wide: 0.9 }],
   wolfears:{ rate: 5, geo: 'dot', col: [0x9ca3af, 0xfde047], size: 0.05, life: 1.0, trail: true },
   bandage: { rate: 5, geo: 'dot', col: [0x84cc16, 0x4d7c0f], size: 0.06, life: 1.2, rise: true },
   // 🔥 전설 코디: 입자 두 겹
@@ -8808,7 +8870,7 @@ function outfitFxTick(dt) {
     { const rz = a.mesh.rotation.z, k = Math.abs(rz) < 0.2 ? rz : 0;   // 걸을 때 뒤뚱(rotation.z)해도 발밑 오로라·마법진은 수평 유지 (반쪽이 바닥에 묻혔다 튀어나오는 현상 방지)
       for (const o of a.outfitG) if (o.parent === a.mesh) { if (o.userData.rz0 === undefined) { o.userData.rz0 = o.rotation.z; o.rotation.order = 'ZYX'; } o.rotation.z = o.userData.rz0 - k; } }
     (a.outfitAnim || a.outfitG).forEach(o => { if (o.userData.flap) o.rotation.z = o.userData.flap * (0.05 + Math.sin(t * 2.2) * 0.22); if (o.userData.spinZ) o.rotation.z += o.userData.spinZ * dt; if (o.userData.float) o.position.y = o.userData.fy + Math.sin(t * 2.5) * o.userData.float; if (o.userData.spin) o.rotation.y += o.userData.spin * dt; if (o.userData.pulse) o.scale.setScalar(1 + Math.sin(t * (o.userData.pulse === 2 ? 9 : 4)) * 0.08); if (o.userData.bob) o.position.y = (o.userData.bob === 1 ? 0.35 : 1.05) + Math.sin(t * 3 + o.userData.bob * 2) * 0.12; if (o.userData.wing && o.isGroup) o.rotation.z = -o.userData.wing * Math.sin(t * 7) * 0.35; });
-    const S0 = FX_SPEC[a.outfit]; if (!S0) continue;
+    const S0 = (a.outfits || []).flatMap(x => [].concat(FX_SPEC[x] || [])); if (!S0.length) continue;
     const p = a.mesh.position, moving = Math.hypot(p.x - (a.fxLx ?? p.x), p.z - (a.fxLz ?? p.z)) > dt * 0.8; a.fxLx = p.x; a.fxLz = p.z;
     a.fxAccs = a.fxAccs || [];
     [].concat(S0).forEach((S, si) => {
@@ -8862,12 +8924,12 @@ function agentAt(cx, cy) {
 function openPcard(a, x, y) {
   if (a.npc) { bubble(a, a === RAC.a ? '유니예요~ 🦝 담배 필요하면 E, …뺏으려면 R (결투!)' : a === HUN.a ? '예. (콜록콜록) 🐻' : '네에~~~~ 지니예요~ 😊 (속마음: 유니 얘기만 빼고)', 2600); return; }
   const el = $('pcard'), pr = a.prof || {}, kd = a.isMe ? [KD.k, KD.d] : a.kd || [0, 0];
-  const of = OUTFITS.find(o => o[0] === a.outfit);
+  const ofs = String(a.outfit || '').split('+').map(id => OUTFITS.find(o => o[0] === id)).filter(Boolean);
   const rows = PF_FIELDS.filter(([k]) => pr[k]).map(([k, , lb]) => `<dt>${lb}</dt><dd>${esc(pr[k])}</dd>`).join('');
   el.innerHTML = `<div class="ph"><div class="av" style="background:${esc(a.color || '#999')}">${esc(initial(a.nick))}</div><div><div class="nm">${esc(a.nick)}${a.isMe ? ' (나)' : ''}</div><div class="bd">${esc(badgeOf(a.realName || a.nick))}</div></div></div>
     <div class="st">📍 ${esc(currentStatus(a) || '')}</div>
     <div class="bd">💪 오늘 컨디션 ${Math.round(a.hp ?? 0)}</div><div class="hp"><i style="width:${Math.max(0, Math.min(100, a.hp ?? 0))}%"></i></div>
-    <div class="bd">⚔️ ${kd[0]}킬 · 💀 ${kd[1]}데스${of ? ` · ${of[1]} ${esc(of[2])}` : ''}</div>
+    <div class="bd">⚔️ ${kd[0]}킬 · 💀 ${kd[1]}데스${ofs.length ? ` · ${ofs.map(o => o[1]).join('')}` : ''}</div>
     ${rows ? `<dl>${rows}</dl>` : `<p class="empty">${a.isMe ? '아직 내 정보가 없어요. [✏️ 편집]을 눌러 채워 보세요!' : '아직 소개를 안 적었어요 🙂'}</p>`}
     <div class="pb">${a.isMe ? '<button class="pri" data-c="edit">✏️ 편집</button>' : '<button class="pri" data-c="hi">👋 인사하기</button><button data-c="go">📍 보러 가기</button>' + (a.remote ? '<button data-c="home">🏠 집 구경</button>' : '')}${a.isMe ? '<button data-c="myhome">🏠 우리 집</button>' : ''}<button data-c="x">닫기</button></div>`;
   el.style.left = Math.min(innerWidth - 276, Math.max(8, x + 12)) + 'px'; el.style.top = Math.min(innerHeight - 330, Math.max(8, y - 20)) + 'px';
@@ -10074,7 +10136,7 @@ function capeBuild(a, on, H, B) {
 }
 // 사무실: 살짝 떠서 다니기 · 걸으면 비행 자세 (stepAgent 안에서 호출)
 function capePose(a, t, moving) {
-  if (a.outfit !== 'mcape' || a.ko) return;
+  if (!hasO(a, 'mcape') || a.ko) return;
   if (a.sitting || a.lying) { if (a.capeTilt) { a.capeTilt = 0; a.mesh.rotation.x = 0; } return; }
   const u = a.mesh.userData, fly = moving && !a.atk;
   a.capeTilt = (a.capeTilt || 0) + ((fly ? 0.3 : 0) - (a.capeTilt || 0)) * 0.1;
@@ -10112,7 +10174,7 @@ function capeTick(dt) {
   if (!CAPEFX) CAPEFX = [];
   const t = performance.now() / 1000;
   for (const a of (SP.a?.mesh.visible ? [...agents, SP.a] : agents)) {
-    if (a.outfit !== 'mcape' || !a.capeGeo) continue;
+    if (!hasO(a, 'mcape') || !a.capeGeo) continue;
     const p = a.mesh.position, sp = Math.hypot(p.x - (a.cpLx ?? p.x), p.z - (a.cpLz ?? p.z)) / Math.max(dt, 1e-3); a.cpLx = p.x; a.cpLz = p.z;
     a.capeFlow = (a.capeFlow || 0) + (Math.min(1, sp / 4) - (a.capeFlow || 0)) * Math.min(1, dt * 4);
     const pos = a.capeGeo.attributes.position, B0 = a.capeBase, f = a.capeFlow;
@@ -10343,7 +10405,7 @@ function renderBet() {
   const r = BET.rec, max = Math.min(BET_MAX, ACORN.n);
   el.innerHTML = `<div class="betH">🎰 도토리 도박장 <small>최대 🌰 ${BET_MAX.toLocaleString()} · 잃을 수도 있어요!</small></div>
     <div class="betRow"><span>🌰</span><input id="betN" type="number" min="1" max="${BET_MAX}" value="${BET.v}"><button data-q="10">10</button><button data-q="100">100</button><button data-q="1000">1천</button><button data-q="half">반</button><button data-q="max">최대</button></div>
-    <div class="betGames"><button data-g="one" ${BET.busy || max < 1 ? 'disabled' : ''}><b>🎲 한방 승부</b><small>15% → 10배 · 아니면 꽝</small></button><button data-g="slot" ${BET.busy || max < 1 ? 'disabled' : ''}><b>🎰 슬롯머신</b><small>3% → 10배 · 30% → 3배 · 나머지 꽝</small></button></div>
+    <div class="betGames"><button data-g="one" ${BET.busy || max < 1 ? 'disabled' : ''}><b>🎲 한방 승부</b><small>8% → 10배 · 아니면 꽝</small></button><button data-g="slot" ${BET.busy || max < 1 ? 'disabled' : ''}><b>🎰 슬롯머신</b><small>3% → 10배 · 20% → 3배 · 나머지 꽝</small></button></div>
     <div id="betRes" class="${BET.cls}">${BET.res || '얼마 걸지 정하고 게임을 골라요'}</div>
     <div class="betRec">지금까지 ${r.n}판 · 딴 도토리 ${r.win.toLocaleString()} · 잃은 도토리 ${r.lose.toLocaleString()} · 최고 당첨 ${r.best.toLocaleString()}</div>`;
   const inp = $('betN');
@@ -10356,7 +10418,7 @@ function playBet(g) {
   const n = Math.max(1, Math.min(BET_MAX, Math.floor(BET.v)));
   if (ACORN.n < n) { BET.res = `🌰 도토리가 모자라요 (가진 것 ${ACORN.n})`; BET.cls = 'lose'; renderBet(); return; }
   BET.busy = true; acornAdd(-n);
-  const r = Math.random(), mul = g === 'one' ? (r < 0.15 ? 10 : 0) : (r < 0.03 ? 10 : r < 0.33 ? 3 : 0);
+  const r = Math.random(), mul = g === 'one' ? (r < 0.08 ? 10 : 0) : (r < 0.03 ? 10 : r < 0.23 ? 3 : 0);
   const t0 = performance.now(), roll = setInterval(() => {   // 돌아가는 연출
     const el = $('betRes'); if (!el) return;
     el.className = 'spin'; el.textContent = g === 'one' ? `🎲 ${['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][Math.floor(Math.random() * 6)]} 두근두근…` : `🎰 ${[0, 1, 2].map(() => BET_SYM[Math.floor(Math.random() * BET_SYM.length)]).join(' ')}`;
@@ -10394,7 +10456,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { BET, playBet, VIL, goVillage, enterHouse, buildVillage, homeCollide, buildHome, loadOlderChat, hitMob, mobKilled, stageClear, jobSkill, syncJobWeapon, JSK, carryKind, WEAP_T, stgN, ACORN_: () => ACORN, HREC, CHAPTERS, openHuntMap, startHuntCh, HOME, HM, enterHome, leaveHome, homeEdit, gainExp, spawnHuntBoss, huntBossMob, openJob, openChest, chapterClear, CHX, homeSits, onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { optSum, optOf, wornIds, equipSpec, BET, playBet, VIL, goVillage, enterHouse, buildVillage, homeCollide, buildHome, loadOlderChat, hitMob, mobKilled, stageClear, jobSkill, syncJobWeapon, JSK, carryKind, WEAP_T, stgN, ACORN_: () => ACORN, HREC, CHAPTERS, openHuntMap, startHuntCh, HOME, HM, enterHome, leaveHome, homeEdit, gainExp, spawnHuntBoss, huntBossMob, openJob, openChest, chapterClear, CHX, homeSits, onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
