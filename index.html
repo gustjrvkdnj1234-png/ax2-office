@@ -390,6 +390,17 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #shopEx .ex b { font-size: 15px; } #shopEx .ex span { flex: 1; text-align: left; }
 #shopEx .ex button { font-family: Jua, sans-serif; font-size: 13px; border: 2px solid #16a34a; background: #22c55e; color: #fff; border-radius: 10px; padding: 4px 9px; cursor: pointer; }
 #shopEx .ex button:disabled { opacity: .4; cursor: default; }
+#shopBet { background: linear-gradient(135deg, #3b0764, #1e1b4b); border: 3px solid #f59e0b; border-radius: 16px; padding: 10px 12px; margin: 4px 0 10px; color: #fef3c7; font: 13px Jua, sans-serif; }
+#shopBet .betH { font-size: 17px; color: #fde047; } #shopBet .betH small { font-size: 11px; color: #fca5a5; margin-left: 6px; }
+#shopBet .betRow { display: flex; gap: 5px; align-items: center; justify-content: center; margin: 8px 0; flex-wrap: wrap; }
+#shopBet input { width: 90px; font: 15px Jua, sans-serif; text-align: center; border-radius: 10px; border: 2px solid #f59e0b; padding: 4px; }
+#shopBet .betRow button { font: 12px Jua, sans-serif; border: 2px solid #a16207; background: #fde68a; color: #78350f; border-radius: 9px; padding: 4px 8px; cursor: pointer; }
+#shopBet .betGames { display: flex; gap: 8px; } #shopBet .betGames button { flex: 1; font-family: Jua, sans-serif; border: 0; border-radius: 12px; padding: 8px; cursor: pointer; color: #fff; background: linear-gradient(#ef4444, #b91c1c); box-shadow: 0 4px 0 #7f1d1d; }
+#shopBet .betGames button + button { background: linear-gradient(#a855f7, #6d28d9); box-shadow: 0 4px 0 #4c1d95; } #shopBet .betGames button b { display: block; font-size: 16px; font-weight: normal; } #shopBet .betGames button small { font-size: 11px; opacity: .9; }
+#shopBet .betGames button:disabled { opacity: .45; cursor: default; }
+#betRes { margin: 9px 0 4px; font-size: 18px; min-height: 26px; } #betRes.win { color: #86efac; } #betRes.lose { color: #fca5a5; } #betRes.jack { color: #fde047; font-size: 22px; animation: jackP .5s ease 3; } #betRes.spin { color: #fff; letter-spacing: 2px; }
+@keyframes jackP { 50% { transform: scale(1.18); } }
+#shopBet .betRec { font-size: 11px; color: #c4b5fd; }
 #shopGrid .it .gr { display: inline-block; font-size: 11px; color: #fff; border-radius: 999px; padding: 1px 7px; margin: 2px 0; }
 #shopGrid .it .chips { display: flex; gap: 5px; justify-content: center; margin: 3px 0 5px; flex-wrap: wrap; }
 #shopGrid .it .chip { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #fff; border: 2.5px solid #e6c99a; cursor: pointer; position: relative; }
@@ -503,6 +514,10 @@ canvas.hoverAg { cursor: context-menu; }
 @media (max-width: 700px) { body.raiding #huntStat.on { top: auto; bottom: 150px; left: 6px; width: 170px; font-size: 10.5px; } }
 /* 🏠 우리 집 */
 #homeHud, #homeEd, #homeSel { display: none; }
+#vilBtn { display: none; } #vilBtn.on { display: block; position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 7; font-size: 16px; padding: 10px 18px; background: #f59e0b; color: #fff; border-color: #b45309; box-shadow: 0 4px 0 #b45309; }
+.vilTag { text-align: center; background: rgba(255,251,235,.94); border: 2.5px solid #b45309; border-radius: 12px; padding: 4px 10px; color: #78350f; font: 14px Jua, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 0 rgba(120,53,15,.35); }
+.vilTag b { display: block; font-weight: normal; } .vilTag small { display: block; font-size: 11px; color: #a16207; }
+.vilTag.mine { border-color: #dc2626; background: #fff1f2; } .vilTag.bus { border-color: #1d4ed8; color: #1e3a8a; } .vilTag.gate { font-size: 17px; border-color: #15803d; color: #14532d; }
 #homeHud.on { display: flex; position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 6; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center;
   background: var(--cream); border: 3px solid var(--line); border-radius: 20px; padding: 8px 14px; box-shadow: 0 4px 0 rgba(163,132,90,.35); color: var(--brown); font-family: Jua, sans-serif; max-width: 94vw; }
 #homeHud > span { font-size: 12px; color: var(--brown2); }
@@ -768,11 +783,11 @@ body.ewing #fightBtns, body.ewing #sitBtn { visibility: hidden; }
 <div id="liteTip" class="hud"><b>지금은 2D 간단 모드예요</b><span>크롬 주소창에 <code>chrome://restart</code> 입력 → 엔터 (탭은 그대로 돌아와요) → 다시 열면 3D</span><button class="pill" id="liteCopy">주소 복사</button><button class="pill" id="liteClose">✕</button></div>
 <div id="scrHuntMap" class="screen"><div class="card center" style="width:min(720px,96vw);max-height:94vh;overflow:auto"><h1>🗺️ 누리 사냥터 · 챕터 지도</h1><div id="hmBody"></div></div></div>
 <div id="scrJob" class="screen"><div class="card center" style="width:min(680px,96vw);max-height:94vh;overflow:auto"><div style="font-size:44px">🎓</div><h1>전직 · 직업 고르기</h1><div id="jobBody"></div><button class="btn" id="btnJobClose">닫기</button></div></div>
-<div id="huntStat"></div><div id="homeHud"></div><div id="homeEd"></div><div id="homeSel"></div>
+<div id="huntStat"></div><button id="vilBtn" class="pill"></button><div id="homeHud"></div><div id="homeEd"></div><div id="homeSel"></div>
 <div id="scrArmory" class="screen"><div class="card center" style="width:min(580px,95vw);max-height:92vh;overflow:auto"><div style="font-size:46px">🎒</div><h1>무기 보관함 · 사냥 기록</h1><div id="armBody"></div><button class="btn" id="btnArmClose">닫기</button></div></div>
 <div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossIc">👹</div><h1 id="bossH1">보스 레이드 · 거인 춘식대장</h1><p class="sub" id="bossDesc"></p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossKind" style="background:#1d4ed8;box-shadow:0 4px 0 #1e3a8a">🐉 경해전(용 보스)으로 바꾸기</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnHunt" style="background:#166534;box-shadow:0 4px 0 #14532d">🐺 사냥터 (혼자 · 무기·전리품 모으기)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
 <div id="scrBossRes" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossResIc">🏆</div><h1 id="bossResTitle"></h1><div id="bossResBody"></div><button class="btn" id="btnBossBack">🏢 사무실로 돌아가기</button></div></div>
-<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디를 누르면 여기서 미리 입어봐요</div></div><div id="shopOpt"></div><div id="shopEx"></div><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
+<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디를 누르면 여기서 미리 입어봐요</div></div><div id="shopOpt"></div><div id="shopEx"></div><div id="shopBet"></div><div id="shopGrid"></div><button class="btn" id="btnShopClose">닫기</button></div></div>
 <div id="scrProf" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">📝</div><h1>내 정보 편집</h1><p class="sub">다른 사람이 내 캐릭터를 <b>우클릭</b>하면 보이는 내용이에요</p>
   <div class="pf"><label>💬 한줄 소개</label><input id="pfIntro" maxlength="40" placeholder="예) 커피 없으면 못 살아요 ☕"></div>
   <div class="pf"><label>💼 담당 업무</label><input id="pfJob" maxlength="30" placeholder="예) AX 컨설팅 · 데이터 분석"></div>
@@ -8347,6 +8362,7 @@ function renderShop() {
   $('shopEx').innerHTML = `<div class="ex"><b>🏹</b><span>화살 ${ar}개<br><small>10개 → 🌰 1개</small></span><button data-x="bow" data-n="1" ${ar < 10 ? 'disabled' : ''}>10개 팔기</button><button data-x="bow" data-n="all" ${ar < 10 ? 'disabled' : ''}>전부</button></div>`
     + `<div class="ex"><b>💣</b><span>대포알 ${cb}개<br><small>1개 → 🌰 1개</small></span><button data-x="cannon" data-n="1" ${cb < 1 ? 'disabled' : ''}>1개 팔기</button><button data-x="cannon" data-n="all" ${cb < 1 ? 'disabled' : ''}>전부</button></div>`;
   $('shopEx').querySelectorAll('button[data-x]').forEach(b => b.onclick = e => { e.currentTarget.blur(); ammoTrade(b.dataset.x, b.dataset.n === 'all'); });
+  try { renderBet(); } catch (e) {}
   $('shopGrid').innerHTML = OUTFITS.map(o0 => {
     if (CHROMA_OF[o0[0]]) return '';   // 크로마는 본판 카드 안에서 고름
     let [id, ic, nm, price] = o0, chips = '';
@@ -8985,7 +9001,8 @@ function tick() {
     camera.lookAt(followLook); controls.target.copy(followLook);
   } else if (mode === 'office' && !camGoal.active) {
     const tg = controls.target, ox = tg.x, oz = tg.z;
-    tg.x = THREE.MathUtils.clamp(tg.x, -20, 25); tg.z = THREE.MathUtils.clamp(tg.z, -13, 15); tg.y = THREE.MathUtils.clamp(tg.y, 0, 3);
+    if (me?.home && HM.inVil) { const p = me.mesh.position, k = 1 - Math.exp(-dt * 3); tg.x += (p.x - tg.x) * k; tg.z += (p.z - 1 - tg.z) * k; }   // 마을: 나를 따라 화면 이동
+    else if (!me?.home) { tg.x = THREE.MathUtils.clamp(tg.x, -20, 25); tg.z = THREE.MathUtils.clamp(tg.z, -13, 15); } tg.y = THREE.MathUtils.clamp(tg.y, 0, 3);
     camera.position.x += tg.x - ox; camera.position.z += tg.z - oz;
     controls.update();
   } else if (camGoal.active) {
@@ -9447,7 +9464,7 @@ function huntBossLife() {   // 👑 챕터 보스전: 부활 5번까지, 넘으�
 }
 
 /* ---------- ☁️ 그 밖의 개인 기록도 서버에 (members.extra) ---------- */
-const EXTRA_KEYS = ['raceBest', 'bossSoloBest', 'bossBest', 'dragonBest', 'carry', 'autoWp', 'kartType', 'smk', 'music', 'helpOpen', 'cond'];
+const EXTRA_KEYS = ['betRec', 'raceBest', 'bossSoloBest', 'bossBest', 'dragonBest', 'carry', 'autoWp', 'kartType', 'smk', 'music', 'helpOpen', 'cond'];
 let extraT = null, extraLast = '';
 function extraSave() {
   if (!SB_ON || !myId) return;
@@ -9665,7 +9682,7 @@ function homeSave() {
   homeT = setTimeout(() => { if (SB_ON && myId) sb.from('members').update({ home: HOME }).eq('id', myId).then(({ error }) => { if (error) console.warn('home', error.message); }); }, 1500);
 }
 function homeLoad(row) { const h = row?.home; if (h && typeof h === 'object' && (h.t || 0) > (HOME.t || 0)) Object.assign(HOME, h); }
-function normHome(h) { return Object.assign({ size: 0, wall: 'cream', floor: 'wood', items: [], likes: 0, show: { clr: 0, w: [] } }, h || {}); }
+function normHome(h) { return Object.assign({ size: 0, name: '', wall: 'cream', floor: 'wood', items: [], likes: 0, show: { clr: 0, w: [] } }, h || {}); }
 const hsize = d => HOME_SIZES[Math.min(HOME_SIZES.length - 1, Math.max(0, d.size | 0))];
 // 🎨 색 바꾸기: 가구마다 바뀌는 부분(원래 색 → 고른 색). 두 번째 색은 조금 어둡게
 const HCOL = [null, 0xe76f51, 0xf4a261, 0xfacc15, 0x84cc16, 0x14b8a6, 0x3b82f6, 0x6366f1, 0xa855f7, 0xec4899, 0xf8fafc, 0x475569, 0x1f2937];
@@ -9743,7 +9760,7 @@ function furnMesh(id, data) {
 }
 const HSEAT = { sofa: [[-0.7, 0.05], [0, 0.05], [0.7, 0.05]], chair: [[0, 0]], game: [[-0.15, 0.1]], throne: [[0, 0.05]], cushion: [[0, 0]] };
 function homeSits() {   // 앉을 곳 (집에 놓인 소파·의자·빈백·왕좌 · 침대는 눕기)
-  const out = [];
+  const out = []; if (HM.inVil) return out;
   HM.data.items.forEach(it => {
     const F = FURN[it.id]; if (!F) return; const ry = it.r * Math.PI / 2, c = Math.cos(ry), s = Math.sin(ry);
     const at = (lx, lz) => [it.x + lx * c + lz * s, it.z - lx * s + lz * c];
@@ -9761,8 +9778,9 @@ function buildHome(data) {
     S.add(new THREE.HemisphereLight(0xfff7ea, 0xb9a98a, 1.25));
     const sun = new THREE.DirectionalLight(0xffe6c4, 1.6); sun.position.set(6, 14, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 }); S.add(sun);
     const warm = new THREE.PointLight(0xffd8a8, 18, 18, 1.6); warm.position.set(0, 3.2, 0); S.add(warm);
-    const yard = new THREE.Mesh(new THREE.CircleGeometry(40, 40), mat(0x86c06c)); yard.rotation.x = -Math.PI / 2; yard.position.y = -0.03; S.add(yard);
-    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 15 + (i % 3) * 3; tree(S, Math.cos(a) * r, Math.sin(a) * r, 1.4 + (i % 2) * 0.4); }
+    HM.yardG = new THREE.Group(); S.add(HM.yardG);   // 집 마당 (마을에 있을 땐 숨김)
+    const yard = new THREE.Mesh(new THREE.CircleGeometry(40, 40), mat(0x86c06c)); yard.rotation.x = -Math.PI / 2; yard.position.y = -0.03; HM.yardG.add(yard);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 15 + (i % 3) * 3; tree(HM.yardG, Math.cos(a) * r, Math.sin(a) * r, 1.4 + (i % 2) * 0.4); }
   }
   if (HM.room) rmObj(HM.room);
   HM.anim = []; HM.walls = [];
@@ -9785,9 +9803,10 @@ function buildHome(data) {
   HM.itemsG = new THREE.Group(); G.add(HM.itemsG);
   HM.parts = [];
   data.items.forEach((it, i) => { if (!FURN[it.id]) return; const m = furnMesh(it.id, data); if (it.c) tintFurn(m, it.id, it.c); m.position.set(it.x, 0, it.z); m.rotation.y = it.r * Math.PI / 2; m.userData.hidx = i; HM.itemsG.add(m); if (/part|arch/.test(FURN[it.id][5])) { m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; } }); HM.parts.push({ it, m, op: 1 }); } });
-  const nameT = label(HM.visit ? `🏠 ${esc(HM.visit.nick)}님의 집 · 👍 ${data.likes || 0}` : `🏠 ${esc(me?.nick || '')}님의 집`, 'bld-tag'); nameT.position.set(0, 3.4, -d / 2); G.add(nameT);
+  const owner = HM.visit ? HM.visit.nick : (me?.nick || ''), nameT = label(`<b>🏠 ${esc(homeName(data, owner))}</b><small>${esc(owner)}님 집 · 👍 ${data.likes || 0}</small>`, 'vilTag'); nameT.position.set(0, 3.4, -d / 2); G.add(nameT);
 }
 function homeCollide(p, r = 0.35) {
+  if (HM.inVil) return villageCollide(p, r);
   const [w, d] = hsize(HM.data);
   p.x = THREE.MathUtils.clamp(p.x, -w / 2 + 0.1 + r, w / 2 - 0.1 - r); p.z = THREE.MathUtils.clamp(p.z, -d / 2 + 0.1 + r, d / 2 - 0.1 - r);
   for (const it of HM.data.items) {
@@ -9798,6 +9817,7 @@ function homeCollide(p, r = 0.35) {
   }
 }
 function homeCamView() {
+  if (HM.inVil) { const p = me.mesh.position; flyTo([p.x, 36, p.z + 20], [p.x, 0, p.z - 1]); controls.maxDistance = 80; controls.minDistance = 4; return; }
   const [w, d] = hsize(HM.data);
   flyTo([w * 0.28, 6 + w * 0.42, d / 2 + 4 + w * 0.3], [0, 0.4, 0]); controls.maxDistance = 30; controls.minDistance = 4;
 }
@@ -9811,7 +9831,7 @@ async function enterHome(o = {}) {
   HM.busy = true; show(null); $('menu').style.display = 'none';
   if (me.sitting) standUp(); if (heldProp) dropProp();
   await fadeTo(1);
-  HM.visit = o.visit || null; HM.after = !!o.after; HM.data = HM.visit ? normHome(HM.visit.data) : HOME; HM.liked = false;
+  HM.visit = o.visit || null; HM.after = !!o.after; HM.data = HM.visit ? normHome(HM.visit.data) : HOME; HM.liked = false; HM.inVil = false; if (VIL.g) VIL.g.visible = false; if (HM.yardG) HM.yardG.visible = true;
   buildHome(HM.data);
   if (!o.after) me.prevStatus = me.status;
   me.outside = true; me.home = true; leaving = false; me.noClip = false; me.path = []; me.kb = null; me.ko = false;
@@ -9833,6 +9853,7 @@ async function leaveHome() {
   homeEdit(false);
   if (me.sitting) standUp();
   HM.busy = true; await fadeTo(1);
+  HM.inVil = false; if (VIL.g) VIL.g.visible = false; VIL.act = null; vilBtn();
   me.home = false; me.outside = false; me.status = me.prevStatus || CONFIG.statuses?.[0] || '근무 중'; me.shown = ''; me.path = []; me.kb = null;
   office.add(me.mesh); me.mesh.position.set(WALK_SPOT.x, 0, WALK_SPOT.z); me.mesh.rotation.set(0, Math.PI, 0);
   room?.track(myState()); lastPos = '';
@@ -9849,6 +9870,7 @@ async function homeLogout() {
 }
 async function visitHome(id, nick) {
   if (!me || !id) return;
+  if (me.home) { if (!SB_ON) { feed('🏠 데모 모드에선 다른 사람 집 구경이 안 돼요'); return; } return enterHouse({ id, nick }); }
   if (!SB_ON) { feed('🏠 데모 모드에선 다른 사람 집 구경이 안 돼요 (로그인해서 들어오면 돼요)'); return; }
   const { data, error } = await sb.from('members').select('home').eq('id', id).maybeSingle();
   if (error) { feed('🏠 집 정보를 못 불러왔어요: ' + esc(error.message)); return; }
@@ -9863,13 +9885,18 @@ function setupHomeNet() {
 /* ---------- HUD ---------- */
 function renderHomeHud() {
   const el = $('homeHud'); el.classList.add('on');
-  const v = HM.visit, [, , , szN] = hsize(HM.data);
-  el.innerHTML = `<b>${v ? `🏠 ${esc(v.nick)}님의 집` : HM.after ? '🏠 퇴근 · 우리 집' : '🏠 우리 집'}</b><span>${szN} · 👍 ${HM.data.likes || 0}${v ? '' : ` · 🌰 ${ACORN.n}`}</span>`
-    + (v ? `<button class="pill" data-h="like" ${HM.liked ? 'disabled' : ''}>${HM.liked ? '👍 좋아요 보냄' : '👍 좋아요'}</button>` : `<button class="pill" data-h="edit">${HM.edit ? '✅ 꾸미기 끝' : '🛠️ 꾸미기'}</button>`)
-    + `<button class="pill" data-h="back">${HM.after ? '🏢 다시 출근' : '🏢 사무실로'}</button>` + (HM.after ? '<button class="pill" data-h="out">🚪 로그아웃</button>' : '');
+  const v = HM.visit, [, , , szN] = hsize(HM.data), owner = v ? v.nick : me.nick;
+  if (HM.inVil) {
+    el.innerHTML = `<b>🏘️ 누리 마을</b><span>집 ${VIL.houses.length}채 · 문 앞에서 E</span><button class="pill" data-h="mine">🏠 우리 집</button><button class="pill" data-h="back">${HM.after ? '🏢 다시 출근' : '🏢 사무실로'}</button>` + (HM.after ? '<button class="pill" data-h="out">🚪 로그아웃</button>' : '');
+  } else el.innerHTML = `<b>🏠 ${esc(homeName(HM.data, owner))}</b><span>${v ? `${esc(owner)}님 집 · ` : ''}${szN} · 👍 ${HM.data.likes || 0}${v ? '' : ` · 🌰 ${ACORN.n}`}</span>`
+    + (v ? `<button class="pill" data-h="like" ${HM.liked ? 'disabled' : ''}>${HM.liked ? '👍 좋아요 보냄' : '👍 좋아요'}</button>` : `<button class="pill" data-h="edit">${HM.edit ? '✅ 꾸미기 끝' : '🛠️ 꾸미기'}</button><button class="pill" data-h="name">✏️ 집 이름</button>`)
+    + `<button class="pill" data-h="vil">🏘️ 마을로</button><button class="pill" data-h="back">${HM.after ? '🏢 다시 출근' : '🏢 사무실로'}</button>` + (HM.after ? '<button class="pill" data-h="out">🚪 로그아웃</button>' : '');
   el.querySelectorAll('button').forEach(b => b.onclick = e => {
     e.currentTarget.blur(); const c = b.dataset.h;
     if (c === 'edit') homeEdit(!HM.edit);
+    if (c === 'vil') goVillage();
+    if (c === 'mine') enterHouse(VIL.houses.find(h => h.mine) || { mine: true });
+    if (c === 'name') { const n = prompt('우리 집 이름 (16자까지 · 비우면 기본 이름)', HOME.name || `${me.nick}의 집`); if (n != null) { HOME.name = n.trim().slice(0, 16); if (HOME.name === `${me.nick}의 집`) HOME.name = ''; homeSave(); buildHome(HOME); renderHomeHud(); VIL.at = 0; feed(`✏️ 집 이름: <b>${esc(homeName(HOME, me.nick))}</b>`); } }
     if (c === 'back') leaveHome();
     if (c === 'out') homeLogout();
     if (c === 'like' && !HM.liked && HM.visit) { HM.liked = true; HM.data.likes = (HM.data.likes || 0) + 1; room?.send({ type: 'broadcast', event: 'hlike', payload: { to: HM.visit.id, nick: me.nick } }); feed(`👍 ${esc(HM.visit.nick)}님 집에 좋아요!`); renderHomeHud(); }
@@ -9978,7 +10005,8 @@ addEventListener('keydown', e => {
 /* ---------- 매 프레임 ---------- */
 let homeAcc = 0;
 function homeTick(dt, t) {
-  if (!me?.home) return;
+  if (!me?.home) { if (VIL.act) { VIL.act = null; vilBtn(); } return; }
+  vilTick(); if (HM.inVil) return;
   const [w, d] = hsize(HM.data), cp = camera.position;
   HM.walls.forEach(W => { const fade = W.side === 'n' ? cp.z < -d / 2 + 0.5 : W.side === 's' ? cp.z > d / 2 - 0.5 : W.side === 'w' ? cp.x < -w / 2 + 0.5 : cp.x > w / 2 - 0.5; const op = fade ? 0.12 : 1; if (W.op !== op) { W.op = op; W.m.opacity = op; W.m.depthWrite = !fade; W.wall.castShadow = !fade; (W.extra || []).forEach(x => x.visible = !fade); } });
   HM.anim.forEach(m => {
@@ -10137,6 +10165,216 @@ function magnetSkill() {
   requestAnimationFrame(step);
 }
 
+
+/* =========================================================
+   🏘️ 누리 마을 (12-17) — 집에서 문 밖으로 나가면 팀원들 집이 모여 있는 마을
+   - 계정마다 집 한 채 · 집 크기(평수 단계)에 따라 겉모습이 커짐 · 모양·색은 사람마다 다르게(아이디로 정함)
+   - 문 앞에서 E = 그 집 들어가기(구경) · 🚌 정류장 E = 사무실로 · 집 안 현관 앞 E = 마을로
+   - 집 이름: HOME.name (기본 '누구의 집') · 간판에 '이름 + 누구님 집' 같이 표시
+   ========================================================= */
+const VIL = { g: null, houses: [], at: 0, act: null, VZ: 0 };   // 마을은 집과 같은 자리(원점)에 · 집 안 장면은 숨김
+const vHash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const homeName = (h, nick) => (h?.name || '').trim() || `${nick}의 집`;
+async function vilList() {
+  const list = [];
+  if (SB_ON) {
+    const { data, error } = await sb.from('members').select('id,nick,name,home');
+    if (error) feed('🏘️ 마을 정보를 못 불러왔어요: ' + esc(error.message));
+    (data || []).forEach(r => { const nick = r.nick || r.name || '팀원'; list.push({ id: r.id, nick, home: r.id === myId ? HOME : r.home, mine: r.id === myId }); });
+    if (!list.some(h => h.mine)) list.push({ id: myId, nick: me.nick, home: HOME, mine: true });
+  } else {   // 데모 모드: 팀원 이름으로 집을 지어 둠 (크기는 이름마다 다르게)
+    list.push({ id: 'me', nick: me.nick, home: HOME, mine: true });
+    Object.keys(CONFIG.people || {}).filter(n => n !== me.realName && n !== me.nick).forEach(n => list.push({ id: 'demo:' + n, nick: n, home: { size: vHash(n) % 6, items: [] }, demo: true }));
+  }
+  return list.sort((a, b) => (b.mine - a.mine) || a.nick.localeCompare(b.nick, 'ko'));
+}
+const V_WALL = [0xf5ecd9, 0xfde2e4, 0xdbeafe, 0xdcfce7, 0xfef3c7, 0xe9d5ff, 0xe7e5e4, 0xfed7aa, 0xccfbf1];
+const V_ROOF = [0xb45309, 0x1e3a8a, 0x7f1d1d, 0x166534, 0x374151, 0x9a3412, 0x6d28d9, 0x0f766e];
+function houseMesh(h) {   // 집 겉모습: 단계(0~5)가 클수록 넓고 높게, 지붕·색은 사람마다
+  const s = Math.min(5, Math.max(0, h.home?.size | 0)), hs = vHash(h.id), g = new THREE.Group();
+  const w = 5 + s * 1.3 + (hs % 3) * 0.3, d = 4.2 + s * 0.9, fl = s >= 3 ? 2 : 1, H = 2.6 * fl, wc = V_WALL[hs % V_WALL.length], rc = V_ROOF[(hs >> 4) % V_ROOF.length], roof = (hs >> 8) % 3;
+  const B = (bw, bh, bd, c, x, y, z, o) => box(bw, bh, bd, c, x, y, z, g, o);
+  B(w + 0.4, 0.25, d + 0.4, 0xa8a29e, 0, 0.12, 0);                       // 기초
+  B(w, H, d, wc, 0, 0.25 + H / 2, 0);                                    // 몸통
+  if (s >= 5) { B(w * 0.45, H * 0.75, d * 0.8, wc, -(w / 2 + w * 0.2), 0.25 + H * 0.375, -d * 0.1); B(w * 0.45 + 0.3, 0.3, d * 0.8 + 0.3, rc, -(w / 2 + w * 0.2), 0.25 + H * 0.75 + 0.15, -d * 0.1); }   // 대저택: 옆 날개
+  const top = 0.25 + H;
+  if (roof === 0) {   // 박공지붕
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, (d / 2 + 0.4) * 1.12, w + 0.5, 3, 1), mat(rc)); r.rotation.z = Math.PI / 2; r.rotation.y = 0; r.rotation.x = Math.PI / 2; r.rotation.set(Math.PI / 2, 0, Math.PI / 2); r.scale.set(1, 1, 0.55 + s * 0.04); r.position.y = top + (d / 2) * 0.3; r.castShadow = true; g.add(r);
+    if (hs % 2) B(0.45, 1.1, 0.45, 0x78716c, w * 0.28, top + 0.7, -d * 0.15);   // 굴뚝
+  } else if (roof === 1) {   // 모임지붕
+    const r = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 + 0.3, 1.4 + s * 0.15, 4), mat(rc)); r.rotation.y = Math.PI / 4; r.scale.set(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414); r.position.y = top + 0.7 + s * 0.075; r.castShadow = true; g.add(r);
+  } else {   // 평지붕 + 난간
+    B(w + 0.3, 0.25, d + 0.3, rc, 0, top + 0.12, 0); [-1, 1].forEach(sd => B(w + 0.3, 0.4, 0.1, 0xffffff, 0, top + 0.45, sd * (d / 2 + 0.1)));
+    if (s >= 2) { const pl = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), mat(0x16a34a)); pl.position.set(w * 0.3, top + 0.6, 0); g.add(pl); }
+  }
+  // 문 · 창문 (앞 = +z)
+  B(1.1, 2.0, 0.12, 0x7c4a1e, 0, 1.25, d / 2 + 0.03); B(0.08, 0.08, 0.06, 0xd4a017, 0.38, 1.25, d / 2 + 0.11, { metalness: 0.8 });
+  B(1.6, 0.12, 0.9, 0xd6d3d1, 0, 0.3, d / 2 + 0.45);   // 현관 계단
+  const winM = new THREE.MeshStandardMaterial({ color: 0x9fd8f5, emissive: 0xfde68a, emissiveIntensity: 0.15, roughness: 0.1 });
+  for (let f = 0; f < fl; f++) for (const x of (w > 6.5 ? [-w * 0.33, w * 0.33] : [-w * 0.3, w * 0.3])) { if (f === 0 && Math.abs(x) < 1) continue; const wm = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.06), winM); wm.position.set(x, 1.5 + f * 2.6, d / 2 + 0.03); g.add(wm); B(1.15, 0.08, 0.15, 0xffffff, x, 1.0 + f * 2.6, d / 2 + 0.06); }
+  if (fl > 1) { const wm = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.06), winM); wm.position.set(0, 4.1, d / 2 + 0.03); g.add(wm); }
+  if (s >= 4) { B(w * 0.5, 0.1, 0.8, 0xffffff, 0, 2.85, d / 2 + 0.4); B(w * 0.5, 0.45, 0.05, 0xffffff, 0, 3.1, d / 2 + 0.78); }   // 발코니
+  // 마당: 울타리·화단 (단계가 클수록 넓게)
+  const yd = 1.6 + s * 0.35;
+  for (let k = -1; k <= 1; k += 2) { const fx = k * (w / 2 + 0.6); B(0.1, 0.6, yd * 2, 0xffffff, fx, 0.3, d / 2 + yd); }
+  [-1, 1].forEach(k => { const fb = new THREE.Mesh(new THREE.BoxGeometry(w * 0.3, 0.3, 0.6), mat(0x7c4a1e)); fb.position.set(k * w * 0.3, 0.15, d / 2 + 1.3); g.add(fb); for (let i = 0; i < 4; i++) { const fl2 = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), mat([0xf472b6, 0xfacc15, 0xf87171, 0xa78bfa][(i + hs) % 4])); fl2.position.set(k * w * 0.3 + (i - 1.5) * w * 0.07, 0.4, d / 2 + 1.3); g.add(fl2); } });
+  if (s >= 5) { const pool = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 1.6), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.05 })); pool.position.set(w / 2 + 2.2, 0.06, d / 2 - 0.5); g.add(pool); B(2.9, 0.08, 1.9, 0xe7e5e4, w / 2 + 2.2, 0.03, d / 2 - 0.5); }
+  B(0.25, 0.9, 0.25, 0x374151, w / 2 + 0.2, 0.45, d / 2 + 2.2); B(0.42, 0.3, 0.3, h.mine ? 0xef4444 : 0x3b82f6, w / 2 + 0.2, 1.0, d / 2 + 2.2);   // 우편함
+  g.userData.fp = [w + (s >= 5 ? w * 0.9 : 0.4), d + 0.4, s >= 5 ? -w * 0.45 : 0];
+  return g;
+}
+async function buildVillage(force) {
+  if (VIL.g && !force && performance.now() - VIL.at < 20000) { refreshVilSigns(); return; }
+  const list = await vilList(); VIL.at = performance.now();
+  if (VIL.g) rmObj(VIL.g);
+  const G = new THREE.Group(); VIL.g = G; homeScene.add(G); G.position.z = VIL.VZ;
+  VIL.houses = [];
+  const per = Math.ceil(list.length / 2), SP = 13, len = Math.max(per, 4) * SP + 16;
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(len + 30, 70), mat(0x86c06c)); gr.rotation.x = -Math.PI / 2; gr.position.y = 0.005; gr.receiveShadow = true; G.add(gr);
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(len, 6), mat(0x9ca3af)); rd.rotation.x = -Math.PI / 2; rd.position.y = 0.02; G.add(rd);
+  for (let x = -len / 2 + 2; x < len / 2; x += 3) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.15), mat(0xffffff)); ln.rotation.x = -Math.PI / 2; ln.position.set(x, 0.03, 0); G.add(ln); }
+  [-1, 1].forEach(sd => { const sw = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.6), mat(0xe7e5e4)); sw.rotation.x = -Math.PI / 2; sw.position.set(0, 0.025, sd * 3.8); G.add(sw); });
+  list.forEach((h, i) => {
+    const row = i % 2, k = Math.floor(i / 2), x = -((per - 1) * SP) / 2 + k * SP + (row ? SP * 0.25 : -SP * 0.25), m = houseMesh(h), d = m.userData.fp[1];
+    const face = row ? -1 : 1, zc = -face * (4.7 + 1.6 + 0.35 * Math.min(5, h.home?.size | 0) * 0 + d / 2 + 2.2);
+    m.position.set(x, 0, zc); m.rotation.y = row ? Math.PI : 0; G.add(m);
+    const mats = []; m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData.op0 = o.material.opacity; o.material.userData.tr0 = o.material.transparent; mats.push(o.material); } }); m.userData.mats = mats; m.userData.op = 1;
+    const nick = h.nick, nm = homeName(h.home, nick);
+    const sign = label(`<b>${h.mine ? '⭐ ' : ''}${esc(nm)}</b><small>${esc(nick)}님 집 · ${HOME_SIZES[Math.min(5, h.home?.size | 0)][3]}</small>`, 'vilTag' + (h.mine ? ' mine' : '')); sign.position.set(0, 3.0, d / 2 + 1.0); m.add(sign);   // 현관 위 간판 (위에서 봐도 보이게)
+    const door = { x, z: zc + face * (d / 2 + 0.2) };
+    VIL.houses.push({ ...h, x, z: zc, w: m.userData.fp[0], d: m.userData.fp[1], ox: m.userData.fp[2] * (row ? -1 : 1), face, door, sign, m });
+  });
+  for (let x = -len / 2 + 4; x < len / 2; x += 10) [-1, 1].forEach(sd => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.2, 8), mat(0x1f2937)); p.position.set(x, 1.6, sd * 4.5); G.add(p); const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfde68a, emissiveIntensity: 0.9 })); l.position.set(x, 3.25, sd * 4.5); G.add(l); });
+  for (let i = 0; i < 22; i++) { const sd = i % 2 ? 1 : -1; tree(G, -len / 2 - 6 + (i / 22) * (len + 12), sd * (26 + (i % 3) * 3), 1.2 + (i % 3) * 0.25); }
+  [-1, 1].forEach(sd => tree(G, sd * (len / 2 + 6), (sd > 0 ? 8 : -8), 1.5));
+  // 🚌 정류장 (사무실로) · 마을 입구 간판
+  const bx = len / 2 + 2, bs = new THREE.Group(); bs.position.set(bx, 0, 0); G.add(bs);
+  box(2.6, 0.08, 1.3, 0x1d4ed8, 0, 2.5, 0, bs); box(0.1, 2.5, 0.1, 0x6b7280, -1.2, 1.25, -0.5, bs); box(0.1, 2.5, 0.1, 0x6b7280, 1.2, 1.25, -0.5, bs); box(2.3, 0.1, 0.5, 0x92400e, 0, 0.5, -0.4, bs); box(2.4, 1.5, 0.05, 0xbfdbfe, 0, 1.4, -0.62, bs);
+  const bl = label('<b>🚌 사무실행 정류장</b><small>E 누르면 출근</small>', 'vilTag bus'); bl.position.set(0, 3.4, 0); bs.add(bl);
+  VIL.bus = { x: bx, z: 0 };
+  const gate = label('<b>🏘️ 누리 마을</b><small>AX사업부 집들이 모여 있어요</small>', 'vilTag gate'); gate.position.set(-len / 2 - 1, 3.6, 0); G.add(gate);
+  box(0.3, 3.2, 0.3, 0x7c4a1e, -len / 2 - 1, 1.6, -3.3, G); box(0.3, 3.2, 0.3, 0x7c4a1e, -len / 2 - 1, 1.6, 3.3, G); box(0.4, 0.4, 7, 0x7c4a1e, -len / 2 - 1, 3.2, 0, G);
+  VIL.len = len;
+}
+function refreshVilSigns() {   // 내 집 이름·크기만 바뀌었을 때 다시 그림
+  const h = VIL.houses.find(v => v.mine); if (!h) return;
+  if ((h.size0 ?? (h.home?.size | 0)) !== (HOME.size | 0) || h.name0 !== HOME.name) { VIL.at = 0; }
+}
+function villageCollide(p, r = 0.35) {
+  const L = (VIL.len || 60) / 2 + 8, z0 = VIL.VZ;
+  p.x = THREE.MathUtils.clamp(p.x, -L, L); p.z = THREE.MathUtils.clamp(p.z, z0 - 30, z0 + 30);
+  for (const h of VIL.houses) {
+    const cx = h.x + (h.ox || 0) / 2, hw = h.w / 2 + r, hd = h.d / 2 + r, hz = h.z + z0;
+    if (Math.abs(p.x - cx) < hw && Math.abs(p.z - hz) < hd) { const dx = hw - Math.abs(p.x - cx), dz = hd - Math.abs(p.z - hz); if (dx < dz) p.x = cx + Math.sign(p.x - cx || 1) * hw; else p.z = hz + Math.sign(p.z - hz || 1) * hd; }
+  }
+}
+async function goVillage() {
+  if (!me?.home || HM.busy || HM.inVil) return;
+  HM.busy = true; homeEdit(false); if (me.sitting) standUp(); await fadeTo(1);
+  const fromId = HM.visit ? HM.visit.id : null;
+  try { await buildVillage(true); } catch (e) { console.warn(e); }
+  if (HM.room) HM.room.visible = false; if (HM.yardG) HM.yardG.visible = false; VIL.g.visible = true; HM.inVil = true;
+  const h = VIL.houses.find(v => fromId ? v.id === fromId : v.mine) || VIL.houses[0];
+  if (h) { me.mesh.position.set(h.door.x, 0, VIL.VZ + h.door.z + h.face * 1.2); me.mesh.rotation.set(0, h.face > 0 ? 0 : Math.PI, 0); }
+  HM.visit = null; HM.data = HOME;
+  if (!HM.after) me.status = '🏘️ 누리 마을 산책 중'; me.shown = ''; me.path = []; room?.track(myState()); lastPos = '';
+  renderHomeHud(); if (mode === 'office') homeCamView();
+  await fadeTo(0); HM.busy = false;
+  feed('🏘️ <b>누리 마을</b>! 팀원들 집이 모여 있어요 · 문 앞에서 <b>E</b> = 놀러 가기 · 🚌 정류장 = 사무실로');
+}
+async function enterHouse(h) {
+  if (!me?.home || HM.busy || !h) return;
+  HM.busy = true; await fadeTo(1);
+  if (h.mine) { HM.visit = null; HM.data = HOME; }
+  else {
+    let data = h.home;
+    if (SB_ON && !h.demo) { const { data: r } = await sb.from('members').select('home').eq('id', h.id).maybeSingle(); data = r?.home || data; }
+    HM.visit = { id: h.id, nick: h.nick, data }; HM.data = normHome(data); HM.liked = false;
+    if (!h.demo) room?.send({ type: 'broadcast', event: 'hvisit', payload: { to: h.id, nick: me.nick } });
+  }
+  HM.inVil = false; if (VIL.g) VIL.g.visible = false; if (HM.yardG) HM.yardG.visible = true;
+  buildHome(HM.data);
+  const [, d] = hsize(HM.data); me.mesh.position.set(0, 0, d / 2 - 1); me.mesh.rotation.set(0, Math.PI, 0);
+  if (!HM.after) me.status = HM.visit ? `🏠 ${HM.visit.nick}님 집 구경 중` : '🏠 우리 집에서 쉬는 중'; me.shown = ''; me.path = []; room?.track(myState()); lastPos = '';
+  renderHomeHud(); if (mode === 'office') homeCamView();
+  await fadeTo(0); HM.busy = false;
+  feed(HM.visit ? `🏠 <b>${esc(homeName(HM.data, HM.visit.nick))}</b>에 놀러 왔어요! 마음에 들면 👍 · 현관에서 E = 마을로` : '🏠 우리 집! 현관에서 E = 마을로 나가기');
+}
+function vilFade() {   // 카메라와 나 사이에 있는 집은 반투명
+  const p = me.mesh.position, c = camera.position;
+  VIL.houses.forEach(h => {
+    const hz = h.z + VIL.VZ, cx = h.x + (h.ox || 0) / 2, between = (c.z - hz) * (p.z - hz) < 0 || Math.abs(c.z - hz) < h.d / 2 + 1;
+    const near = Math.abs(cx - (p.x + c.x) / 2) < h.w / 2 + 4 && hz - h.d / 2 > p.z - 1;
+    const goal = between && near ? 0.22 : 1, u = h.m.userData; if (Math.abs(u.op - goal) < 0.01) return;
+    u.op += (goal - u.op) * 0.2; if (Math.abs(u.op - goal) < 0.02) u.op = goal;
+    u.mats.forEach(mt => { const o0 = mt.userData.op0 ?? 1, tr = u.op < 1 || !!mt.userData.tr0; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; } mt.opacity = o0 * u.op; mt.depthWrite = u.op >= 1; });
+  });
+}
+function vilTick() {   // 가까운 문·정류장 안내 (E)
+  if (!me?.home || HM.busy) { VIL.act = null; vilBtn(); return; }
+  const p = me.mesh.position; let act = null;
+  if (HM.inVil) {
+    vilFade();
+    let best = 2.4; VIL.houses.forEach(h => { const dd = Math.hypot(p.x - h.door.x, p.z - (VIL.VZ + h.door.z)); if (dd < best) { best = dd; act = { t: h.mine ? '🏠 우리 집 들어가기 (E)' : `🚪 ${homeName(h.home, h.nick)} 놀러 가기 (E)`, f: () => enterHouse(h) }; } });
+    if (VIL.bus && Math.hypot(p.x - VIL.bus.x, p.z - VIL.VZ) < 3) act = { t: HM.after ? '🚌 다시 출근하기 (E)' : '🚌 사무실로 (E)', f: () => leaveHome() };
+  } else if (!HM.edit) {
+    const [, d] = hsize(HM.data); if (p.z > d / 2 - 1.3 && Math.abs(p.x) < 1.1) act = { t: '🚪 마을로 나가기 (E)', f: () => goVillage() };
+  }
+  VIL.act = act; vilBtn();
+}
+function vilBtn() {
+  const b = $('vilBtn'); if (!b) return;
+  const t = VIL.act?.t || ''; if (b.dataset.t !== t) { b.dataset.t = t; b.textContent = t; b.classList.toggle('on', !!t); }
+}
+$('vilBtn').onclick = e => { e.currentTarget.blur(); const f = VIL.act?.f; VIL.act = null; f?.(); };
+addEventListener('keydown', e => {
+  if (!me?.home || !VIL.act || typing(e) || e.repeat || keyOf(e) !== 'e') return;
+  e.preventDefault(); e.stopImmediatePropagation(); const f = VIL.act.f; VIL.act = null; f();
+}, true);
+
+
+/* ---------- 🎰 도토리 도박장 (상점 안) — 최대 1만 베팅
+   🎲 한방 승부: 15% → 10배, 아니면 꽝
+   🎰 슬롯머신: 3% → 10배 · 30% → 3배 · 나머지 꽝 ---------- */
+const BET = { v: store.get('betV') || 10, busy: false, res: '', cls: '', rec: store.get('betRec') || { n: 0, win: 0, lose: 0, best: 0 } };
+const BET_MAX = 10000, BET_SYM = ['🌰', '🍒', '🔔', '💎', '7️⃣', '🍀', '💩'];
+function renderBet() {
+  const el = $('shopBet'); if (!el) return;
+  const r = BET.rec, max = Math.min(BET_MAX, ACORN.n);
+  el.innerHTML = `<div class="betH">🎰 도토리 도박장 <small>최대 🌰 ${BET_MAX.toLocaleString()} · 잃을 수도 있어요!</small></div>
+    <div class="betRow"><span>🌰</span><input id="betN" type="number" min="1" max="${BET_MAX}" value="${BET.v}"><button data-q="10">10</button><button data-q="100">100</button><button data-q="1000">1천</button><button data-q="half">반</button><button data-q="max">최대</button></div>
+    <div class="betGames"><button data-g="one" ${BET.busy || max < 1 ? 'disabled' : ''}><b>🎲 한방 승부</b><small>15% → 10배 · 아니면 꽝</small></button><button data-g="slot" ${BET.busy || max < 1 ? 'disabled' : ''}><b>🎰 슬롯머신</b><small>3% → 10배 · 30% → 3배 · 나머지 꽝</small></button></div>
+    <div id="betRes" class="${BET.cls}">${BET.res || '얼마 걸지 정하고 게임을 골라요'}</div>
+    <div class="betRec">지금까지 ${r.n}판 · 딴 도토리 ${r.win.toLocaleString()} · 잃은 도토리 ${r.lose.toLocaleString()} · 최고 당첨 ${r.best.toLocaleString()}</div>`;
+  const inp = $('betN');
+  inp.oninput = () => { BET.v = Math.max(1, Math.min(BET_MAX, Math.floor(+inp.value || 1))); store.set('betV', BET.v); };
+  el.querySelectorAll('[data-q]').forEach(b => b.onclick = e => { e.currentTarget.blur(); const q = b.dataset.q; BET.v = Math.max(1, Math.min(BET_MAX, q === 'half' ? Math.floor(ACORN.n / 2) : q === 'max' ? Math.min(BET_MAX, ACORN.n) : +q)); store.set('betV', BET.v); inp.value = BET.v; });
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = e => { e.currentTarget.blur(); playBet(b.dataset.g); });
+}
+function playBet(g) {
+  if (BET.busy) return;
+  const n = Math.max(1, Math.min(BET_MAX, Math.floor(BET.v)));
+  if (ACORN.n < n) { BET.res = `🌰 도토리가 모자라요 (가진 것 ${ACORN.n})`; BET.cls = 'lose'; renderBet(); return; }
+  BET.busy = true; acornAdd(-n);
+  const r = Math.random(), mul = g === 'one' ? (r < 0.15 ? 10 : 0) : (r < 0.03 ? 10 : r < 0.33 ? 3 : 0);
+  const t0 = performance.now(), roll = setInterval(() => {   // 돌아가는 연출
+    const el = $('betRes'); if (!el) return;
+    el.className = 'spin'; el.textContent = g === 'one' ? `🎲 ${['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][Math.floor(Math.random() * 6)]} 두근두근…` : `🎰 ${[0, 1, 2].map(() => BET_SYM[Math.floor(Math.random() * BET_SYM.length)]).join(' ')}`;
+    if (performance.now() - t0 < 1400) return;
+    clearInterval(roll);
+    const win = n * mul, R0 = BET.rec; R0.n++;
+    if (mul) { acornAdd(win); R0.win += win - n; R0.best = Math.max(R0.best, win); chime(); }
+    else R0.lose += n;
+    store.set('betRec', R0);
+    const face = g === 'one' ? (mul ? '🎲 ⚅⚅ 대박!' : '🎲 ⚀ …') : mul === 10 ? '🎰 7️⃣ 7️⃣ 7️⃣' : mul === 3 ? '🎰 🍒 🍒 🍒' : `🎰 ${BET_SYM[6]} ${BET_SYM[1]} ${BET_SYM[3]}`;
+    BET.res = mul ? `${face} &nbsp;<b>${mul}배!</b> 🌰 +${win.toLocaleString()}` : `${face} &nbsp;꽝… 🌰 -${n.toLocaleString()}`;
+    BET.cls = mul === 10 ? 'jack' : mul ? 'win' : 'lose'; BET.busy = false;
+    if (mul === 10) { feed(`🎰 <b>잭팟!</b> 🌰 ${n.toLocaleString()} → <b>${win.toLocaleString()}</b> (10배)`); flashScreen('rgba(253,224,71,.5)'); }
+    renderBet(); if ($('shopN')) $('shopN').textContent = ACORN.n;
+  }, 70);
+  renderBet();
+}
+
 // 시작: 저장된 상태에 따라 바로 이어서
 setLoginUI();
 if (SB_ON) {
@@ -10156,7 +10394,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { homeCollide, buildHome, loadOlderChat, hitMob, mobKilled, stageClear, jobSkill, syncJobWeapon, JSK, carryKind, WEAP_T, stgN, ACORN_: () => ACORN, HREC, CHAPTERS, openHuntMap, startHuntCh, HOME, HM, enterHome, leaveHome, homeEdit, gainExp, spawnHuntBoss, huntBossMob, openJob, openChest, chapterClear, CHX, homeSits, onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { BET, playBet, VIL, goVillage, enterHouse, buildVillage, homeCollide, buildHome, loadOlderChat, hitMob, mobKilled, stageClear, jobSkill, syncJobWeapon, JSK, carryKind, WEAP_T, stgN, ACORN_: () => ACORN, HREC, CHAPTERS, openHuntMap, startHuntCh, HOME, HM, enterHome, leaveHome, homeEdit, gainExp, spawnHuntBoss, huntBossMob, openJob, openChest, chapterClear, CHX, homeSits, onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
