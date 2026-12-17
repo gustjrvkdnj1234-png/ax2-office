@@ -382,6 +382,11 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #bossInvite .btn { width: auto; margin: 0; padding: 8px 16px; background: #ef4444; box-shadow: 0 3px 0 #991b1b; }
 @keyframes biPulse { from { box-shadow: 0 0 14px rgba(239,68,68,.4); } to { box-shadow: 0 0 40px rgba(239,68,68,.95); } }
 #bossList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; } #bossList .bm { background: #fff4e3; border: 2px solid var(--line); border-radius: 10px; padding: 6px; font-size: 14px; } #bossList .bm.empty { opacity: .5; }
+body:has(.screen.on) #topRight, body:has(.screen.on) #dayBar, body:has(.screen.on) #brand { visibility: hidden; }
+.xBar { position: sticky; top: -14px; height: 0; z-index: 30; }
+.xBtn { position: absolute; right: -14px; top: -14px; width: 42px; height: 42px; border-radius: 50%; border: 3px solid #fff; background: #ef4444; color: #fff; font: 20px Jua, sans-serif; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.25); display: grid; place-items: center; }
+.xBtn:hover { background: #dc2626; transform: scale(1.08); }
+#shopTabs { padding-right: 40px !important; }
 #shopTabs { position: sticky; top: -28px; z-index: 6; display: flex; gap: 6px; margin: 6px -4px 6px; padding: 6px 4px; background: var(--cream); }
 #shopTabs button { flex: 1; font: 15px Jua, sans-serif; padding: 8px 4px; border-radius: 14px; border: 2.5px solid var(--line); background: #fff; color: var(--brown); cursor: pointer; }
 @media (max-width: 560px) { #scrShop #shopPrevBox { height: 150px; } #shopTabs button { font-size: 13px; padding: 7px 2px; } }
@@ -418,10 +423,26 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #shopOpt .sl.on { border-style: solid; border-color: #f59e0b; background: #fffbeb; } #shopOpt .sl i { display: block; font-style: normal; font-size: 10px; color: #a16207; } #shopOpt .sl b { font-weight: normal; font-size: 12px; }
 #shopOpt .tot small { color: #a16207; font-size: 10px; }
 #shopGrid .it .sl { display: inline-block; font-size: 10px; color: #78350f; background: #fde68a; border-radius: 999px; padding: 1px 6px; margin-left: 3px; }
+#scrInv .ivS { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font: 14px Jua, sans-serif; color: var(--brown); margin: 8px 0 4px; } #scrInv .ivS small { color: #a16207; }
+#scrInv .ivT { font: 13px Jua, sans-serif; color: #166534; background: #f0fdf4; border-radius: 10px; padding: 4px 8px; margin: 4px 0 8px; }
+#invSlots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+#invSlots .ivSl { font-family: Jua, sans-serif; border: 2.5px dashed #e6c99a; background: #fff; border-radius: 14px; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--brown); }
+#invSlots .ivSl.on { border-style: solid; border-color: var(--orange); background: #fff1e0; } #invSlots .ivSl i { font-style: normal; font-size: 11px; color: #a16207; } #invSlots .ivSl b { font-size: 13px; font-weight: normal; } #invSlots .ivSl small { font-size: 10px; color: #dc2626; }
+#invTabs { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 4px; } #invTabs button { flex: 1; font: 13px Jua, sans-serif; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 6px 4px; cursor: pointer; color: var(--brown); } #invTabs button.on { background: var(--orange); color: #fff; border-color: #ea580c; } #invTabs small { opacity: .7; }
+#invGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; margin: 6px 0 10px; }
+#invGrid .it { background: #fff8ec; border: 2.5px solid var(--line); border-radius: 14px; padding: 6px; cursor: pointer; font-family: Jua, sans-serif; } #invGrid .it.wear { border-color: var(--orange); background: #fff1e0; } #invGrid .it.pv { outline: 3px solid #a855f7; outline-offset: -2px; }
+#invGrid .ivH { grid-column: 1 / -1; text-align: left; font: 15px Jua, sans-serif; color: var(--brown); border-bottom: 2px dashed #e6c99a; padding: 6px 2px 2px; margin-top: 4px; } #invGrid .ivH small { font-size: 11px; color: #a16207; }
+#invGrid .it .ic { font-size: 30px; } #invGrid .it b { display: block; font-size: 13px; font-weight: normal; } #invGrid .it .gr { display: inline-block; font-size: 10px; color: #fff; border-radius: 999px; padding: 1px 6px; margin: 2px 0; }
+#invGrid .it button { margin-top: 4px; width: 100%; border: 0; border-radius: 10px; padding: 5px; font-family: Jua, sans-serif; cursor: pointer; background: var(--orange); color: #fff; } #invGrid .it.wear button { background: #78716c; }
+#invPv #shopPrevBox { position: relative; top: auto; }
+@media (max-width: 560px) { #invSlots { grid-template-columns: repeat(2, 1fr); } #invPv #shopPrevBox { height: 160px; } }
+#shopPrevDesc { position: absolute; left: 8px; right: 8px; top: 8px; color: #fef3c7; font: 12px Jua, sans-serif; text-shadow: 0 1px 3px #000; text-align: left; line-height: 1.35; pointer-events: none; }
+#shopPrevDesc .o { color: #a7f3d0; } #shopPrevDesc .g { display: inline-block; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; margin-right: 4px; }
+#shopGrid .it .own { background: #e7e5e4 !important; color: #57534e !important; cursor: default; }
 #shopGrid .it .ds { display: block; font-size: 10.5px; color: #9a3412; background: #fff7ed; border-radius: 8px; padding: 3px 5px; margin: 2px 0 4px; line-height: 1.35; text-align: left; }
 #shopGrid .it .op { display: block; font-size: 11px; color: #6b4f2a; line-height: 1.35; margin: 2px 0 4px; }
 #shopGrid .it { cursor: pointer; } #shopGrid .it.pv { outline: 3px solid #a78bfa; outline-offset: 1px; }
-#shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; max-height: 34vh; overflow: auto; }
+#shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
 #shopGrid .it { background: #fff8ec; border: 2.5px solid var(--line); border-radius: 14px; padding: 8px; } #shopGrid .it.wear { border-color: var(--orange); background: #fff1e0; }
 #shopGrid .it .ic { font-size: 34px; } #shopGrid .it.fx { background: linear-gradient(160deg, #fff8ec, #f3e8ff); border-color: #c4b5fd; } #shopGrid .it b { display: block; font-size: 14px; } #shopGrid .it small { color: var(--brown2); font-size: 12px; }
 #shopGrid .it button { margin-top: 6px; width: 100%; border: 0; border-radius: 10px; padding: 6px; font-family: Jua, sans-serif; cursor: pointer; background: var(--orange); color: #fff; } #shopGrid .it button:disabled { background: #d6c7b0; cursor: default; }
@@ -834,7 +855,7 @@ body.ewing #fightBtns, body.ewing #sitBtn { visibility: hidden; }
 <div id="scrArmory" class="screen"><div class="card center" style="width:min(580px,95vw);max-height:92vh;overflow:auto"><div style="font-size:46px">🎒</div><h1>무기 보관함 · 사냥 기록</h1><div id="armBody"></div><button class="btn" id="btnArmClose">닫기</button></div></div>
 <div id="scrBoss" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossIc">👹</div><h1 id="bossH1">보스 레이드 · 거인 춘식대장</h1><p class="sub" id="bossDesc"></p><div id="bossList"></div><p class="sub" id="bossNote"></p><button class="btn" id="btnBossStart">⚔️ 토벌 출발!</button><button class="btn" id="btnBossKind" style="background:#1d4ed8;box-shadow:0 4px 0 #1e3a8a">🐉 경해전(용 보스)으로 바꾸기</button><button class="btn" id="btnBossSolo" style="background:#7f1d1d;box-shadow:0 4px 0 #450a0a">💀 1인 도전 (지옥 난이도)</button><button class="btn" id="btnHunt" style="background:#166534;box-shadow:0 4px 0 #14532d">🐺 사냥터 (혼자 · 무기·전리품 모으기)</button><button class="btn" id="btnBossClose" style="background:#94a3b8;box-shadow:0 4px 0 #64748b">파티 유지하고 닫기</button><a href="#" class="hint" id="btnBossLeave" style="display:block;margin-top:10px">파티에서 나가기</a></div></div>
 <div id="scrBossRes" class="screen"><div class="card center" style="width:min(480px,94vw)"><div style="font-size:52px" id="bossResIc">🏆</div><h1 id="bossResTitle"></h1><div id="bossResBody"></div><button class="btn" id="btnBossBack">🏢 사무실로 돌아가기</button></div></div>
-<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopTabs"><button data-st="wear" class="on">👕 코디</button><button data-st="ex">💰 교환·팔기</button><button data-st="bet">🎰 도박장</button></div><div class="stP" data-p="wear"><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디에 마우스를 올리면 바로 미리 입어봐요</div></div><div id="shopOpt"></div><div id="shopGrid"></div></div><div class="stP" data-p="ex" hidden><div id="shopEx"></div></div><div class="stP" data-p="bet" hidden><div id="shopBet"></div></div><button class="btn" id="btnShopClose">닫기</button></div></div>
+<div id="scrShop" class="screen"><div class="card center" style="width:min(620px,96vw)"><div style="font-size:44px">🌰</div><h1>도토리 상점 · 스페셜 코디</h1><p class="sub">내 도토리 <b id="shopN">0</b>개 · 🌲 숲길 산책에서 주워요 (보스 레이드 보상도 있어요) · ✨ 표시는 반짝이 이펙트</p><div id="shopTabs"><button data-st="wear" class="on">👕 코디</button><button data-st="ex">💰 교환·팔기</button><button data-st="bet">🎰 도박장</button></div><div class="stP" data-p="wear"><div id="shopPrevBox"><canvas id="shopPrev"></canvas><div id="shopPrevName">👀 코디에 마우스를 올리면 바로 미리 입어봐요</div><div id="shopPrevDesc"></div></div><div id="shopOpt" hidden></div><div id="shopGrid"></div></div><div class="stP" data-p="ex" hidden><div id="shopEx"></div></div><div class="stP" data-p="bet" hidden><div id="shopBet"></div></div><button class="btn" id="btnShopClose">닫기</button></div></div>
 <div id="scrProf" class="screen"><div class="card center" style="width:min(460px,94vw)"><div style="font-size:42px">📝</div><h1>내 정보 편집</h1><p class="sub">다른 사람이 내 캐릭터를 <b>우클릭</b>하면 보이는 내용이에요</p>
   <div class="pf"><label>💬 한줄 소개</label><input id="pfIntro" maxlength="40" placeholder="예) 커피 없으면 못 살아요 ☕"></div>
   <div class="pf"><label>💼 담당 업무</label><input id="pfJob" maxlength="30" placeholder="예) AX 컨설팅 · 데이터 분석"></div>
@@ -2307,7 +2328,21 @@ document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMod
    로그인 → 승인 대기 → 캐릭터 설정 → 출근
    ========================================================= */
 const $ = id => document.getElementById(id);
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id) setTimeout(() => xBtnFor(id), 0); }
+// ✖ 모든 창 오른쪽 위에 항상 보이는 닫기 버튼 (스크롤해도 따라옴) + Esc = 닫기
+const NO_X = ['scrLogin', 'scrPending', 'scrSetup', 'scrBye', 'scrDoom', 'scrReset'];
+function closerOf(sc) { return [...sc.querySelectorAll('button')].filter(b => !b.classList.contains('xBtn')).find(b => /Close$/.test(b.id) || b.id === 'hmClose' || /^(✅ )?닫기$/.test(b.textContent.trim())); }
+function xBtnFor(id) {
+  const sc = $(id); if (!sc || NO_X.includes(id)) return; const card = sc.querySelector('.card'); if (!card || card.querySelector(':scope > .xBar')) return;
+  const bar = document.createElement('div'); bar.className = 'xBar'; bar.innerHTML = '<button class="xBtn" title="닫기 (Esc)">✖</button>'; card.prepend(bar);
+  bar.firstChild.onclick = e => { e.stopPropagation(); const c = closerOf(sc); if (c) c.click(); else show(null); };
+}
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if ($('buyAsk')?.classList.contains('on') || $('statWin')?.classList.contains('on')) return;
+  const sc = document.querySelector('.screen.on'); if (!sc || NO_X.includes(sc.id)) return;
+  const x = sc.querySelector('.xBtn'); if (x) { e.preventDefault(); x.click(); }
+});
 $('bldName').textContent = `${CONFIG.building} ${CONFIG.tower} ${CONFIG.floor}F`;
 const fillStatus = sel => CONFIG.statuses.forEach(s => { const o = document.createElement('option'); o.textContent = s; sel.appendChild(o); });
 const ensureStatus = (sel, v) => { if (v && ![...sel.options].some(o => o.value === v)) { const o = document.createElement('option'); o.textContent = v; sel.appendChild(o); } sel.value = v; };
@@ -2615,6 +2650,7 @@ const bo = document.createElement('button'); bo.className = 'pill'; bo.textConte
 const bo3 = document.createElement('button'); bo3.className = 'pill'; bo3.textContent = '🎒 무기 보관함 · 사냥 기록'; bo3.onclick = () => { $('menu').style.display = 'none'; openArmory(); }; $('menu').insertBefore(bo3, lo);
 const bo2 = document.createElement('button'); bo2.className = 'pill'; bo2.textContent = '🐉 보스 레이드 (용 경해전 · 1명부터)'; bo2.onclick = () => { $('menu').style.display = 'none'; openBoss('dragon'); }; $('menu').insertBefore(bo2, lo);
 const sh = document.createElement('button'); sh.className = 'pill'; sh.textContent = '🌰 도토리 상점 (스페셜 코디)'; sh.onclick = () => { $('menu').style.display = 'none'; openShop(); }; $('menu').insertBefore(sh, lo);
+const iv = document.createElement('button'); iv.className = 'pill'; iv.textContent = '🎒 인벤토리 (코디 입기·상태)'; iv.onclick = () => { $('menu').style.display = 'none'; openInv(); }; $('menu').insertBefore(iv, lo);
 const pf = document.createElement('button'); pf.className = 'pill'; pf.textContent = '📝 내 정보 편집'; pf.onclick = () => { $('menu').style.display = 'none'; openProf(); }; $('menu').insertBefore(pf, lo);
 const kb = document.createElement('button'); kb.className = 'pill'; kb.textContent = '⚔️ 사업부 전적 (킬·데스)';
 kb.onclick = () => { $('menu').style.display = 'none'; openKdBoard(); }; $('menu').insertBefore(kb, lo);
@@ -2628,7 +2664,7 @@ hmB.textContent = '🏠 우리 집'; bo.textContent = '👹 보스 레이드 · 
   const M = $('menu'), sec = t => { const d = document.createElement('div'); d.className = 'mSec'; d.textContent = t; return d; };
   const shk = document.createElement('button'); shk.className = 'pill'; shk.id = 'btnShake'; shk.textContent = '📳 화면 흔들림: ' + ['📴 끄기', '🙂 약하게', '📳 보통'][store.get('shakeLv') ?? 1];
   shk.onclick = () => setShake((SHAKE_LV + 2) % 3);
-  [[sec('🙂 나'), ce, pf, hmB, sh], [sec('🎮 놀이'), hm2, bo, bo2, bo3, kb], [sec('🏢 사무실'), wk, td], [sec('⚙️ 설정'), shk, $('btnAdmin'), $('btnPw')]].forEach(g => g.forEach(el => M.insertBefore(el, lo)));
+  [[sec('🙂 나'), iv, ce, pf, hmB, sh], [sec('🎮 놀이'), hm2, bo, bo2, bo3, kb], [sec('🏢 사무실'), wk, td], [sec('⚙️ 설정'), shk, $('btnAdmin'), $('btnPw')]].forEach(g => g.forEach(el => M.insertBefore(el, lo)));
 })();
 
 /* ---------- 앉기 ---------- */
@@ -8435,11 +8471,13 @@ const SP = { id: '' };   // 상점 미리보기 (내 캐릭터 + 코디 + 이펙
 function shopPreview(id) {
   SP.id = id; const it = OUTFITS.find(o => o[0] === id);
   $('shopPrevName').textContent = it ? `${it[1]} ${it[2]} · 미리보기 (지금 입은 것과 같이)` : (TOUCH ? '👀 코디를 누르면' : '👀 코디에 마우스를 올리면') + ' 지금 입은 것과 같이 미리 입어봐요';
+  { const G = it && GRADES[gradeOf(id)], sl = it && SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head'));
+    $('shopPrevDesc').innerHTML = it ? `<span class="g" style="background:${G[1]}">${G[0]}</span>${sl[1]} ${sl[2]} · <span class="o">${optText(id) || '옵션 없음'}</span>${OUT_DESC[id] ? '<br>' + OUT_DESC[id] : ''}` : ''; }
   if (SP.a) wearOutfit(SP.a, it ? equipSpec(id) : ACORN.wear);
-  $('shopGrid').querySelectorAll('.it').forEach(d => d.classList.toggle('pv', d.dataset.id === id));
+  document.querySelectorAll('#shopGrid .it, #invGrid .it').forEach(d => d.classList.toggle('pv', d.dataset.id === id));
 }
 function shopPrevTick(dt) {
-  if (LITE || !me || !$('scrShop').classList.contains('on')) { if (SP.a) SP.a.mesh.visible = false; return; }
+  if (LITE || !me || !($('scrShop').classList.contains('on') || $('scrInv')?.classList.contains('on'))) { if (SP.a) SP.a.mesh.visible = false; return; }
   const cv = $('shopPrev');
   if (SP.r === undefined) {
     try { SP.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { SP.r = false; }
@@ -8473,7 +8511,7 @@ function shopPrevTick(dt) {
 }
 function shopTab(t) { SP.tab = t; document.querySelectorAll('#shopTabs [data-st]').forEach(b => b.classList.toggle('on', b.dataset.st === t)); document.querySelectorAll('#scrShop .stP').forEach(p => p.hidden = p.dataset.p !== t); }
 document.querySelectorAll('#shopTabs [data-st]').forEach(b => b.onclick = e => { e.currentTarget.blur(); shopTab(b.dataset.st); });
-function openShop() { const rk = wornIds().find(x => CHROMA_OF[x] || CHROMA[x]); if (rk) CH_SEL = rk; SP.id = ''; SP.pin = ''; renderShop(); shopTab('wear'); show('scrShop'); shopPreview(SP.id); }
+function openShop() { const pb = $('shopPrevBox'), wp = document.querySelector('#scrShop .stP[data-p="wear"]'); if (pb.parentNode !== wp) wp.prepend(pb); const rk = wornIds().find(x => CHROMA_OF[x] || CHROMA[x]); if (rk) CH_SEL = rk; SP.id = ''; SP.pin = ''; renderShop(); shopTab('wear'); show('scrShop'); shopPreview(SP.id); }
 function renderShop() {
   $('shopN').textContent = ACORN.n;
     const ws = wornIds();
@@ -8497,8 +8535,8 @@ function renderShop() {
       [id, ic, nm, price] = OUTFITS.find(o => o[0] === sel);
     }
     const own = ACORN.owned.includes(id), wear = wornIds().includes(id), lock = CHROMA_OF[id] && !ACORN.owned.includes(CHROMA_OF[id]);
-    const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : lock ? `<button disabled>🔒 💎 본판이 있어야 살 수 있어요</button>` : price < 0 ? `<button disabled>${TRE_O.includes(id) ? '🗺️ 챕터 보물상자' : HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
-    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="sl">${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[1]} ${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[2]}</span><span class="op">${optText(id)}</span>${OUT_DESC[id] ? `<span class="ds">${OUT_DESC[id]}</span>` : ''}${chips}<small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (TRE_O.includes(id) ? `${CHAPTERS.find(c => c.tre.o === id)?.ic || ''} 챕터 보물상자에서 발견` : HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
+    const btn = own ? `<button class="own" disabled>✅ 이미 보유 중이에요</button>` : lock ? `<button disabled>🔒 💎 본판이 있어야 살 수 있어요</button>` : price < 0 ? `<button disabled>${TRE_O.includes(id) ? '🗺️ 챕터 보물상자' : HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
+    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="sl">${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[1]} ${(SLOTS.find(x => x[0] === (SLOT_OF[id] || 'head')) || [])[2]}</span><span class="op">${optText(id)}</span>${chips}<small>${own ? (wear ? '👕 입는 중' : '') : price < 0 ? (TRE_O.includes(id) ? `${CHAPTERS.find(c => c.tre.o === id)?.ic || ''} 챕터 보물상자에서 발견` : HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
   $('shopGrid').querySelectorAll('.it').forEach(d => {
     d.onclick = ev => { if (ev.target.tagName === 'BUTTON' || ev.target.dataset.ch) return; SP.pin = SP.pin === d.dataset.id ? '' : d.dataset.id; shopPreview(SP.pin || d.dataset.id); };
@@ -8517,6 +8555,47 @@ function renderShop() {
   $('shopGrid').querySelectorAll('button[data-w]').forEach(b => b.onclick = () => {
     const id = b.dataset.w; ACORN.wear = wornIds().includes(id) ? wornIds().filter(x => x !== id).join('+') : equipSpec(id); acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState()); renderShop(); shopPreview(id);
   });
+}
+
+/* ---------- 🎒 인벤토리 (상태 · 착용 · 가진 코디) ---------- */
+const INV = { f: 'all' };
+function openInv() {
+  if (!$('scrInv')) {
+    const d = document.createElement('div'); d.id = 'scrInv'; d.className = 'screen';
+    d.innerHTML = `<div class="card center" style="width:min(640px,96vw)"><h1>🎒 인벤토리</h1><div id="invPv"></div><div id="invStat"></div><div id="invSlots"></div><div id="invTabs"></div><div id="invGrid"></div><button class="btn" id="btnInvClose">닫기</button></div>`;
+    document.body.appendChild(d);
+    $('btnInvClose').onclick = () => show(null);
+  }
+  $('invPv').appendChild($('shopPrevBox'));
+  SP.pin = ''; renderInv(); show('scrInv'); shopPreview('');
+}
+function renderInv() {
+  const ws = wornIds(), J = HREC.job && JOBS[HREC.job];
+  $('invStat').innerHTML = `<div class="ivS"><span>🙂 <b>${me?.nick || ''}</b> <small>${badgeOf(me?.nick || '')}</small></span><span>🌰 도토리 <b>${ACORN.n.toLocaleString()}</b></span><span>⚔️ 전적 <b>${KD.k}</b>킬 · <b>${KD.d}</b>데스</span><span>🗺️ 사냥 Lv <b>${HREC.lv || 1}</b>${J ? ` · ${J.ic} ${J.n}` : ''}</span></div>
+    <div class="ivT">입은 코디 합계: <b>${optSumText()}</b></div>`;
+  $('invSlots').innerHTML = SLOTS.map(([k, ic, nm]) => { const id = ws.find(x => (SLOT_OF[x] || 'head') === k), it = id && OUTFITS.find(o => o[0] === id);
+    return `<button class="ivSl ${it ? 'on' : ''}" data-off="${id || ''}" data-id="${id || ''}" title="${it ? '누르면 벗기' : '비어 있음'}"><i>${ic} ${nm}</i><b>${it ? it[1] + ' ' + it[2].replace(/ ?✨+/g, '') : '—'}</b>${it ? '<small>✖ 벗기</small>' : ''}</button>`; }).join('');
+  $('invSlots').querySelectorAll('[data-off]').forEach(b => { b.onclick = e => { e.currentTarget.blur(); const id = b.dataset.off; if (!id) return; invWear(id, false); };
+    if (!TOUCH && b.dataset.id) { b.onmouseenter = () => shopPreview(b.dataset.id); b.onmouseleave = () => shopPreview(SP.pin || ''); } });
+  const own = OUTFITS.filter(o => ACORN.owned.includes(o[0]));
+  $('invTabs').innerHTML = [['all', '🎒', '전체'], ...SLOTS].map(([k, ic, nm]) => { const n = k === 'all' ? own.length : own.filter(o => (SLOT_OF[o[0]] || 'head') === k).length; return `<button data-f="${k}" class="${INV.f === k ? 'on' : ''}">${ic} ${nm} <small>${n}</small></button>`; }).join('');
+  $('invTabs').querySelectorAll('[data-f]').forEach(b => b.onclick = e => { e.currentTarget.blur(); INV.f = b.dataset.f; renderInv(); });
+  const L = own.filter(o => INV.f === 'all' || (SLOT_OF[o[0]] || 'head') === INV.f);
+  const card = ([id, ic, nm]) => { const w = ws.includes(id), G = GRADES[gradeOf(id)];
+    return `<div class="it ${w ? 'wear' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm.replace(/ ?✨+/g, '')}</b><span class="gr" style="background:${G[1]}">${G[0]}</span><button data-w="${id}">${w ? '✖ 벗기' : '👕 입기'}</button></div>`; };
+  $('invGrid').innerHTML = L.length ? (INV.f === 'all' ? SLOTS.map(([k, ic, nm]) => { const g = L.filter(o => (SLOT_OF[o[0]] || 'head') === k); return g.length ? `<div class="ivH">${ic} ${nm} <small>칸마다 하나씩 입어요</small></div>` + g.map(card).join('') : ''; }).join('') : L.map(card).join(''))
+    : `<p class="sub">아직 가진 코디가 없어요. 🌰 도토리 상점에서 사거나 사냥·보스에서 얻어요.</p>`;
+  $('invGrid').querySelectorAll('.it').forEach(d => {
+    d.onclick = ev => { if (ev.target.tagName === 'BUTTON') return; SP.pin = SP.pin === d.dataset.id ? '' : d.dataset.id; shopPreview(SP.pin || d.dataset.id); };
+    if (!TOUCH) { d.onmouseenter = () => shopPreview(d.dataset.id); d.onmouseleave = () => shopPreview(SP.pin || ''); }
+  });
+  $('invGrid').querySelectorAll('button[data-w]').forEach(b => b.onclick = e => { e.currentTarget.blur(); const id = b.dataset.w; invWear(id, !wornIds().includes(id)); });
+}
+function invWear(id, on) {
+  ACORN.wear = on ? equipSpec(id) : wornIds().filter(x => x !== id).join('+');
+  acornSave(); wearOutfit(me, ACORN.wear); room?.track(myState()); applyOpt?.();
+  SP.pin = ''; renderInv(); shopPreview(on ? id : '');
+  chime?.(); feed(on ? `👕 ${OUTFITS.find(o => o[0] === id)?.[2] || ''} 입었어요` : '👕 벗었어요');
 }
 function lootList() {   // 팔 수 있는 전리품: [종류, id, 아이콘, 이름, 도토리]
   const L = [];
@@ -11018,7 +11097,7 @@ if (SB_ON) {
 }
 
 // 테스트/디버그용
-window.__office = { useSkill, JSK_LIST, openStatWin, MOBS, RAID_: () => RAID, WEAP_: () => WEAP, fireWeapon, setWeapon, askBuy, openShop, lootList, spawnHuntBoss, me_: () => me, camera, optSum, optOf, wornIds, equipSpec, BET, playBet, VIL, goVillage, enterHouse, buildVillage, homeCollide, buildHome, loadOlderChat, hitMob, mobKilled, stageClear, jobSkill, syncJobWeapon, JSK, carryKind, WEAP_T, stgN, ACORN_: () => ACORN, HREC, CHAPTERS, openHuntMap, startHuntCh, HOME, HM, enterHome, leaveHome, homeEdit, gainExp, spawnHuntBoss, huntBossMob, openJob, openChest, chapterClear, CHX, homeSits, onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
+window.__office = { openInv, renderInv, useSkill, JSK_LIST, openStatWin, MOBS, RAID_: () => RAID, WEAP_: () => WEAP, fireWeapon, setWeapon, askBuy, openShop, lootList, spawnHuntBoss, me_: () => me, camera, optSum, optOf, wornIds, equipSpec, BET, playBet, VIL, goVillage, enterHouse, buildVillage, homeCollide, buildHome, loadOlderChat, hitMob, mobKilled, stageClear, jobSkill, syncJobWeapon, JSK, carryKind, WEAP_T, stgN, ACORN_: () => ACORN, HREC, CHAPTERS, openHuntMap, startHuntCh, HOME, HM, enterHome, leaveHome, homeEdit, gainExp, spawnHuntBoss, huntBossMob, openJob, openChest, chapterClear, CHX, homeSits, onBossLate, AUTO, enterRaid, startHunt, MOBS, WEAP, spawnDrop, pickDrop, startBossStage, startBossSpec, setWeapon, fireWeapon, nearestMob, BR_: () => BR, startReady, renderParty, brJoin, setupPartyNet,  raidSkill,  tidyAll, outfitFxTick, OFX, musicTick, MUSIC,  placeRaider, bossScene, setupRaidNet, raidTick, RAID, BR, ACORN, openBoss, onBossGo, onBossAtk, onBossDmg, raidHurt, bossFinish, exitRaid, wearOutfit, openShop, acornAdd, LIVE, setupRaceNet, specSwitch, LOBBY, renderLobby, joinLobby, _mockRoom(r) { room = r; }, raceFrame, sim(dt, n = 1) { for (let i = 0; i < n; i++) { const t = clock.elapsedTime += dt; agents.forEach(a => stepAgent(a, dt, t)); updateSitButton(); updateFightButtons(); if (me) { updateZoneBtn(); racTick(dt); racHud(); } ringTick(dt); walkTick(dt, t); propTick(dt); raidTick(dt, t); } }, get PROPS() { return PROPS; }, RACE, RING, WALK, startRace, endRace, goWalk, backToOffice, toggleBot, superMove, keys, openRaceMenu, zoneAction, grabOrDrop, throwProp, SITS, sitDown, camera, setMode, agents, CONFIG, THREE, makeCharacter, addOther, others, fun: { get doomK() { return doomK; }, doomLights, spawnMeteor, goHome, attack, finale, METEORS, office, ELEV, apocalypse, ruinTick, campus } };
 </script>
 </body>
 </html>
