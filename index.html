@@ -376,6 +376,10 @@ body.raidspec #bhSpec { display: flex; } #bhSpec button { font: 14px Jua, sans-s
 #shopEx .ex button { font-family: Jua, sans-serif; font-size: 13px; border: 2px solid #16a34a; background: #22c55e; color: #fff; border-radius: 10px; padding: 4px 9px; cursor: pointer; }
 #shopEx .ex button:disabled { opacity: .4; cursor: default; }
 #shopGrid .it .gr { display: inline-block; font-size: 11px; color: #fff; border-radius: 999px; padding: 1px 7px; margin: 2px 0; }
+#shopGrid .it .chips { display: flex; gap: 5px; justify-content: center; margin: 3px 0 5px; flex-wrap: wrap; }
+#shopGrid .it .chip { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #fff; border: 2.5px solid #e6c99a; cursor: pointer; position: relative; }
+#shopGrid .it .chip.on { border-color: #a855f7; box-shadow: 0 0 0 3px #e9d5ff; transform: scale(1.12); }
+#shopGrid .it .chip.own::after { content: '✓'; position: absolute; right: -4px; bottom: -4px; font-size: 10px; background: #22c55e; color: #fff; border-radius: 50%; width: 14px; height: 14px; line-height: 14px; text-align: center; }
 #shopGrid .it .op { display: block; font-size: 11px; color: #6b4f2a; line-height: 1.35; margin: 2px 0 4px; }
 #shopGrid .it { cursor: pointer; } #shopGrid .it.pv { outline: 3px solid #a78bfa; outline-offset: 1px; }
 #shopGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; max-height: 34vh; overflow: auto; }
@@ -8098,11 +8102,15 @@ const OUTFITS = [
   ['boss', '👹', '춘식대장 투구', -1], ['shades', '😎', '보스 선글라스', -1], ['tie', '👔', '보스 빨간 넥타이', -1], ['chain', '📿', '보스 금목걸이', -1], ['badge', '🪪', '황금 사원증', -1], ['mug', '☕', '보스 머그잔', -1],
   ['wolfears', '🐺', '늑대 귀', -1], ['bandage', '🧟', '좀비 붕대', -1],
   ['abyss', '🌌', '오로라 베일 ✨✨', 380], ['skydragon', '❄️', '눈꽃 여왕 ✨✨', 420], ['seraph', '👼', '천상의 빛 ✨✨', 450], ['inferno', '🌅', '노을 오로라 ✨✨', 480], ['cosmos', '🌠', '은하수 드레스 ✨✨', 550], ['richking', '💎', '다이아 프린세스 ✨✨✨', 777],
+  ['rk_dark', '😈', '타락한 흑마법사 ✨✨✨', 777], ['rk_light', '🌟', '빛의 가호 ✨✨✨', 777], ['rk_shadow', '🌑', '어둠의 가호 ✨✨✨', 777],
 ];
 /* ---------- 🎖️ 코디 등급 · 옵션 (입은 코디 하나의 옵션이 적용) — 일반 0.1% · 희귀 0.2% · 영웅 0.3% · 전설 0.5%(이속·방어·공격 전부) ---------- */
 const OPT_NAME = { spd: ['👟', '이동속도'], def: ['🛡️', '방어력'], atk: ['⚔️', '공격력'] };
 const GRADES = { normal: ['일반', '#9ca3af', 0.1, 1], rare: ['희귀', '#3b82f6', 0.2, 2], hero: ['영웅', '#a855f7', 0.3, 2], legend: ['전설', '#f59e0b', 0.5, 3] };
-const LEGEND_V = { abyss: 0.4, skydragon: 0.45, seraph: 0.5, inferno: 0.55, cosmos: 0.6, richking: 0.7 };   // 🌌380 · ❄️420 · 👼450 · 🌅480 · 🌠550 · 💎777
+const LEGEND_V = { abyss: 0.4, skydragon: 0.45, seraph: 0.5, inferno: 0.55, cosmos: 0.6, richking: 0.7, rk_dark: 0.7, rk_light: 0.7, rk_shadow: 0.7 };
+const CHROMA = { richking: ['rk_dark', 'rk_light', 'rk_shadow'] };   // 💎 크로마: 상점엔 카드 하나, 본판을 가진 사람만 색 버전을 골라 살 수 있음
+const CHROMA_OF = { rk_dark: 'richking', rk_light: 'richking', rk_shadow: 'richking' };
+let CH_SEL = 'richking';   // 🌌380 · ❄️420 · 👼450 · 🌅480 · 🌠550 · 💎777
 function gradeOf(id) { const it = OUTFITS.find(o => o[0] === id); if (!it) return null; const pr = it[3]; return pr >= 380 ? 'legend' : pr < 0 ? 'hero' : pr >= 100 ? 'rare' : 'normal'; }
 function optOf(id) {   // 코디마다 정해진 옵션 (모두 같은 값)
   const g = gradeOf(id); if (!g) return {};
@@ -8162,7 +8170,7 @@ function shopPrevTick(dt) {
   const pk = PREM[SP.id] ? 1.35 : 1; SP.cam.position.set(0, 1.45 + (pk - 1) * 2.2, (big ? 5.0 : 4.1) * pk); SP.cam.lookAt(0, 1.0, 0);
   SP.a.mesh.rotation.y += dt * 0.9; SP.r.render(SP.scene, SP.cam);
 }
-function openShop() { SP.id = ACORN.wear || ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
+function openShop() { if (CHROMA_OF[ACORN.wear] || CHROMA[ACORN.wear]) CH_SEL = ACORN.wear; SP.id = ACORN.wear || ''; renderShop(); show('scrShop'); shopPreview(SP.id); }
 function renderShop() {
   $('shopN').textContent = ACORN.n;
   const wo = ACORN.wear && OUTFITS.find(o => o[0] === ACORN.wear);
@@ -8171,14 +8179,22 @@ function renderShop() {
   $('shopEx').innerHTML = `<div class="ex"><b>🏹</b><span>화살 ${ar}개<br><small>10개 → 🌰 1개</small></span><button data-x="bow" data-n="1" ${ar < 10 ? 'disabled' : ''}>10개 팔기</button><button data-x="bow" data-n="all" ${ar < 10 ? 'disabled' : ''}>전부</button></div>`
     + `<div class="ex"><b>💣</b><span>대포알 ${cb}개<br><small>1개 → 🌰 1개</small></span><button data-x="cannon" data-n="1" ${cb < 1 ? 'disabled' : ''}>1개 팔기</button><button data-x="cannon" data-n="all" ${cb < 1 ? 'disabled' : ''}>전부</button></div>`;
   $('shopEx').querySelectorAll('button[data-x]').forEach(b => b.onclick = e => { e.currentTarget.blur(); ammoTrade(b.dataset.x, b.dataset.n === 'all'); });
-  $('shopGrid').innerHTML = OUTFITS.map(([id, ic, nm, price]) => {
-    const own = ACORN.owned.includes(id), wear = ACORN.wear === id;
-    const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : price < 0 ? `<button disabled>${HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
-    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="op">${optText(id)}</span><small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
+  $('shopGrid').innerHTML = OUTFITS.map(o0 => {
+    if (CHROMA_OF[o0[0]]) return '';   // 크로마는 본판 카드 안에서 고름
+    let [id, ic, nm, price] = o0, chips = '';
+    if (CHROMA[id]) {
+      const base = id, sel = [base, ...CHROMA[base]].includes(CH_SEL) ? CH_SEL : base;
+      chips = `<div class="chips">${[base, ...CHROMA[base]].map(c => { const it = OUTFITS.find(o => o[0] === c); return `<span class="chip ${c === sel ? 'on' : ''} ${ACORN.owned.includes(c) ? 'own' : ''}" data-ch="${c}" title="${it[2]}">${it[1]}</span>`; }).join('')}</div>`;
+      [id, ic, nm, price] = OUTFITS.find(o => o[0] === sel);
+    }
+    const own = ACORN.owned.includes(id), wear = ACORN.wear === id, lock = CHROMA_OF[id] && !ACORN.owned.includes(CHROMA_OF[id]);
+    const btn = own ? `<button data-w="${id}">${wear ? '👕 벗기' : '✨ 입기'}</button>` : lock ? `<button disabled>🔒 💎 본판이 있어야 살 수 있어요</button>` : price < 0 ? `<button disabled>${HUNT_LOOT.includes(id) ? '🐺 사냥터 전리품' : '👹 보스 전리품'}</button>` : `<button data-b="${id}" ${ACORN.n < price ? 'disabled' : ''}>🌰 ${price}개로 사기</button>`;
+    return `<div class="it ${wear ? 'wear' : ''} ${FX_SPEC[id] && price >= 100 ? 'fx' : ''} ${price >= 380 ? 'fx2' : ''} ${SP.id === id ? 'pv' : ''}" data-id="${id}"><div class="ic">${ic}</div><b>${nm}</b><span class="gr" style="background:${GRADES[gradeOf(id)][1]}">${GRADES[gradeOf(id)][0]}</span><span class="op">${optText(id)}</span>${chips}<small>${own ? (wear ? '입는 중' : '갖고 있음') : price < 0 ? (HUNT_LOOT.includes(id) ? '사냥터 몬스터가 떨어뜨림' : '보스 토벌 전리품') : `도토리 ${price}개`}</small>${btn}</div>`;
   }).join('');
-  $('shopGrid').querySelectorAll('.it').forEach(d => d.onclick = ev => { if (ev.target.tagName === 'BUTTON') return; shopPreview(d.dataset.id); });
+  $('shopGrid').querySelectorAll('.it').forEach(d => d.onclick = ev => { if (ev.target.tagName === 'BUTTON' || ev.target.dataset.ch) return; shopPreview(d.dataset.id); });
+  $('shopGrid').querySelectorAll('.chip[data-ch]').forEach(c => c.onclick = ev => { ev.stopPropagation(); CH_SEL = c.dataset.ch; renderShop(); shopPreview(CH_SEL); });
   $('shopGrid').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
-    const it = OUTFITS.find(o => o[0] === b.dataset.b); if (!it || ACORN.n < it[3]) return;
+    const it = OUTFITS.find(o => o[0] === b.dataset.b); if (!it || ACORN.n < it[3]) return; if (CHROMA_OF[it[0]] && !ACORN.owned.includes(CHROMA_OF[it[0]])) return;
     ACORN.n -= it[3]; ACORN.owned.push(it[0]); ACORN.wear = it[0]; acornSave(); wearOutfit(me, it[0]); room?.track(myState());
     feed(`🛍️ ${it[1]} <b>${it[2]}</b> 구입! 바로 입었어요`); renderShop();
   });
@@ -8205,6 +8221,9 @@ const PREM = {
   inferno:   { c: [0xfda4af, 0xfdba74, 0xc4b5fd], head: 'gem' },
   cosmos:    { c: [0x818cf8, 0x60a5fa, 0xf0abfc], head: 'stars' },
   richking:  { c: [0xf9a8d4, 0xa5f3fc, 0xfef9c3], head: 'diamond' },
+  rk_dark:   { c: [0xa21caf, 0xdc2626, 0x7c3aed], head: 'diamond' },
+  rk_light:  { c: [0xfde68a, 0xfff7d6, 0xfbbf24], head: 'diamond' },
+  rk_shadow: { c: [0x6366f1, 0x8b5cf6, 0x3b82f6], head: 'diamond' },
 };
 const PREM_TEX = {};
 const hexCss = (c, a) => `rgba(${c >> 16 & 255},${c >> 8 & 255},${c & 255},${a})`;
@@ -8360,20 +8379,29 @@ function wearOutfit(a, id) {
       const sg = on(H, new THREE.Group()); sg.position.y = 0.66; sg.userData.spin = 0.6;
       for (let k = 0; k < 5; k++) { const aa = k / 5 * Math.PI * 2, st = add(new THREE.PlaneGeometry(0.16, 0.16), T.star, 1); st.position.set(Math.sin(aa) * 0.3, Math.sin(k * 2) * 0.03, Math.cos(aa) * 0.3); st.rotation.y = aa; sg.add(st); }
     }
-    if (id === 'richking') {   // 💎 777 · 다이아 프린세스: 전부 다 + 두 겹 마법진 + 무지개 오로라 + 다이아 3단 공전 + 하늘까지 빛기둥
-      disc(a.mesh, 2.3, X('magic'), 0.95, 0.04, 0.4, 0xdb2777); disc(a.mesh, 1.35, X('magic'), 0.9, 0.06, -0.8, 0x0891b2);
+    const RK = { richking: { d: [0xdb2777, 0x0891b2], cr: [0xffffff, 0xfbcfe8, 0xa5f3fc, 0xfef08a], ring: 0xf8fafc, cc: [0xf0f9ff, 0xfbcfe8], top: 0xffffff },
+      rk_dark: { d: [0x3b0764, 0x991b1b], cr: [0x7e22ce, 0xdc2626, 0x1e1b4b, 0xc026d3], ring: 0x1c1917, cc: [0x7f1d1d, 0x6b21a8], top: 0xdc2626, horns: 1, wing: 0x1c0a2e },
+      rk_light: { d: [0xb45309, 0xeab308], cr: [0xffffff, 0xfde68a, 0xfef3c7, 0xfacc15], ring: 0xfacc15, cc: [0xfffbeb, 0xfde047], top: 0xfff7d6, wing: 'feather' },
+      rk_shadow: { d: [0x1e3a8a, 0x581c87], cr: [0x4338ca, 0x6d28d9, 0x1e293b, 0x93c5fd], ring: 0x334155, cc: [0x312e81, 0x818cf8], top: 0x818cf8, wing: 0x0f172a } }[id];
+    if (RK) {   // 💎 777 · 다이아 프린세스 + 크로마(타락한 흑마법사·빛의 가호·어둠의 가호): 두 겹 마법진 + 오로라 + 보석 3단 공전 + 하늘까지 빛기둥
+      disc(a.mesh, 2.3, X('magic'), 0.95, 0.04, 0.4, RK.d[0]); disc(a.mesh, 1.35, X('magic'), 0.9, 0.06, -0.8, RK.d[1]);
       curtains(3, 0.36, 1.15); beam(0.16, 9, 0.6); glowDisc(1.6, 0.75);
       [[8, 1.0, 1.5, 0.05], [6, 0.75, -1.1, 0.04], [5, 1.25, 0.8, 0.035]].forEach(([n, rr, sp, sz], i) => {
         const o0 = on(a.mesh, new THREE.Group()); o0.position.y = 0.5 + i * 0.6; o0.rotation.z = (i - 1) * 0.3; const ob = new THREE.Group(); ob.userData.spin = sp; o0.add(ob);
-        for (let k = 0; k < n; k++) { const aa = k / n * Math.PI * 2, c = crys([0xffffff, 0xfbcfe8, 0xa5f3fc, 0xfef08a][(k + i) % 4], sz); c.position.set(Math.sin(aa) * rr, 0, Math.cos(aa) * rr); c.scale.y = 1.6; ob.add(c); }
+        for (let k = 0; k < n; k++) { const aa = k / n * Math.PI * 2, c = crys(RK.cr[(k + i) % 4], sz); c.position.set(Math.sin(aa) * rr, 0, Math.cos(aa) * rr); c.scale.y = 1.6; ob.add(c); }
       });
       const cg = on(H, new THREE.Group()); cg.position.y = 0.5;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.014, 6, 40), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 1, roughness: 0.1 })); ring.rotation.x = Math.PI / 2; cg.add(ring);
-      for (let k = 0; k < 8; k++) { const aa = k / 8 * Math.PI * 2, c = crys(k % 2 ? 0xf0f9ff : 0xfbcfe8, k % 2 ? 0.04 : 0.06); c.position.set(Math.sin(aa) * 0.25, 0.07, Math.cos(aa) * 0.25); c.scale.y = k % 2 ? 1.6 : 2.4; cg.add(c); }
-      const top = on(a.mesh, crys(0xffffff, 0.16)); top.position.y = 2.2; top.scale.y = 1.5; top.userData.spin = 1.2; top.userData.float = 0.08; top.userData.fy = 2.2;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.014, 6, 40), new THREE.MeshStandardMaterial({ color: RK.ring, metalness: 1, roughness: 0.1 })); ring.rotation.x = Math.PI / 2; cg.add(ring);
+      for (let k = 0; k < 8; k++) { const aa = k / 8 * Math.PI * 2, c = crys(k % 2 ? RK.cc[0] : RK.cc[1], k % 2 ? 0.04 : 0.06); c.position.set(Math.sin(aa) * 0.25, 0.07, Math.cos(aa) * 0.25); c.scale.y = k % 2 ? 1.6 : 2.4; cg.add(c); }
+      const top = on(a.mesh, crys(RK.top, 0.16)); top.position.y = 2.2; top.scale.y = 1.5; top.userData.spin = 1.2; top.userData.float = 0.08; top.userData.fy = 2.2;
       const tg = on(a.mesh, add(new THREE.PlaneGeometry(0.9, 0.9), T.star, 0.9)); tg.position.y = 2.2; tg.userData.float = 0.08; tg.userData.fy = 2.2;
       [-1, 1].forEach(sd => { const w = on(B, new THREE.Group()); w.position.set(sd * 0.14, 0.7, -0.24); w.userData.flap = sd * 0.6;   // 빛나는 수정 날개
-        for (let k = 0; k < 5; k++) { const e = k / 4, f = add(featherGeo(), X('prism'), 0.75); f.position.set(sd * (0.08 + e * 0.6), 0.05 + Math.sin(e * Math.PI) * 0.2 + e * 0.2, 0); f.scale.set(1.3, 0.7 + e * 0.6, 1); f.rotation.z = sd * (0.2 + e * 0.6); w.add(f); } });
+        for (let k = 0; k < 5; k++) { const e = k / 4, f = RK.wing === 'feather' ? new THREE.Mesh(featherGeo(), new THREE.MeshBasicMaterial({ map: ofxMap('feather'), color: 0xfffbeb, transparent: true, opacity: 0.97, depthWrite: false, side: THREE.DoubleSide }))
+          : RK.wing ? new THREE.Mesh(featherGeo(), new THREE.MeshBasicMaterial({ map: ofxMap('feather'), color: RK.wing, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })) : add(featherGeo(), X('prism'), 0.75); f.position.set(sd * (0.08 + e * 0.6), 0.05 + Math.sin(e * Math.PI) * 0.2 + e * 0.2, 0); f.scale.set(1.3, 0.7 + e * 0.6, 1); f.rotation.z = sd * (0.2 + e * 0.6); w.add(f); } });
+      if (RK.horns) [-1, 1].forEach(sd => {   // 😈 타락한 흑마법사: 휘어진 검은 뿔 + 붉은 눈빛 보석
+        const hr = on(H, new THREE.Group()); hr.position.set(sd * 0.2, 0.42, 0.02); hr.rotation.z = -sd * 0.5;
+        for (let k = 0; k < 4; k++) { const seg = new THREE.Mesh(new THREE.ConeGeometry(0.06 - k * 0.012, 0.12, 8), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.4, metalness: 0.3, emissive: 0x450a0a, emissiveIntensity: 0.4 })); seg.position.set(sd * k * 0.03, k * 0.09, -k * 0.015); seg.rotation.z = -sd * k * 0.25; hr.add(seg); }
+      });
     }
   }
   { const S = PREM[id] ? null : [].concat(FX_SPEC[id] || [])[0]; if (S) {   // 발밑에 빛나는 링 (모든 스페셜 코디)
@@ -8576,6 +8604,9 @@ const FX_SPEC = {   // 초당 개수, 모양, 색, 크기, 움직임
   inferno:   [{ rate: 10, geo: 'petal', col: [0xfb7185, 0xfda4af, 0xfdba74], size: 0.08, life: 3.4, fall: true, vy: -0.35, wide: 1.4 }, { rate: 10, geo: 'twinkle', col: [0xfdba74, 0xfde68a, 0xfda4af], size: 0.08, life: 1.6, vy: 0.55, wide: 0.6 }],
   cosmos:    [{ rate: 18, geo: 'twinkle', col: [0xffffff, 0xa5b4fc, 0xf0abfc, 0x93c5fd], size: 0.08, life: 2.2, vy: 0.1, wide: 1.6 }, { rate: 3, geo: 'twinkle', col: [0xffffff], size: 0.2, life: 0.9, zap: true }],
   richking:  [{ rate: 12, geo: 'snow', col: [0xffffff, 0xfce7f3, 0xcffafe], size: 0.08, life: 3.4, fall: true, vy: -0.3, wide: 1.8 }, { rate: 22, geo: 'twinkle', col: [0xffffff, 0xfbcfe8, 0xa5f3fc, 0xfef08a], size: 0.11, life: 1.6, vy: 0.45, wide: 1.2 }, { rate: 8, geo: 'flake', col: [0xfbcfe8, 0xa5f3fc, 0xfef08a, 0xffffff], size: 0.045, life: 1.4, rise: true }],
+  rk_dark:   [{ rate: 14, geo: 'twinkle', col: [0xc026d3, 0xef4444, 0x7c3aed], size: 0.1, life: 1.6, vy: 0.5, wide: 1.2 }, { rate: 8, geo: 'flake', col: [0x581c87, 0x991b1b, 0x1e1b4b], size: 0.05, life: 1.6, rise: true }, { rate: 6, geo: 'snow', col: [0xa21caf, 0xef4444], size: 0.07, life: 3.0, fall: true, vy: -0.25, wide: 1.6 }],
+  rk_light:  [{ rate: 22, geo: 'twinkle', col: [0xffffff, 0xfde68a, 0xfef3c7], size: 0.11, life: 1.8, vy: 0.5, wide: 1.2 }, { rate: 6, geo: 'feather', col: [0xffffff, 0xfffbeb], size: 0.12, life: 3.6, fall: true, vy: -0.25, wide: 1.5 }, { rate: 6, geo: 'flake', col: [0xfacc15, 0xffffff], size: 0.045, life: 1.4, rise: true }],
+  rk_shadow: [{ rate: 18, geo: 'twinkle', col: [0x818cf8, 0xa78bfa, 0x60a5fa, 0xffffff], size: 0.1, life: 1.8, vy: 0.35, wide: 1.4 }, { rate: 8, geo: 'flake', col: [0x312e81, 0x4c1d95, 0x6366f1], size: 0.05, life: 1.6, rise: true }, { rate: 8, geo: 'snow', col: [0xc7d2fe, 0xa5b4fc], size: 0.07, life: 3.2, fall: true, vy: -0.25, wide: 1.6 }],
 };
 function outfitFxTick(dt) {
   if (LITE) return;
